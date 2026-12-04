@@ -75,7 +75,9 @@ final class View
             $html .= '</ol>';
         }
         if (isset($state['calendar'])) {
-            $html .= '<details class="calendar-details"' . (!empty($state['calendarOpen']) ? ' open' : '') . '><summary>Result calendar</summary><div class="table-scroll"><table class="calendar"><thead><tr>';
+            $html .= '<details class="calendar-details"' . (!empty($state['calendarOpen']) ? ' open' : '') . '><summary>Result calendar</summary>';
+            if (isset($state['unit'], $state['direction'], $state['dateShift'])) $html .= '<p class="muted">The Week column shows the ISO week number of the Monday in each row.</p>';
+            $html .= '<div class="table-scroll"><table class="calendar"><thead><tr>';
             foreach (['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Week'] as $day) $html .= '<th scope="col">' . $day . '</th>';
             $html .= '</tr></thead><tbody>';
             foreach (array_chunk($state['calendar'], 7) as $week) {
