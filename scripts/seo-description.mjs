@@ -1,9 +1,16 @@
 import { differenceInCalendarDays, parseISO } from "date-fns";
 import { fromZonedTime } from "date-fns-tz";
 
-// An intentional editorial reference year, never the build clock. Each time-zone
-// statement is year-qualified so it cannot imply permanent daylight-saving rules.
-export const TIMEZONE_DESCRIPTION_YEAR = 2026;
+// Legacy export for callers that read the UTC build year. Pair descriptions
+// resolve the source's local year on every call, including across midnight.
+export const TIMEZONE_DESCRIPTION_YEAR = new Date().getUTCFullYear();
+const yearFormatters = new Map();
+export function timezoneDescriptionYear(zone, now = new Date()) {
+  if (!yearFormatters.has(zone)) {
+    yearFormatters.set(zone, new Intl.DateTimeFormat("en-US", { year: "numeric", timeZone: zone }));
+  }
+  return Number(yearFormatters.get(zone).format(now));
+}
 // Editorial bounds, not a Google snippet-length or ranking requirement.
 export const DESCRIPTION_MIN_LENGTH = 80;
 export const DESCRIPTION_MAX_LENGTH = 190;
@@ -111,26 +118,28 @@ function offsetMinutes(zone, instant) {
   return offset;
 }
 
-function nineAmSamples(zone) {
-  if (sourceSamples.has(zone)) return sourceSamples.get(zone);
+function nineAmSamples(zone, year) {
+  const key = `${zone}|${year}`;
+  if (sourceSamples.has(key)) return sourceSamples.get(key);
   const samples = [];
-  for (let day = Date.UTC(TIMEZONE_DESCRIPTION_YEAR, 0, 1); day < Date.UTC(TIMEZONE_DESCRIPTION_YEAR + 1, 0, 1); day += 86_400_000) {
+  for (let day = Date.UTC(year, 0, 1); day < Date.UTC(year + 1, 0, 1); day += 86_400_000) {
     const date = new Date(day).toISOString().slice(0, 10);
     const instant = fromZonedTime(`${date}T09:00:00`, zone);
     samples.push({ instant, offset: offsetMinutes(zone, instant) });
   }
-  sourceSamples.set(zone, samples);
+  sourceSamples.set(key, samples);
   return samples;
 }
 
 // Check 9 AM on every source-city date, not just January and July: this includes
 // mismatched DST weeks, Ramadan changes, and fractional-hour zones.
-export function timezoneDescriptionFacts(page) {
-  const key = `${page.fromZone}|${page.toZone}`;
+export function timezoneDescriptionFacts(page, year = timezoneDescriptionYear(page.fromZone)) {
+  if (!Number.isInteger(year) || year < 1000 || year > 9999) throw new RangeError("Expected a four-digit year");
+  const key = `${page.fromZone}|${page.toZone}|${year}`;
   if (pairFacts.has(key)) return pairFacts.get(key);
-  const samples = nineAmSamples(page.fromZone);
+  const samples = nineAmSamples(page.fromZone, year);
   const offsets = [...new Set(samples.map(({ instant, offset }) => offsetMinutes(page.toZone, instant) - offset))].sort((a, b) => a - b);
-  const facts = { year: TIMEZONE_DESCRIPTION_YEAR, sourceHour: 9, sampledDates: samples.length, offsets };
+  const facts = { year, sourceHour: 9, sampledDates: samples.length, offsets };
   pairFacts.set(key, facts);
   return facts;
 }
@@ -145,8 +154,8 @@ function timeForOffset(offset) {
   return `${clock}${dayShift < 0 ? " the previous day" : dayShift > 0 ? " the next day" : ""}`;
 }
 
-export function timezoneMetaDescription(page) {
-  const { year, offsets } = timezoneDescriptionFacts(page);
+export function timezoneMetaDescription(page, referenceYear) {
+  const { year, offsets } = timezoneDescriptionFacts(page, referenceYear);
   const clocks = offsets.map(timeForOffset).join(" or ");
   const answer = `9 AM in ${page.fromCity} is ${clocks} in ${page.toCity} in ${year}.`;
   const changes = offsets.length > 1;

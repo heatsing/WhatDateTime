@@ -4,6 +4,7 @@ import {
   differenceMetaDescription,
   relativeMetaDescription,
   timezoneDescriptionFacts,
+  timezoneDescriptionYear,
   timezoneMetaDescription,
 } from "./seo-description.mjs";
 
@@ -68,20 +69,29 @@ export function checkDescriptionFacts() {
     ["New York", "America/New_York", "Toronto", "America/Toronto", [0], "9 AM"],
     ["Tokyo", "Asia/Tokyo", "Los Angeles", "America/Los_Angeles", [-1020, -960], "4 PM the previous day or 5 PM the previous day"],
     ["Honolulu", "Pacific/Honolulu", "Tokyo", "Asia/Tokyo", [1140], "4 AM the next day"],
-    // Morocco's Ramadan offset is absent from a January/July-only sample.
-    ["Accra", "Africa/Accra", "Casablanca", "Africa/Casablanca", [0, 60], "9 AM or 10 AM"],
+    ["Accra", "Africa/Accra", "Casablanca", "Africa/Casablanca", [0], "9 AM"],
+    ["Vancouver", "America/Vancouver", "Tokyo", "Asia/Tokyo", [960], "1 AM the next day"],
   ];
+  const boundary = new Date("2028-01-01T01:00:00Z");
+  assert.equal(timezoneDescriptionYear("America/Los_Angeles", boundary), 2027);
+  assert.equal(timezoneDescriptionYear("Asia/Tokyo", boundary), 2028);
   for (const [fromCity, fromZone, toCity, toZone, offsets, clocks] of zoneFixtures) {
     const page = { fromCity, fromZone, toCity, toZone };
-    const facts = timezoneDescriptionFacts(page);
-    assert.equal(facts.year, 2026);
-    assert.equal(facts.sourceHour, 9);
-    assert.equal(facts.sampledDates, 365);
-    assert.deepEqual(facts.offsets, offsets, `${fromCity} to ${toCity}`);
-    const description = timezoneMetaDescription(page);
-    assert.ok(description.includes(`9 AM in ${fromCity} is ${clocks} in ${toCity} in 2026.`));
-    if (offsets.length > 1) assert.match(description, /date|clock changes/);
+    const localYear = Number(new Intl.DateTimeFormat("en-US", { year: "numeric", timeZone: fromZone }).format());
+    assert.equal(timezoneDescriptionFacts(page).year, localYear);
+    assert.ok(timezoneMetaDescription(page).includes(` in ${localYear}.`));
+    for (const [year, sampledDates] of [[2027, 365], [2028, 366]]) {
+      assert.deepEqual(timezoneDescriptionFacts(page, year),
+        { year, sourceHour: 9, sampledDates, offsets }, `${fromCity} to ${toCity} in ${year}`);
+      const description = timezoneMetaDescription(page, year);
+      assert.ok(description.includes(`9 AM in ${fromCity} is ${clocks} in ${toCity} in ${year}.`));
+      if (offsets.length > 1) assert.match(description, /date|clock changes/);
+    }
   }
+  const cities = { fromZone: "America/Vancouver", toZone: "Asia/Tokyo" };
+  assert.deepEqual(timezoneDescriptionFacts(cities, 2025).offsets, [960, 1020]);
+  assert.deepEqual(timezoneDescriptionFacts(cities, 2027).offsets, [960]);
+  assert.throws(() => timezoneDescriptionFacts(cities, NaN), RangeError);
   console.log(`Description fact tests passed: ${relativeFixtures.length} relative, 5 date-difference, ${zoneFixtures.length} time-zone fixtures`);
 }
 

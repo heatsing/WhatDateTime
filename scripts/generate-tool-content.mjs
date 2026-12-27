@@ -510,10 +510,6 @@ function differenceContent(page) {
   };
 }
 
-function zoneOffset(date, zone) {
-  return formatInTimeZone(date, zone, "xxx");
-}
-
 function timezoneRelated(page) {
   const sameOrigin = timezonePagesByOrigin.get(page.fromCity);
   const index = sameOrigin.findIndex(
@@ -573,16 +569,7 @@ function convertedExample(page, isoDate) {
 
 function timezoneContent(page) {
   const pair = `${page.fromCity} to ${page.toCity}`;
-  const january = new Date("2026-01-15T15:00:00Z");
-  const july = new Date("2026-07-15T15:00:00Z");
-  const fromWinter = zoneOffset(january, page.fromZone);
-  const toWinter = zoneOffset(january, page.toZone);
-  const fromSummer = zoneOffset(july, page.fromZone);
-  const toSummer = zoneOffset(july, page.toZone);
-  const seasonal =
-    fromWinter !== fromSummer || toWinter !== toSummer
-      ? `At least one side changes offset during the year (${fromWinter}/${toWinter} in January and ${fromSummer}/${toSummer} in July), so the gap is date-sensitive.`
-      : `The sampled January and July offsets remain ${fromWinter} and ${toWinter}, but the selected date is still used for authoritative conversion.`;
+  const seasonal = "The time difference changes only when the two UTC offsets change by different amounts. Check the offset for each city at the time you plan to meet.";
   const examples = [
     convertedExample(page, "2026-01-15T15:00:00Z"),
     convertedExample(page, "2026-04-15T08:30:00Z"),
@@ -614,7 +601,7 @@ function timezoneContent(page) {
     },
     {
       question: `Can ${page.fromCity} and ${page.toCity} show different calendar dates?`,
-      answer: `Yes. A conversion can cross midnight or the International Date Line, so ${page.toCity} may be on the previous or next date.`,
+      answer: "Compare the two local dates shown for the same instant. They differ only when the time difference puts the cities on different sides of midnight.",
     },
     {
       question: `Which time zones represent ${page.fromCity} and ${page.toCity}?`,
@@ -622,7 +609,8 @@ function timezoneContent(page) {
     },
   ];
   const title = `What Is the Time Difference Between ${page.fromCity} and ${page.toCity}?`;
-  const description = timezoneMetaDescription(page);
+  const year = process.env.WHATDATETIME_DESCRIPTION_YEAR;
+  const description = timezoneMetaDescription(page, year === undefined ? undefined : Number(year));
 
   return {
     ...page,
@@ -675,7 +663,7 @@ function landingFlowSections(page) {
       ? `Enter ${page.amount} as the number, keep ${plural(page.amount, page.unit)} as the unit, choose the starting date, and select Calculate. The result uses the page's ${page.direction === "future" ? "forward" : "backward"} direction; changing the number, unit, or date creates a new calculation without changing this page's reference answer.`
       : page.kind === "difference"
         ? `Set ${humanDate(page.start)} as the start and ${humanDate(page.end)} as the end, then select Find difference. You can replace either date to compare another interval; the result remains an elapsed calendar-day count unless an inclusive rule is stated separately.`
-        : `Enter the local date and time in ${page.fromCity}, confirm ${page.fromZone} as the source zone, and select Convert time. The calculator maps the same instant into ${page.toZone}, so the displayed ${page.toCity} date can move backward or forward across midnight.`;
+        : `Enter the local date and time in ${page.fromCity}, confirm ${page.fromZone} as the source zone, and select Convert time. Compare the dates shown for ${page.fromCity} and ${page.toCity} to check which day to schedule.`;
 
   return [
     {

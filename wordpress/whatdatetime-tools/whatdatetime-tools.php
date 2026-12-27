@@ -11,6 +11,7 @@ if (!defined('ABSPATH')) exit;
 require_once __DIR__ . '/includes/Calculator.php';
 require_once __DIR__ . '/includes/Tools.php';
 require_once __DIR__ . '/includes/Repository.php';
+require_once __DIR__ . '/includes/AnnualPair.php';
 require_once __DIR__ . '/includes/View.php';
 
 function wdt_repository(): \WhatDateTime\Repository {
@@ -25,6 +26,7 @@ function wdt_production(): bool {
 function wdt_page(string $slug): ?array {
     $page = wdt_repository()->page($slug);
     if (!$page) return null;
+    if ($page['kind'] === 'timezone') $page = \WhatDateTime\AnnualPair::refresh($page);
     $overrides = get_option('wdt_content_' . hash('sha256', $slug), []);
     return array_merge($page, array_intersect_key(is_array($overrides) ? $overrides : [], array_flip(['title', 'description', 'intro', 'faq', 'revision'])));
 }
@@ -195,6 +197,13 @@ add_action('admin_post_wdt_save_content', function () {
     $changed = false;
     foreach ($data as $key => $value) if (($previous[$key] ?? null) !== $value) $changed = true;
     if ($changed) {
+        // Editing a title must not freeze automatic yearly descriptions and FAQs.
+        if ($previous['kind'] === 'timezone') {
+            $saved = get_option('wdt_content_' . hash('sha256', $slug), []);
+            foreach ($data as $key => $value) {
+                if ($value === ($previous[$key] ?? null) && !isset($saved[$key])) unset($data[$key]);
+            }
+        }
         $data['revision'] = gmdate('Y-m-d');
         update_option('wdt_content_' . hash('sha256', $slug), $data, false);
         $revisions = get_option('wdt_content_revisions', []);

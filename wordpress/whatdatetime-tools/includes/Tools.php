@@ -4,6 +4,8 @@ namespace WhatDateTime;
 use DateTimeImmutable;
 use InvalidArgumentException;
 
+require_once __DIR__ . '/ZoneRules.php';
+
 final class Tools
 {
     public static function cityClock(array $city, array $cities): array
@@ -23,7 +25,7 @@ final class Tools
         }
         $throughYear = (int)substr($date, 0, 4) + 1;
         $until = Calculator::calendar($throughYear . '-12-31')->getTimestamp() + 86400;
-        $changes = Calculator::zone($city['zone'])->getTransitions($instant->getTimestamp(), $until) ?: [];
+        $changes = ZoneRules::clockRows(Calculator::zone($city['zone']), $instant->getTimestamp(), $until);
         $next = $changes[1] ?? null;
         $state['facts'][] = ['Next clock change', $next ? gmdate('Y-m-d H:i', $next['ts']) . ' UTC; new offset ' . $next['offset'] / 3600 . ' hours' : 'No transition listed through ' . $throughYear];
         return $state;
@@ -69,7 +71,7 @@ final class Tools
         if ($tool === 'clock') {
             $now = new DateTimeImmutable('now', Calculator::zone($zone));
             $year = $now->format('Y');
-            $transitions = Calculator::zone($zone)->getTransitions(strtotime($year . '-01-01 UTC'), strtotime(((int)$year + 1) . '-01-01 UTC')) ?: [];
+            $transitions = ZoneRules::clockRows(Calculator::zone($zone), strtotime($year . '-01-01 UTC'), strtotime(((int)$year + 1) . '-01-01 UTC'));
             $offsets = array_values(array_unique(array_map(fn($row) => $row['offset'] / 3600 . ' hours', $transitions)));
             $facts = [['Zone identifier', $zone], ['Current abbreviation', $now->format('T')], ['UTC offsets in ' . $year, implode(' / ', $offsets)], ['Clock changes in ' . $year, max(0, count($transitions) - 1)]];
             return ['answer' => $now->format('g:i:s A'), 'formula' => $now->format('l, F j, Y') . " ($zone)",
@@ -117,7 +119,7 @@ final class Tools
             $endYear = Calculator::calendar($date->format('Y') . '-12-31')->getTimestamp() + 86400;
             $transitions = [];
             foreach ([$from, $to] as $name) {
-                $rows = Calculator::zone($name)->getTransitions($startYear, $endYear) ?: [];
+                $rows = ZoneRules::clockRows(Calculator::zone($name), $startYear, $endYear);
                 $transitions[$name] = array_map(fn($r) => ['instant' => $r['time'], 'offset' => $r['offset'] / 60, 'abbreviation' => $r['abbr']], array_slice($rows, 1));
             }
             $cuts = [$startYear, $endYear];
@@ -140,16 +142,18 @@ final class Tools
             $answer = "$seconds seconds remaining";
             return ['answer' => $answer, 'formula' => $target->format('F j, Y g:i A') . " ($zone)", 'copyText' => "$name: " . $target->format('c'), 'target' => ['name' => $name, 'instant' => Calculator::iso($target), 'zone' => $zone], 'remainingSeconds' => $seconds, 'result' => Calculator::display($target), 'rules' => 'Remaining time is always the target timestamp minus the current timestamp. Saving or sharing preserves the same instant.'];
         }
-        if ($tool === 'difference' || $tool === 'days-until') {
+        if ($tool === 'days-until') {
+            return ZoneRules::daysUntil(substr((string)($in['start'] ?? ''), 0, 10), substr((string)($in['end'] ?? ''), 0, 10), $zone);
+        }
+        if ($tool === 'difference') {
             $start = (string)($in['start'] ?? ''); $end = (string)($in['end'] ?? '');
-            if ($tool === 'days-until') { $start = substr($start, 0, 10); $end = substr($end, 0, 10); }
             $isDate = strlen($start) === 10 && strlen($end) === 10;
             $a = $isDate ? Calculator::calendar($start) : Calculator::wall($start, $zone, (string)($in['occurrence'] ?? 'earlier'));
             $b = $isDate ? Calculator::calendar($end) : Calculator::wall($end, $zone, (string)($in['endOccurrence'] ?? 'earlier'));
             $days = Calculator::calendarDays($a->format('Y-m-d'), $b->format('Y-m-d'));
             $seconds = abs($b->getTimestamp() - $a->getTimestamp());
             $duration = $a->diff($b);
-            $answer = $tool === 'days-until' || $isDate ? abs($days) . ' calendar days' . ($days < 0 ? ' ago' : '') : "$duration->y years, $duration->m months, $duration->d days, $duration->h hours, $duration->i minutes";
+            $answer = $isDate ? abs($days) . ' calendar days' . ($days < 0 ? ' ago' : '') : "$duration->y years, $duration->m months, $duration->d days, $duration->h hours, $duration->i minutes";
             $formula = $a->format('Y-m-d H:i') . ' → ' . $b->format('Y-m-d H:i') . ": $answer ($zone).";
             return ['answer' => $answer, 'formula' => $formula, 'copyText' => $formula, 'calendarDays' => $days, 'elapsedSeconds' => $seconds, 'table' => [['Calendar days (absolute)', abs($days)], ['Total elapsed hours', $seconds / 3600], ['24-hour units', $seconds / 86400], ['Complete weeks and days', intdiv(abs($days), 7) . ' weeks, ' . (abs($days) % 7) . ' days']], 'rules' => 'The starting date is day zero. Calendar dates and elapsed 24-hour units can differ at daylight-saving transitions.'];
         }
