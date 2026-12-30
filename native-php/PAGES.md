@@ -1,10 +1,10 @@
-# WhatDateTime 保留的 112 个页面
+# WhatDateTime 保留的 113 个页面
 
 只列出规范路径。AMP、表单结果和旧地址预填选项共用相应的页面。
 
 | 序号 | 分类 | 页面 | 路径 |
 | ---: | --- | --- | --- |
-| 1 | 首页 | Current Date and Time | / |
+| 1 | 首页 | Date and Time. | / |
 | 2 | 计算工具 | Date Calculator | /calculators/date-calculator |
 | 3 | 计算工具 | Business Days Calculator | /calculators/business-days |
 | 4 | 计算工具 | Days Between Dates | /calculators/time-difference |
@@ -116,3 +116,4 @@
 | 110 | 计算工具 | Week Number Calculator | /calculators/day-of-week?calc=week-number |
 | 111 | 计算工具 | Anniversary Calculator | /calculators/age-calculator?calc=anniversary |
 | 112 | 计算工具 | Leap Year Calculator | /calculators/weeks-in-year?calc=leap-year |
+| 113 | 日历 | Current Month Calendar | /calendar |

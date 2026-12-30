@@ -200,11 +200,12 @@
   function openCityPair() {
     const pair = /^#([a-z-]+)-to-([a-z-]+)$/.exec(location.hash);
     const directory = /^#from=([a-z-]+)$/.exec(location.hash);
-    if (!pair && !directory) return;
-    const from = pair ? pair[1] : directory[1];
+    const zone = /^#zone=([A-Z]{2,4})$/.exec(location.hash);
+    if (!pair && !directory && !zone) return;
+    const from = zone ? zone[1] : pair ? pair[1] : directory[1];
     const to = pair ? pair[2] : (from === 'london' ? 'new-york' : 'london');
-    if (!Object.hasOwn(cityIds,from) || !Object.hasOwn(cityIds,to)) return;
-    field('fromZone').value = cityIds[from];
+    if (!Object.hasOwn(zone ? names : cityIds,from) || !Object.hasOwn(cityIds,to)) return;
+    field('fromZone').value = zone ? from : cityIds[from];
     field('toZone').value = cityIds[to];
     field('occurrence').value = 'earlier';
     syncPair();

@@ -42,16 +42,26 @@ final class Site
                 '/calculators/days-until'=>'Days Until Date',
             ],
             'Time & Date'=>[
-                '/timezone-converter'=>'Time Zone Converter',
+                '/time'=>'World Clock',
                 '/calculators/countdown'=>'Countdown Timer',
             ],
             'Calendar'=>[
-                '/calculators/calendar'=>'Monthly Calendar',
+                '/calendar'=>'Current Month Calendar',
+                '/calculators/calendar'=>'Calendar Generator',
                 '/calculators/day-of-week'=>'Day of the Week',
                 '/calculators/days-in-month'=>'Days in a Month',
                 self::modePath('week-number')=>self::MODES['week-number']['h1'],
                 '/calculators/weeks-in-year'=>'Weeks in a Year',
                 self::modePath('leap-year')=>self::MODES['leap-year']['h1'],
+            ],
+            'Time Zones'=>[
+                '/timezone-converter'=>'Time Zone Converter',
+                '/time/regions/africa'=>'Africa',
+                '/time/regions/asia'=>'Asia',
+                '/time/regions/europe'=>'Europe',
+                '/time/regions/north-america'=>'North America',
+                '/time/regions/south-america'=>'South America',
+                '/time/regions/oceania'=>'Oceania',
             ],
         ];
     }
@@ -119,6 +129,14 @@ final class Site
         ];
         return $page;
     }
+    public const HOME_CITIES = ['washington-dc','london','toronto','berlin','new-york','sydney',
+        'tokyo','paris','dubai','singapore','los-angeles','chicago'];
+    // Countries with more than one zone use the clock of the linked city.
+    public const HOME_COUNTRIES = ['US'=>'washington-dc','GB'=>'london','CA'=>'toronto','AU'=>'sydney',
+        'JP'=>'tokyo','FR'=>'paris','CN'=>'beijing','DE'=>'berlin','IN'=>'delhi','BR'=>'sao-paulo',
+        'RU'=>'moscow','ZA'=>'johannesburg'];
+    public const HOME_ZONES = ['EST','PST','GMT','CET','JST','AEST','IST','CST','UTC','MST','EET','SGT'];
+
     public function dashboard(array $state): array
     {
         $zone = $state['result']['zone'];
@@ -136,7 +154,11 @@ final class Site
             $delta=Calculator::calendarDays($now->format('Y-m-d'),$dt->format('Y-m-d'));
             $cities[$slug]=['label'=>$row['name'],'local'=>$dt->format('c'),'time'=>$dt->format('g:i A'),'date'=>$dt->format('D, M j'),'day'=>$delta<0?'Yesterday':($delta>0?'Tomorrow':'')];
         }
-        return ['cityLabel'=>$label,'baseDate'=>$now->format('M j, Y'),'answers'=>$answers,'cities'=>$cities,
+        $offsets = [];
+        foreach (array_unique(array_merge(self::HOME_CITIES, self::HOME_COUNTRIES)) as $slug) {
+            $offsets[$slug] = Calculator::zone($this->bySlug[$slug]['zone'])->getOffset($now);
+        }
+        return ['epoch'=>$now->getTimestamp(), 'offsets'=>$offsets, 'cityLabel'=>$label,'baseDate'=>$now->format('M j, Y'),'answers'=>$answers,'cities'=>$cities,
             'facts'=>['day'=>$state['dayOfYear'].' of '.$state['daysInYear'],'week'=>$state['isoWeek'],'left'=>$state['daysInYear']-$state['dayOfYear']]];
     }
     public static function validate(array $in): void

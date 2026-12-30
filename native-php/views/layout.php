@@ -23,7 +23,14 @@
 <?php if ($isConverter): ?><link rel="stylesheet" href="/assets/converter.css"><?php endif; ?>
 <script defer src="/assets/alpine.min.js"></script>
 <?php if (!$site->preview && $kind!=='error'): ?><script defer src="/assets/pwa.js"></script><?php endif; ?>
-<?php if ($isHome): ?><script defer src="/assets/homepage.js"></script><?php endif; ?>
+<?php if ($kind==='calendar'): ?>
+<link rel="stylesheet" href="/assets/month-grid.css">
+<script defer src="/assets/month-grid.js"></script>
+<?php endif; ?>
+<?php if ($isHome): ?>
+<link rel="stylesheet" href="/assets/home.css">
+<script defer src="/assets/homepage.js"></script>
+<?php endif; ?>
 <script defer src="/assets/tools.js"></script>
 <?php if ($isConverter): ?><script defer src="/assets/converter.js"></script><?php endif; ?>
 <?php if (!$site->preview && $kind!=='error' && $submission===null): ?>
@@ -53,6 +60,10 @@
 if ($kind==='calculator') {
     require __DIR__.'/date-layout.php';
     if ($isConverter) echo '<div class="wdt-content tzc-guide">'.Converter::guide().'</div>';
+} elseif ($kind==='calendar') {
+    $calendarToday = gmdate('Y-m-d');
+    $calendarAmp = false;
+    require __DIR__.'/month-grid.php';
 } elseif ($kind==='hub' && $page['hubKind']!=='world') {
     require __DIR__.'/city.php';
 } elseif ($kind==='error') {
@@ -69,6 +80,7 @@ if ($kind!=='calculator' && !empty($page['related'])): ?>
 <?php endforeach; ?>
 </section>
 <?php endif; ?>
+<?php if ($isHome) require __DIR__.'/home-directory.php'; ?>
 </main>
 <footer class="site-footer"><div class="footer-inner">
 <a class="wordmark" href="/">WhatDateTime</a>

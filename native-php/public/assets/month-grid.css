@@ -1,0 +1,31 @@
+.month-grid{margin-block:2rem;color:#10264b;font-variant-numeric:tabular-nums}
+.month-grid [hidden]{display:none}
+.month-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.75rem;margin-bottom:.8rem}
+.month-bar h2{font-size:1.55rem;line-height:1.2;margin:0}
+.month-steps{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:6px;width:18rem;max-width:100%}
+.month-grid button,.month-grid input{display:block;background:#fff;color:inherit;border:1px solid #c8d6e5;border-radius:6px;min-width:0;min-height:44px;margin:0;padding:4px 8px;font:inherit}
+.month-grid button{font-weight:600}
+.month-grid button:enabled:hover{color:#055eb4;background:#eef6ff;border-color:#82afe2}
+.month-steps button{font-size:1.5rem;line-height:1;padding:0}
+.month-grid input{width:100%;font-size:1rem}
+.month-grid table{width:100%;border-collapse:collapse;table-layout:fixed;background:#fff;line-height:1.25;margin:0}
+.month-grid th,.month-grid td{border:1px solid #dbe3ed}
+.month-grid th{background:#edf3fa;text-align:center;font-size:.9rem;padding:.65rem 0;font-weight:600}
+.month-grid td{font-size:1.05rem;text-align:right;vertical-align:top;height:clamp(3.5rem,5.8vw,5.75rem);padding:clamp(4px,.65vw,12px)}
+.month-grid td:first-child,.month-grid td:last-child{font-weight:600;color:#ba2548}
+.month-grid td.outside{background:#f3f6fa;color:#65778e;font-weight:400}
+.month-grid td[aria-current]{outline:2px solid #c8204a;outline-offset:-2px;background:#fff4f7;color:#a71338;font-weight:700}
+.month-actions{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem;margin-top:.75rem}
+.month-actions button{color:#055eb4;padding-inline:.9rem}
+.month-status{color:#405878;font-size:.95rem;overflow-wrap:anywhere}
+.month-status:empty{margin:0}
+@media(max-width:800px){
+ .month-bar h2{font-size:1.35rem}
+ .month-grid td{height:clamp(2rem,8vw,3.5rem);padding:0;text-align:center;vertical-align:middle;font-size:.95rem}
+}
+@media(max-width:510px){
+ .month-bar,.month-steps,.month-actions button{width:100%}
+ .month-grid th span{display:none}
+ .month-steps{grid-template-columns:1fr 1fr}
+ .month-steps input{grid-area:1/1/2/3}
+}

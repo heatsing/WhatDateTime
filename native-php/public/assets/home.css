@@ -1,0 +1,60 @@
+/* The time lists and directory sit within the same 60% page as the clock. */
+.home-times,.home-directory{
+  --rule:#dce5ee;
+  display:grid;align-items:start;gap:1.65rem clamp(1rem,1.7vw,2rem);
+  margin:2rem 0 0;font-size:1rem;line-height:1.35
+}
+.home-times{grid-template-columns:1fr 1fr 1.14fr}
+.home-directory{grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid #cdd9e5;padding-top:1.6rem}
+.home-times section,.home-directory>div{margin:0;min-width:0}
+.home-times h2,.home-directory h2{
+  margin:0 0 .65rem;font-size:1.2rem;line-height:1.2;letter-spacing:0;text-wrap:balance
+}
+.home-directory h2{font-size:1.07rem}
+.home-times ul,.home-directory ul{list-style:none;padding:0;margin:0}
+.home-times li,.home-directory li{margin:0;padding:0}
+.home-times a,.home-directory a{color:#055eb4;text-decoration:none}
+.home-times a:hover,.home-directory a:hover{text-decoration:underline;text-underline-offset:.18em}
+.home-times li{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+.home-times li+li{border-top:1px solid var(--rule)}
+.home-times li a{display:flex;gap:.35rem;align-items:baseline;padding:.6rem 0;min-width:0;overflow-wrap:anywhere}
+.home-times small{color:#44668b;font-size:.74rem;letter-spacing:.02em;min-width:1.25rem}
+.home-times time{display:flex;gap:.45rem;align-items:baseline;white-space:nowrap;font-size:.93rem;font-variant-numeric:tabular-nums}
+.home-times time span,.home-time-note{color:#526581;font-size:.875rem}
+.home-times time span{min-width:2em;text-align:right}
+.home-times time b{font-weight:600}
+.home-times .home-more{display:inline-block;padding:.8rem 0 .45rem;font-weight:600}
+.home-time-note{margin:.75rem 0 0;line-height:1.5}
+.home-directory a{display:block;padding:.22rem 0}
+@media (max-width:1320px){
+  .home-directory{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (max-width:1150px){
+  .home-times{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .home-times section:last-child{grid-column:1/-1}
+  .home-times section:last-child ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:1.5rem}
+  .home-times section:last-child li:nth-child(2){border-top:0}
+}
+@media (max-width:960px){
+  .home-directory{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .home-times,.home-times section:last-child ul{display:block}
+  .home-times section+section{margin-top:1.5rem}
+  .home-times section:last-child li:nth-child(2){border-top:1px solid var(--rule)}
+}
+@media (max-width:800px){
+  .home-directory{grid-template-columns:minmax(0,1fr)}
+  .home-directory a,.home-times li a{display:flex;align-items:center;min-height:44px}
+  .home-times li a{padding:.5rem 0}
+}
+@media (max-width:375px){
+  .home-times li{flex-wrap:wrap;gap:0 .3rem;padding:.45rem 0}
+  .home-times li a{min-height:0;padding:.25rem 0}
+  .home-times time{margin-left:auto}
+}
+.home-guide,.page-home .wdt-faq{max-width:82ch;margin:2.2rem auto 0}
+.home-guide h2,.home-guide h3{line-height:1.25;text-wrap:balance}
+.home-guide h2{font-size:clamp(1.4rem,2vw,1.75rem);margin:0 0 .6rem}
+.home-guide h3{font-size:1.22rem;margin:1.45rem 0 .4rem}
+.home-guide p{margin:0;line-height:1.65}
+.home-guide+.wdt-faq summary{font-weight:600;cursor:pointer}
+.home-guide+.wdt-faq details{border-top:1px solid #dce5ee;padding:.45rem 0}

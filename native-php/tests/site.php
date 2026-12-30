@@ -123,8 +123,8 @@ $modes = [
 foreach ($modes as $mode=>[$slug]) $expected[] = '/calculators/'.$slug.'?calc='.$mode;
 sort($paths);
 sort($expected);
-expect($paths === $expected && count(array_unique($paths)) === 112, 'Sitemap must list exactly the 112 canonical paths');
-expect(count($cities) === 82 && count($pages) === 27, 'Unexpected inventory');
+expect($paths === $expected && count(array_unique($paths)) === 113, 'Sitemap must list exactly the 113 canonical paths');
+expect(count($cities) === 82 && count($pages) === 28, 'Unexpected inventory');
 $assets = $ids = $fragments = $links = $graph = [];
 $anchorCount = 0;
 foreach ($expected as $path) {
@@ -135,6 +135,28 @@ foreach ($expected as $path) {
         [$headers, $html] = request($url);
         if (!$amp && (str_starts_with($path,'/calculators/') || $path==='/timezone-converter')) {
             checkSidebar($html);
+        }
+        if ($path === '/') {
+            preg_match('~<main\b[^>]*>(.*?)</main>~s', $html, $matches);
+            $main = $matches[1] ?? '';
+            expect(str_contains($main, '<h1>Date and Time.</h1>') && str_contains($main, $pages['']['intro']), "$url home heading");
+            expect(str_contains($main, $amp ? 'class="clock"' : 'data-home-clock'), "$url home clock");
+            expect(substr_count($main, 'data-offset=')===36, "$url city, country and zone readings");
+            $directory = explode('class="home-directory"', $main, 2)[1] ?? '';
+            foreach ($expected as $href) {
+                if (in_array($href,['/calendar','/time','/timezone-converter'],true) || str_starts_with($href,'/calculators/') || str_starts_with($href,'/time/regions/')) {
+                    expect(substr_count($directory, 'href="'.$href.'"')===1, "$url one directory link for $href");
+                }
+            }
+            expect(!preg_match('~home-quick-links|home-dashboard|home-tools|id="tools"~', $main), "$url no retired homepage panels");
+            expect((bool)preg_match('~class="home-times".*class="home-guide".*class="wdt-faq".*class="home-directory"~s', $main),
+                "$url guide and FAQ before the tools directory");
+            expectFaq($html, $pages['']['faq'], "$url home");
+        }
+        if ($path === '/calendar') {
+            expect(str_contains($html, 'class="month-grid"') && substr_count($html,'scope="col"')===7, "$url month grid");
+            expect(substr_count($html, 'aria-current="date"')===1, "$url current date");
+            expect(str_contains($html,'data-month-next')===!$amp, "$url month controls");
         }
         expect(!preg_match('~search-toggle|data-site-search|role="search"|aria-label="Search"~i', explode('</header>', $html, 2)[0]), "$url has a header search control");
         expect(str_contains($headers['content-type'] ?? '', 'text/html'), "$url HTML MIME type");
@@ -263,15 +285,16 @@ expect(($conv['result']['result']['local'] ?? '') === '2026-12-28T20:00', 'Time 
 foreach (['/', '/?amp=1'] as $url) {
     [, $html] = request($url);
     $header = explode('</header>', $html, 2)[0];
-    expect(!preg_match('~>(World Clock|Calendars)<~i', $header), "$url shows a retired navigation item");
+    expect(!preg_match('~<summary>(World Clock|Calendars)</summary>~i', $header), "$url shows a retired navigation item");
     preg_match_all('~<summary>([^<]+)</summary>(.*?)</details>~s', $header, $menus);
-    expect($menus[1] === ['Calculators','Time &amp; Date','Calendar'], "$url must have three tool menus");
-    $timeTools = ['/timezone-converter','/calculators/countdown'];
-    $calendarTools = ['/calculators/calendar','/calculators/day-of-week','/calculators/days-in-month',
+    expect($menus[1] === ['Calculators','Time &amp; Date','Calendar','Time Zones'], "$url must have four tool menus");
+    $timeTools = ['/time','/calculators/countdown'];
+    $zones = array_merge(['/timezone-converter'], array_filter($paths, static fn($path)=>str_starts_with($path,'/time/regions/')));
+    $calendarTools = ['/calendar','/calculators/calendar','/calculators/day-of-week','/calculators/days-in-month',
         '/calculators/day-of-week?calc=week-number','/calculators/weeks-in-year','/calculators/weeks-in-year?calc=leap-year'];
     $calculators = array_diff(array_filter($paths, static fn($path)=>str_starts_with($path,'/calculators/')), $timeTools, $calendarTools);
     expect(count($calculators)===8, "$url calculator count");
-    foreach ([$calculators,$timeTools,$calendarTools] as $i=>$targets) {
+    foreach ([$calculators,$timeTools,$calendarTools,$zones] as $i=>$targets) {
         preg_match_all('~<a href="([^"]+)">([^<]+)</a>~', $menus[2][$i], $entries);
         expect(!str_contains($menus[2][$i],'<strong>') && substr_count($menus[2][$i],'<div')===1, "$url flat menu for ".$menus[1][$i]);
         sort($entries[1]);

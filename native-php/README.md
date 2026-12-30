@@ -1,6 +1,6 @@
 # WhatDateTime 原生 PHP V1.0
 
-2026-12-31 · 112 个规范页面。此目录单独运行，不依赖仓库原有的静态站构建。
+2026-12-31 · 113 个规范页面。此目录单独运行，不依赖仓库原有的静态站构建。
 
 ## 快速预览
 
@@ -24,14 +24,14 @@ php -S 127.0.0.1:8090 -t public router.php
 | /tokyo-to-new-york-time | 301 后自动选中东京与纽约 |
 | /30-days-ago | 301 后填入 30 天并选择减法 |
 | /days-between-january-2-2026-and-january-4-2026 | 301 后带入两个日期 |
-| /sitemap.xml | 112 个规范地址，含三个独立计算工具参数，不含自定义结果页 |
+| /sitemap.xml | 113 个规范地址，含三个独立计算工具参数，不含自定义结果页 |
 | /robots.txt | 默认禁止抓取 |
 
 站点默认开启预览保护，返回 noindex，关闭统计。正常页面的 canonical 使用正式域名，AMP 版本指回同一个规范页面。新站代码没有自动部署任务。WDT_ENV 未设置或值为 preview 时均保持预览模式。正式站设置 WDT_ENV=production。若主机未提供环境变量，请使用独立的正式版入口。
 
 ## 页面管理
 
-共 112 个规范页面，详见 [保留清单](PAGES.md)。首页 1 页、计算工具 16 页、世界时钟及地区目录 7 页、城市时钟 82 页、网站说明 6 页。城市列表和工具快捷选项不再产生独立的两地转换结果页。
+共 113 个规范页面，详见 [保留清单](PAGES.md)。首页 1 页、当月日历 1 页、计算工具 16 页、世界时钟及地区目录 7 页、城市时钟 82 页、网站说明 6 页。城市列表和工具快捷选项不再产生独立的两地转换结果页。
 
 - app/Site.php、data/pages.json 与 data/calculator-modes.json 管理主页面和站内搜索。
 - data/cities.json 管理城市时钟、地区和时区。新增城市会增加一个城市时钟页面。
@@ -70,9 +70,15 @@ php tests/site.php
 
 PWA 的静态清单位于 public/manifest.webmanifest，Service Worker 只由正式环境的普通页面注册。发布时保留 public/.htaccess 中的清单 MIME 类型和缓存规则。更新离线页应同时递增 public/sw.js 的缓存版本。断网时可使用本地世界时钟，完整计算需要联网。HTTP/3 由提供 HTTPS 的主机或 CDN 处理。
 
+## 首页和当月日历
+
+首页的城市和国家时间随当地夏令时更新。跨时区国家显示所链接城市的时间。时区缩写使用转换器中的固定偏移。时间列表之后依次展示英文说明、常见问题和工具目录。
+
+/calendar 按浏览器本地日期显示当月，复制的月份链接用 #YYYY-MM 指定年月。AMP 和禁用脚本时显示服务器渲染的 UTC 月历。/calculators/calendar 保留指定年月、计算详情及 ISO 周数功能。
+
 ## 计算器与时区导航
 
-顶部 Calculators 列出 8 个日期与年龄计算器，Time & Date 包含时区转换和倒计时，Calendar 包含月历、星期查询、每月天数、周次、每年周数和闰年查询。普通版与 AMP 共用 app/Site.php 中的菜单链接及 views/calculator-menu.php。
+顶部 Calculators 列出 8 个日期与年龄计算器，Time & Date 包含世界时钟和倒计时，Time Zones 包含时区转换器和六个地区目录，Calendar 包含当月日历、月历生成器、星期查询、每月天数、周次、每年周数和闰年查询。普通版与 AMP 共用 app/Site.php 中的菜单链接及 views/calculator-menu.php。
 
 16 个工具共用年龄计算器的布局和侧栏。普通版的 Other Date Tools 位于桌面右侧栏的 Popular Countdowns 下方，手机端随侧栏排到主工具下方。桌面与手机左右各留 20%，手机表单和结果卡片排成单列。日期输入和结果分别见 views/date-fields.php、views/date-result.php。普通版和 AMP 使用相同的英文正文与 FAQ。
 

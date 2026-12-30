@@ -105,8 +105,10 @@ h2{font-size:25px;margin:1.25em 0 .45em}
 h3{font-size:20px}
 p{margin:.5em 0 1em}
 .intro,.note,small{color:#4d6790}
-<?php if ($isTool): ?>
+<?php if ($isTool || $slug === ''): ?>
 main>h1,main>.intro{text-align:center;text-wrap:balance}
+<?php endif; ?>
+<?php if ($isTool): ?>
 main form{padding:0;--inset:clamp(10px,2.4vw,24px)}
 .fields{padding:0 var(--inset) var(--inset)}
 .fields h2{background:#1066ce;color:white;margin:0 calc(-1 * var(--inset)) var(--inset);border-radius:13px 13px 0 0;padding:14px var(--inset);font-size:clamp(17px,5.2vw,22px)}
@@ -159,6 +161,9 @@ summary{cursor:pointer;font-weight:600}
 table{border-collapse:collapse;width:100%;font-size:16px;table-layout:fixed}
 td,th{padding:8px;text-align:left;border-bottom:1px solid #d3e1f1}
 /* Native AMP details can be open together. Stack their lists in document order. */
+@media(min-width:901px) and (max-width:1060px){
+ nav{gap:.7rem;font-size:15px}
+}
 @media(min-width:901px){
  nav:has(details[open]~details[open]){display:grid;grid-template-columns:minmax(0,1fr);gap:0;padding-block:6px}
  nav:has(details[open]~details[open]) .tool-dropdown{position:static;width:100%;max-height:none;border:0;box-shadow:none}
@@ -187,6 +192,8 @@ td,th{padding:8px;text-align:left;border-bottom:1px solid #d3e1f1}
  .cities small{display:inline;margin-left:6px}
  input[type=date],input[type=time]{padding-inline:5px}
 }
+<?php if ($slug === '') readfile(__DIR__.'/../public/assets/home.css'); ?>
+<?php if ($slug === 'calendar') readfile(__DIR__.'/../public/assets/month-grid.css'); ?>
 </style>
 </head>
 <body>
@@ -200,9 +207,12 @@ td,th{padding:8px;text-align:left;border-bottom:1px solid #d3e1f1}
 <?php
         if ($slug === '') {
             echo self::clock($instant, '/', 'UTC');
-            echo '<div id="tools">' . self::tools(array_slice(self::TOOLS, 0, 4)) . '</div>';
-            echo '<h2>World Clock</h2>' . self::cityList(array_slice($cities, 0, 6), $instant);
-            echo '<h2>More date and time tools</h2>' . self::tools(array_slice(self::TOOLS, 4));
+            require __DIR__.'/../views/home-times.php';
+            require __DIR__.'/../views/home-guide.php';
+        } elseif ($slug === 'calendar') {
+            $calendarToday = $instant->format('Y-m-d');
+            $calendarAmp = true;
+            require __DIR__.'/../views/month-grid.php';
         } elseif ($isTool) {
             echo self::form($page, $cities, $instant);
             echo '<p class="note">Results open on the full page. <a href="' . self::e($path) . '">Open the interactive calculator</a></p>';
@@ -225,11 +235,13 @@ td,th{padding:8px;text-align:left;border-bottom:1px solid #d3e1f1}
         }
         if (is_string($content) && $content !== '' && ($isTool || $page['kind'] === 'trust')) echo $content;
         if (!empty($page['faq'])) {
-            echo '<h2>Frequently asked questions</h2>';
+            echo '<section class="wdt-faq"><h2>Frequently asked questions</h2>';
             foreach ($page['faq'] as $faq) {
                 echo '<details><summary>' . self::e($faq['question']) . '</summary><p>' . self::e($faq['answer']) . '</p></details>';
             }
+            echo '</section>';
         }
+        if ($slug === '') require __DIR__.'/../views/home-directory.php';
         ?>
 </main>
 <footer><a href="<?= self::e($path) ?>">Full version</a><a href="/about?amp=1">About</a><a href="/calculation-methodology?amp=1">Methodology</a><a href="/privacy-policy?amp=1">Privacy</a></footer>

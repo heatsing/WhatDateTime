@@ -1,29 +1,38 @@
-/* Homepage display only; the same PHP response drives time, date answers, and facts. */
+/* Use the main clock's sync and PHP time-zone offsets for all 36 local readings. */
 (() => {
-  'use strict';
-  const text = (el, value) => { if (el && el.textContent !== String(value)) el.textContent = value; };
-  const groups = [...document.querySelectorAll('.home-tool-group')];
-  const mobile = window.matchMedia('(max-width: 767px)');
-  const setGroups = () => { for (const group of groups) group.open = !mobile.matches; };
-  setGroups();
-  mobile.addEventListener('change', setGroups);
+  const list = document.querySelector('.home-times');
+  if (!list) return;
+  const rows = [...list.querySelectorAll('time')];
+  const weekday = new Intl.DateTimeFormat('en-US', {weekday:'short',timeZone:'UTC'});
+  let timer, epoch = Number(list.dataset.epoch) * 1000, synced = performance.now();
+
+  function update() {
+    clearTimeout(timer);
+    if (document.hidden) return;
+    const now = epoch + (performance.now() - synced);
+    const instant = new Date(now).toISOString();
+    for (const row of rows) {
+      const local = new Date(now + Number(row.dataset.offset) * 1000);
+      row.dateTime = instant;
+      row.querySelector('span').textContent = weekday.format(local);
+      row.querySelector('b').textContent = local.toISOString().slice(11,16);
+    }
+    timer = setTimeout(update, 60000 - now % 60000 + 25);
+  }
   window.addEventListener('whatdatetime:homepage', ({detail}) => {
-    text(document.querySelector('[data-home-answer-basis]'), `Based on ${detail.baseDate} in ${detail.cityLabel}.`);
-    for (const el of document.querySelectorAll('[data-home-fact]')) text(el, detail.facts[el.dataset.homeFact]);
-    for (const link of document.querySelectorAll('[data-home-answer]')) {
-      const row = detail.answers[link.dataset.homeAnswer];
-      if (!row) continue;
-      const time = link.querySelector('time');
-      text(time, row.display);
-      time.dateTime = row.date;
+    for (const el of document.querySelectorAll('[data-home-fact]')) {
+      const value = String(detail.facts[el.dataset.homeFact]);
+      if (el.textContent !== value) el.textContent = value;
     }
-    for (const li of document.querySelectorAll('[data-home-city]')) {
-      const row = detail.cities[li.dataset.homeCity];
-      if (!row) continue;
-      const time = li.querySelector('time');
-      text(time, row.time);
-      time.dateTime = row.local;
-      text(li.querySelector('small'), row.day ? `${row.day} · ${row.date}` : row.date);
+    if (!Number.isFinite(detail.epoch)) return;
+    epoch = detail.epoch * 1000;
+    synced = performance.now();
+    for (const row of rows) {
+      const offset = detail.offsets[row.dataset.city];
+      if (Number.isFinite(offset)) row.dataset.offset = offset;
     }
+    update();
   });
+  document.addEventListener('visibilitychange',update);
+  update();
 })();

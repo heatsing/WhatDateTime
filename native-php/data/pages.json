@@ -4,26 +4,47 @@
     "slug": "",
     "kind": "home",
     "description": "Check the current date and time, calculate future or past dates, compare time zones, find date differences, track ages, and create countdowns for free.",
-    "h1": "Current Date and Time",
-    "intro": "Check your local time, plan dates, and compare time zones.",
+    "h1": "Date and Time.",
+    "intro": "Calculate the exact time between any two dates instantly. Find out how long ago a past date was, or how long until a future event—from countdowns to Christmas to calculating your exact age.",
     "faq": [
       {
-        "question": "Which time zone is used for today?",
-        "answer": "The homepage starts with your device’s time zone after loading. If you choose a location, the clock, date facts, quick answers, and live relative-date tools use that time zone in this browser. Before synchronization, the reference time zone is shown."
+        "question": "How long ago was a date in days, weeks and months?",
+        "answer": "Enter the earlier date and today in Days Between Dates. You’ll see total days, complete weeks and the days left over. For a breakdown in years, months and days, enter the same dates in the Age Calculator."
       },
       {
-        "question": "Does 30 days from today count today?",
-        "answer": "No. Today is day zero. Count tomorrow as day one and include every calendar day, including weekends and holidays."
+        "question": "Does the starting date count as day one?",
+        "answer": "The starting date is day zero. A trip from Friday to Monday spans three nights and touches four calendar dates. The result shows both counts so you can choose the one you need."
       },
       {
-        "question": "Which dates are excluded from a business-day calculation?",
-        "answer": "Business-day offsets exclude Saturdays and Sundays, but do not exclude public holidays. The starting date is day zero."
+        "question": "How do I find out what day of the week I was born on?",
+        "answer": "Choose Day of the Week and enter your full birth date. The result names the weekday and shows where your birthday fell in that week."
+      },
+      {
+        "question": "How old will I be on a future date?",
+        "answer": "Enter your birth date in the Age Calculator and set the date you want to check. For a birthday on October 20, 2000, the result is 25 completed years on October 19, 2026, and 26 the next day."
+      },
+      {
+        "question": "Does the Business Days Calculator skip public holidays?",
+        "answer": "It skips Saturdays and Sundays. A holiday on a weekday still counts. For a workplace deadline, check your organization’s holiday calendar and adjust for any closed days."
+      },
+      {
+        "question": "Will a shared countdown end at the same time in another country?",
+        "answer": "Yes. A share link keeps the target instant and the event’s time zone. Two people can see different dates on their local clocks and still reach zero together."
       }
     ],
-    "quick": "<ul class=\"home-quick-links\"><li><a href=\"/calculators/date-calculator\"><strong>Date Calculator</strong><span class=\"tool-description\">Add or subtract days</span></a></li>\n<li><a href=\"/calculators/time-difference\"><strong>Days Between Dates</strong><span class=\"tool-description\">Count days between two dates</span></a></li>\n<li><a href=\"/timezone-converter\"><strong>Time Zone Converter</strong><span class=\"tool-description\">Compare local times</span></a></li>\n<li><a href=\"/calculators/business-days\"><strong>Business Days Calculator</strong><span class=\"tool-description\">Count working days</span></a></li></ul>",
-    "tools": "<div class=\"home-tools\">\n<h2>All Date &amp; Time Tools</h2>\n<div class=\"home-directory-grid\">\n<details class=\"home-tool-group\" open=\"\"><summary>Date Calculators</summary>\n<ul class=\"tool-menu\"><li><a href=\"/calculators/date-calculator\"><strong>Date Calculator</strong><span class=\"tool-description\">Add or subtract days</span></a></li>\n<li><a href=\"/calculators/time-difference\"><strong>Days Between Dates</strong><span class=\"tool-description\">Count days between two dates</span></a></li>\n<li><a href=\"/calculators/days-until\"><strong>Days Until Date</strong><span class=\"tool-description\">Count down to a date</span></a></li>\n<li><a href=\"/calculators/business-days\"><strong>Business Days Calculator</strong><span class=\"tool-description\">Count working days</span></a></li>\n<li><a href=\"/calculators/weeks-and-days-ago\"><strong>Weeks and Days Ago</strong><span class=\"tool-description\">Find a past date</span></a></li></ul>\n<h3>Browse Date Answers</h3>\n<ul class=\"home-family-links\"><li><a href=\"/calculators/date-calculator#amount=1&amp;unit=day&amp;direction=future\">Days from today</a></li>\n<li><a href=\"/calculators/date-calculator#amount=1&amp;unit=day&amp;direction=past\">Days ago</a></li>\n<li><a href=\"/calculators/date-calculator#amount=1&amp;unit=week&amp;direction=future\">Weeks from today</a></li>\n<li><a href=\"/calculators/date-calculator#amount=1&amp;unit=month&amp;direction=future\">Months from today</a></li>\n<li><a href=\"/calculators/date-calculator#amount=1&amp;unit=year&amp;direction=future\">Years from today</a></li>\n<li><a href=\"/calculators/business-days#amount=1&amp;unit=business-day&amp;direction=future\">Business days from today</a></li></ul>\n</details>\n<details class=\"home-tool-group\" open=\"\"><summary>Time &amp; Time Zones</summary>\n<ul class=\"tool-menu\"><li><a href=\"/calculators/countdown\"><strong>Countdown Timer</strong><span class=\"tool-description\">Track time until an event</span></a></li>\n<li><a href=\"/calculators/date-calculator#amount=1&amp;unit=hour&amp;direction=future\"><strong>Hours From Now</strong><span class=\"tool-description\">Add hours to a time</span></a></li>\n<li><a href=\"/calculators/date-calculator#amount=1&amp;unit=hour&amp;direction=past\"><strong>Hours Ago</strong><span class=\"tool-description\">Subtract hours from a time</span></a></li>\n<li><a href=\"/timezone-converter\"><strong>Time Zone Converter</strong><span class=\"tool-description\">Compare local times</span></a></li>\n<li><a href=\"/time\"><strong>World Clock</strong><span class=\"tool-description\">Check local times around the world</span></a></li></ul>\n</details>\n<details class=\"home-tool-group\" open=\"\"><summary>Calendars &amp; Age</summary>\n<ul class=\"tool-menu\"><li><a href=\"/calculators/day-of-week\"><strong>Day of the Week</strong><span class=\"tool-description\">Find the weekday for a date</span></a></li>\n<li><a href=\"/calculators/calendar\"><strong>Calendar by Month and Year</strong><span class=\"tool-description\">View a monthly calendar</span></a></li>\n<li><a href=\"/calculators/days-in-month\"><strong>Days in a Month</strong><span class=\"tool-description\">Check a month’s length</span></a></li>\n<li><a href=\"/calculators/age-calculator\"><strong>Age Calculator</strong><span class=\"tool-description\">Find age from a birth date</span></a></li>\n<li><a href=\"/calculators/half-birthday\"><strong>Half Birthday</strong><span class=\"tool-description\">Find the date six months later</span></a></li>\n<li><a href=\"/calculators/weeks-in-year\"><strong>Weeks in a Year</strong><span class=\"tool-description\">Check a year’s ISO weeks</span></a></li></ul>\n</details>\n</div>\n</div>",
     "content": "",
     "related": {}
+  },
+  "calendar": {
+    "slug": "calendar",
+    "kind": "calendar",
+    "title": "Current Month Calendar — Today, Weekends & Dates | WhatDateTime",
+    "description": "See today in the current month, check weekends and nearby dates, switch to any month or year, and share a monthly calendar with a single link.",
+    "h1": "Current Month Calendar",
+    "intro": "See today’s date and weekends at a glance. Choose a month or use the arrows to move between months.",
+    "faq": [],
+    "related": {},
+    "content": ""
   },
   "calculators/date-calculator": {
     "title": "Date Calculator — Add or Subtract Time | WhatDateTime",
