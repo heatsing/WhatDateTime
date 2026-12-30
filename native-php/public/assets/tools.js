@@ -103,8 +103,34 @@
     const tool = config.input.tool;
     const usesDisplayZone = ['relative', 'date', 'business-days', 'weeks-and-days-ago'].includes(tool);
     const liveSupported = ['relative', 'date', 'business-days', 'timezone', 'weeks-and-days-ago'].includes(tool);
-    const read = () => Object.fromEntries(new FormData(form));
+    const dateTool = root.classList.contains('date-tool');
+    const business = dateTool && tool === 'business-days';
+    const details = root.querySelector('[data-details]');
+    const read = () => {
+      const fields = Object.fromEntries(new FormData(form));
+      if (business) fields.start = fields.startDate + 'T' + fields.startTime;
+      return fields;
+    };
+    const refreshOptions = () => {
+      if (!business) return;
+      form.querySelector('[data-zone-summary]').textContent = form.elements.startTime.value + ' · ' + form.elements.zone.value;
+    };
+    if (dateTool) {
+      form.querySelector('.date-controls').hidden = false;
+      for (const button of form.querySelectorAll('[name=pickAmount],[name=pickLeapYear]')) {
+        // Apply shortcuts before the browser validates a previously blank field.
+        button.addEventListener('click', () => set(business ? 'amount' : 'year', button.value));
+      }
+    }
+    if (business) {
+      form.elements.startTime.addEventListener('invalid', () => { form.querySelector('.business-options').open = true; });
+      form.addEventListener('input', refreshOptions);
+    }
     const set = (name, value) => {
+      if (business && name === 'start') {
+        [form.elements.startDate.value, form.elements.startTime.value] = value.split('T');
+        return;
+      }
       const field = form.elements.namedItem(name);
       if (!field || value === undefined || value === null) return;
       if (field instanceof HTMLInputElement && field.type === 'checkbox') { field.checked = String(value) === '1'; return; }
@@ -133,16 +159,34 @@
         if (version !== revision) return;
         if (!response.ok) throw new Error(payload.message || 'Check the entered values.');
         result = payload.result; output.innerHTML = payload.html;
-        root.querySelector('[data-details]').innerHTML = payload.details;
+        const expanded = business ? Array.from(details.querySelectorAll('details'), item => item.open) : [];
+        details.innerHTML = payload.details;
+        if (dateTool) {
+          output.hidden = details.hidden = false;
+          details.querySelectorAll('details').forEach((item, i) => { item.open = !!expanded[i]; });
+        }
         if (values && Object.hasOwn(values, 'resetSlug')) for (const [key, value] of Object.entries(payload.input)) set(key, value);
         error.textContent = ''; pending = false; copy.disabled = false;
         if (live && result.start) set('start', result.start.local);
         if (tool === 'countdown' && result.target) { set('target', result.result.local); set('zone', result.target.zone); set('name', result.target.name); countdownTick(); }
         status.textContent = live && liveSupported ? 'Live mode. Editing inputs pauses automatic updates.' : 'Custom result. Your inputs remain unchanged until you reset.';
+        if (dateTool) {
+          refreshOptions();
+          status.textContent = '';
+          if (user) {
+            output.focus({preventScroll:true});
+            output.scrollIntoView({block:'nearest'});
+          }
+        }
         if (user) track('calculator_success', tool);
       } catch (problem) {
         if (problem.name === 'AbortError' || version !== revision) return;
-        error.textContent = problem.message + ' The displayed result is unchanged.';
+        error.textContent = problem.message + (dateTool ? '' : ' The displayed result is unchanged.');
+        if (dateTool) {
+          output.hidden = details.hidden = true;
+          status.textContent = '';
+          if (user) error.scrollIntoView({block:'nearest'});
+        }
         pending = true; copy.disabled = true;
       }
     };
@@ -162,7 +206,12 @@
         calculate({ keepInstant: true });
       }
     });
-    form.addEventListener('submit', event => { event.preventDefault(); clearTimeout(debounce); live = false; calculate({ user: true }); });
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      clearTimeout(debounce);
+      live = false;
+      calculate({ user: true });
+    });
     const reset = async () => {
       clearTimeout(debounce); controller?.abort(); revision++; error.textContent = ''; pending = false;
       pending = true; live = liveSupported; set('mode', live ? 'live' : 'custom');

@@ -191,6 +191,8 @@ final class Tools
         $answer = "Week $week of $year";
         $formula = $monday->format('D, M j, Y') . ' – ' . $sunday->format('D, M j, Y');
         return ['answer' => $answer, 'formula' => $formula,
+            'weekStart' => $monday->format('Y-m-d'), 'isoDay' => (int)$date->format('N'),
+            'weeksInYear' => (int)$date->setDate((int)$year,12,28)->format('W'),
             'copyText' => $date->format('F j, Y') . " falls in $answer ($formula).",
             'table' => [['Selected date', $date->format('l, F j, Y')], ['ISO week date', "$year-W$week-" . $date->format('N')]],
             'rules' => 'ISO weeks run from Monday to Sunday. Week 1 contains the first Thursday of the year.'];
@@ -219,6 +221,14 @@ final class Tools
         $result = ['answer' => $answer, 'formula' => $formula, 'copyText' => "$range ($answer). $formula",
             'table' => [['Date range', $range], ['Total days elapsed', $event->diff($asof)->days],
                 ['Days until anniversary', $days ?? 'Outside supported range']]];
+        $result['anniversaryDate'] = $next?->format('M j, Y');
+        $result['milestones'] = [];
+        foreach ([1,2,3,5,10,15,20,25,30,40,50,60,70,75,80,90,100] as $n) {
+            if ($n <= $years || (int)$event->format('Y') + $n > 9999) continue;
+            $when = Calculator::relative($event,$n,'year','future');
+            $result['milestones'][] = ['years'=>$n, 'date'=>$when->format('Y-m-d'), 'days'=>$asof->diff($when)->days];
+            if (count($result['milestones']) === 3) break;
+        }
         if ($event->format('m-d') === '02-29') $result['rules'] = 'February 29 anniversaries fall on February 28 in non-leap years.';
         return $result;
     }

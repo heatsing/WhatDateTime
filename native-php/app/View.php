@@ -72,7 +72,7 @@ final class View
         }
         return $html . '</tbody></table></div>';
     }
-    public static function result(array $state): string
+    private static function answer(array $state): string
     {
         $html = '<div class="answer"><p class="eyebrow">' . (($state['mode'] ?? '') === 'live' ? 'Current calculation' : 'Calculated result') . '</p>';
         $html .= '<p class="answer-value" data-answer>' . self::e($state['answer']) . '</p>';
@@ -105,11 +105,28 @@ final class View
             $html .= '<p>' . ($days === 0 ? 'The result stays on the starting calendar date.' : $shift) . '</p>';
         }
         if (isset($state['rules'])) $html .= '<p class="note">' . self::e($state['rules']) . '</p>';
-        $html .= '</div><!--wdt-details-->';
+        return $html . '</div>';
+    }
+
+    public static function result(array $state, string $tool = ''): string
+    {
+        if (in_array($tool, ['business-days','week-number','anniversary','leap-year'], true)) {
+            ob_start();
+            require __DIR__.'/../views/date-result.php';
+            $html = ob_get_clean();
+            // The three date modes show the table values directly in the result cards.
+            if ($tool !== 'business-days') return $html.'<!--wdt-details-->';
+        } else {
+            $html = self::answer($state);
+        }
+        $html .= '<!--wdt-details-->';
         if (isset($state['timeline'])) {
-            $html .= '<h2>Calculation timeline</h2><ol class="timeline">';
+            if ($tool === 'business-days') $html .= '<details class="business-timeline"><summary>Calculation timeline</summary>';
+            else $html .= '<h2>Calculation timeline</h2>';
+            $html .= '<ol class="timeline">';
             foreach ($state['timeline'] as $i => $step) $html .= '<li><strong>' . ['Starting time', 'Halfway', 'Result'][$i] . '</strong><br>' . self::e($step['time']) . '<br>' . self::e($step['date']) . '</li>';
             $html .= '</ol>';
+            if ($tool === 'business-days') $html .= '</details>';
         }
         if (isset($state['calendar'])) {
             $html .= '<details class="calendar-details"' . (!empty($state['calendarOpen']) ? ' open' : '') . '><summary>Result calendar</summary>';
@@ -144,9 +161,9 @@ final class View
         }
         return $html;
     }
-    public static function parts(array $state): array
+    public static function parts(array $state, string $tool = ''): array
     {
-        return explode('<!--wdt-details-->', self::result($state), 2);
+        return explode('<!--wdt-details-->', self::result($state, $tool), 2);
     }
     private static function input(string $name, string $label, string $type, mixed $value, string $extra = ''): string
     {
@@ -158,11 +175,16 @@ final class View
         foreach ($options as $key => $text) $html .= '<option value="' . self::e($key) . '"' . ((string)$key === (string)$value ? ' selected' : '') . '>' . self::e($text) . '</option>';
         return $html . '</select></label>';
     }
-    public static function form(array $in, array $cities): string
+    public static function zones(array $in, array $cities): array
     {
         $zones = ['UTC' => 'UTC'];
         foreach ($cities as $city) $zones[$city['zone']] ??= $city['name'] . ' — ' . $city['zone'];
         if (!isset($zones[$in['zone']])) $zones[$in['zone']] = $in['zone'];
+        return $zones;
+    }
+    public static function form(array $in, array $cities): string
+    {
+        $zones = self::zones($in, $cities);
         $tool = $in['tool'];
         $dateOnly = in_array($tool, ['week-number', 'anniversary', 'leap-year'], true);
         $dateDifference = $tool === 'difference' && isset($in['includeTime']);

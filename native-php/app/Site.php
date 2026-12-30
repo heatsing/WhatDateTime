@@ -9,27 +9,25 @@ final class Site
 {
     public const DOMAIN = 'https://whatdatetime.com';
     public const API = '/api/calculate';
-    // Each mode shares the canonical URL of a related tool.
+    // Only these approved combinations of route and query are distinct tools.
     private const MODES = [
-        'week-number'=>[
-            'slug'=>'calculators/day-of-week',
-            'h1'=>'Week Number Calculator',
-            'intro'=>'Choose a date to find its ISO week number, week-year and Monday to Sunday date range.',
-            'guide'=>'<h2>Which week is January 1 in?</h2><p>ISO weeks start on Monday. Week 1 contains the first Thursday of the year. For example, January 1, 2021 fell on a Friday in week 53 of 2020. Week 1 of 2021 began on January 4.</p>',
-        ],
-        'anniversary'=>[
-            'slug'=>'calculators/age-calculator',
-            'h1'=>'Anniversary Calculator',
-            'intro'=>'Enter the original event date and a date to count up to. See how many years have passed and how many days are left until your anniversary.',
-            'guide'=>'<h2>How anniversaries are counted</h2><p>The first anniversary is one year after the event. If the date you choose is an anniversary, the countdown shows zero days. For a February 29 event, this calculator uses February 28 in years without a leap day.</p>',
-        ],
-        'leap-year'=>[
-            'slug'=>'calculators/weeks-in-year',
-            'h1'=>'Leap Year Calculator',
-            'intro'=>'Enter a year to check whether February has 29 days and find the next leap year.',
-            'guide'=>'<h2>Why was 2000 a leap year but 1900 was not?</h2><p>Under the Gregorian calendar, a year divisible by 4 is a leap year unless it is also divisible by 100. Century years must be divisible by 400. That gives 2000 an extra day, while 1900 and 2100 have 365 days each.</p>',
-        ],
+        'week-number'=>['slug'=>'calculators/day-of-week', 'h1'=>'Week Number Calculator'],
+        'anniversary'=>['slug'=>'calculators/age-calculator', 'h1'=>'Anniversary Calculator'],
+        'leap-year'=>['slug'=>'calculators/weeks-in-year', 'h1'=>'Leap Year Calculator'],
     ];
+
+    public static function modePath(string $tool): string
+    {
+        return '/'.self::MODES[$tool]['slug'].'?calc='.$tool;
+    }
+
+    public function canonicalPaths(): array
+    {
+        $paths = array_map(static fn($slug) => '/'.$slug, array_keys($this->pages));
+        foreach (self::MODES as $tool=>$mode) $paths[] = self::modePath($tool);
+        return $paths;
+    }
+
     public static function calculatorLinks(): array
     {
         $links = [
@@ -37,7 +35,7 @@ final class Site
             '/calculators/business-days'=>'Business Days Calculator',
         ];
         foreach (self::MODES as $tool=>$mode) {
-            $links['/'.$mode['slug'].'?calc='.$tool] = $mode['h1'];
+            $links[self::modePath($tool)] = $mode['h1'];
         }
         return $links;
     }
@@ -45,12 +43,11 @@ final class Site
     {
         $mode = self::MODES[$tool] ?? null;
         if (!$mode || $mode['slug'] !== $page['slug']) return $page;
-        return [
-            'kind'=>'calculator', 'calculator'=>$tool, 'isMode'=>true, 'slug'=>$mode['slug'],
-            'h1'=>$mode['h1'], 'title'=>$mode['h1'].' | WhatDateTime',
-            'intro'=>$mode['intro'], 'description'=>$mode['intro'],
-            'guide'=>'<section class="wdt-tool-guide">'.$mode['guide'].'</section>',
-            'faq'=>[], 'related'=>['/'.$page['slug']=>$page['h1']]+($page['related'] ?? []),
+        static $copy;
+        $copy ??= self::load('calculator-modes');
+        return $mode + $copy[$tool] + [
+            'kind'=>'calculator', 'calculator'=>$tool, 'isMode'=>true, 'path'=>self::modePath($tool),
+            'title'=>$mode['h1'].' | WhatDateTime', 'guide'=>'',
         ];
     }
     public const QUICK = [
@@ -155,7 +152,7 @@ final class Site
         if (!isset(self::MODES[$tool]) && !in_array($tool,array_column($this->pages,'calculator'),true)) throw new InvalidArgumentException('Choose a calculator.');
         $result=Tools::run($in);
         if ($tool==='timezone') return ['result'=>$result];
-        [$html,$details]=View::parts($result);
+        [$html,$details]=View::parts($result,$tool);
         return compact('result','html','details')+['input'=>$in];
     }
     public function search(string $query): array

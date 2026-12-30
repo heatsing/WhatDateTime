@@ -80,6 +80,18 @@ function api(array $params): array {
     expect(str_contains($headers['content-type'] ?? '', 'application/json'), 'API response type');
     return json_decode($json, true, 512, JSON_THROW_ON_ERROR);
 }
+function expectFaq(string $entry, array $questions, string $label): void {
+    preg_match('~<script type="application/ld\+json">(.*?)</script>~s', $entry, $ld);
+    $graph = json_decode($ld[1] ?? '{}', true)['@graph'] ?? [];
+    $faqItems = array_column($graph, 'mainEntity', '@type')['FAQPage'] ?? [];
+    expect(count($questions) === count($faqItems), "$label FAQ schema count");
+    foreach ($questions as $i=>$qa) {
+        expect(str_contains($entry, '<summary>'.htmlspecialchars($qa['question']).'</summary>') &&
+            str_contains($entry, '<p>'.htmlspecialchars($qa['answer']).'</p>') &&
+            ($faqItems[$i]['name'] ?? null) === $qa['question'] &&
+            ($faqItems[$i]['acceptedAnswer']['text'] ?? null) === $qa['answer'], "$label FAQ mismatch $i");
+    }
+}
 
 $base = 'https://whatdatetime.com';
 [$head,$robots] = request('/robots.txt');
@@ -96,14 +108,21 @@ $pages = json_decode(file_get_contents($dir.'/data/pages.json'), true, 64, JSON_
 $cities = json_decode(file_get_contents($dir.'/data/cities.json'), true, 64, JSON_THROW_ON_ERROR);
 $expected = array_map(static fn($k)=>'/'.$k, array_keys($pages));
 foreach ($cities as $city) $expected[] = '/time/'.$city['slug'];
+$modes = [
+    'week-number'=>['day-of-week', 'Week Number Calculator', 'date=2021-01-01', 'Week 53 of 2020'],
+    'anniversary'=>['age-calculator', 'Anniversary Calculator', 'birth=2020-02-29&asof=2023-02-28', '3 years'],
+    'leap-year'=>['weeks-in-year', 'Leap Year Calculator', 'year=1900', '1900 is not a leap year'],
+];
+foreach ($modes as $mode=>[$slug]) $expected[] = '/calculators/'.$slug.'?calc='.$mode;
 sort($paths);
 sort($expected);
-expect($paths === $expected && count(array_unique($paths)) === 109, 'Sitemap must list exactly the 109 canonical paths');
+expect($paths === $expected && count(array_unique($paths)) === 112, 'Sitemap must list exactly the 112 canonical paths');
 expect(count($cities) === 82 && count($pages) === 27, 'Unexpected inventory');
 $assets = $ids = $fragments = $links = $graph = [];
 $anchorCount = 0;
 foreach ($expected as $path) {
-    foreach (['', '?amp=1'] as $query) {
+    $ampQuery = (str_contains($path,'?') ? '&' : '?').'amp=1';
+    foreach (['', $ampQuery] as $query) {
         $url = $path.$query;
         $amp = $query !== '';
         [$headers, $html] = request($url);
@@ -119,7 +138,7 @@ foreach ($expected as $path) {
         expect(str_contains($html, '<html amp') === $amp, "$url wrong AMP variant");
         expect(str_contains($html, 'rel="manifest" href="/manifest.webmanifest"'), "$url missing manifest");
         expect(substr_count($html,'property="og:image"')===1 && str_contains($html,'property="og:url" content="'.$base.$path.'"'), "$url social card or canonical mismatch");
-        if (!$amp) expect(str_contains($html, 'rel="amphtml" href="'.$base.$path.'?amp=1"'), "$url missing AMP link");
+        if (!$amp) expect(str_contains($html, 'rel="amphtml" href="'.$base.$path.htmlspecialchars($ampQuery).'"'), "$url missing AMP link");
         preg_match_all('~<script[^>]+type="application/(ld\+)?json"[^>]*>(.*?)</script>~is', $html, $states, PREG_SET_ORDER);
         $hasSchema = false;
         foreach ($states as $state) {
@@ -150,7 +169,7 @@ foreach ($expected as $path) {
             if ($fragment !== '' && !str_contains($fragment,'=') && !str_contains($fragment,'-to-')) $fragments[$dest.'#'.$fragment] = [$url,$dest,$fragment];
             $links[$dest] = true;
         }
-        preg_match_all('~<a\s[^>]*?href="(/[^"#?]*)~i', $html, $anchors);
+        preg_match_all('~<a\s[^>]*?href="(/[^"#]*)~i', $html, $anchors);
         $anchorCount += count($anchors[1]);
         if (!$amp) $graph[$path] = array_unique($anchors[1]);
     }
@@ -204,6 +223,7 @@ $redirects = [
     '/90-days-from-today' => [301,'/calculators/date-calculator#amount=90&unit=day&direction=future'],
     '/24-hours-ago' => [301,'/calculators/date-calculator#amount=24&unit=hour&direction=past'],
     '/10-business-days-from-today' => [301,'/calculators/business-days#amount=10&unit=business-day&direction=future'],
+    '/calculations/business-days-from-today/2' => [301,'/calculators/business-days#amount=1&unit=business-day&direction=future'],
     '/days-between-january-1-2026-and-january-2-2026' => [301,'/calculators/time-difference#start=2026-01-01&end=2026-01-02'],
     '/time/new-york/conversions/2' => [301,'/timezone-converter#from=new-york'],
     '/calculations/days-ago/2' => [301,'/calculators/date-calculator#amount=1&unit=day&direction=past'],
@@ -230,11 +250,6 @@ $home = api(['tool'=>'clock','zone'=>'Asia/Shanghai','home'=>true]);
 expect(count($home['homepage']['answers'] ?? []) === 6 && count($home['homepage']['cities'] ?? []) === 3, 'Home API');
 $conv = api(['tool'=>'timezone','mode'=>'custom','fromZone'=>'America/New_York','toZone'=>'Europe/London','start'=>'2026-12-28T15:00']);
 expect(($conv['result']['result']['local'] ?? '') === '2026-12-28T20:00', 'Time zone API');
-$modes = [
-    'week-number'=>['day-of-week', 'Week Number Calculator', 'date=2021-01-01', 'Week 53 of 2020'],
-    'anniversary'=>['age-calculator', 'Anniversary Calculator', 'birth=2020-02-29&asof=2023-02-28', '3 years'],
-    'leap-year'=>['weeks-in-year', 'Leap Year Calculator', 'year=1900', '1900 is not a leap year'],
-];
 foreach (['/', '/?amp=1'] as $url) {
     [, $html] = request($url);
     $header = explode('</header>', $html, 2)[0];
@@ -248,13 +263,23 @@ foreach (['/', '/?amp=1'] as $url) {
         expect(str_contains($menu[1] ?? '', 'href="/calculators/'.$slug.'?calc='.$mode.'">'.$label.'</a>'), "$url link to $mode");
     }
 }
+$guides = json_decode(file_get_contents($dir.'/data/calculator-modes.json'),true,64,JSON_THROW_ON_ERROR);
 foreach ($modes as $mode=>[$slug,$label,$body,$answer]) {
     $key = 'calculators/'.$slug;
     $path = '/'.$key.'?calc='.$mode;
-    [, $html] = request($path);
-    expect(str_contains($html, '<h1>'.$label.'</h1>') && str_contains($html, 'rel="canonical" href="'.$base.'/'.$key.'"'), "Mode $mode");
-    [, $html] = request($path,200,'POST',$body,'application/x-www-form-urlencoded');
-    expect(str_contains($html, 'data-answer>'.$answer.'<'), "Server form $mode");
+    foreach (['','&amp=1'] as $variant) {
+        [$headers, $html] = request($path.$variant, production: true);
+        expect(str_contains($html, '<h1>'.$label.'</h1>') && str_contains($html, 'rel="canonical" href="'.$base.$path.'"'), "Mode $mode");
+        expect(!str_contains($headers['x-robots-tag']??'', 'noindex') && str_contains($html,'name="robots" content="index,follow'), "Public $mode$variant");
+        expect(str_contains($html, $guides[$mode]['content']) && count($guides[$mode]['faq'])>=6, "Guide $mode$variant");
+        expectFaq($html,$guides[$mode]['faq'],"$mode$variant");
+        if ($variant) expect(str_contains($html,'name="calc" value="'.$mode.'"'), "AMP handoff $mode");
+    }
+    foreach (['POST','GET'] as $method) {
+        [$headers,$html] = request($path.($method==='GET'?'&calculate=1&'.$body:''),200,$method,$method==='POST'?$body:'','application/x-www-form-urlencoded',true);
+        expect(str_contains($html, 'data-answer>'.$answer.'<'), "Server form $mode $method");
+        expect(str_contains($headers['x-robots-tag']??'', 'noindex') && str_contains($html,'name="robots" content="noindex,follow"'),"Private result $mode $method");
+    }
     $reset = api(['resetSlug'=>$key,'tool'=>$mode,'zone'=>'Asia/Shanghai']);
     expect(($reset['input']['tool'] ?? null)===$mode, "Reset $mode");
     [, $search] = request('/api/search?q='.rawurlencode($label));
@@ -273,6 +298,44 @@ expect((json_decode($search,true)[0]['path'] ?? '') === '/timezone-converter#new
 expect(str_contains($form,'data-answer>2 days<'), 'HTML form fallback');
 
 // Preview forbids indexing globally. Test public and personalized responses in production mode on loopback.
+$businessPath = '/calculators/business-days';
+$businessFaq = $pages['calculators/business-days']['faq'];
+expect(count($businessFaq) >= 6, 'Business days FAQ coverage');
+foreach (['HTML'=>'', 'AMP'=>'?amp=1'] as $variant=>$suffix) {
+    [$headers, $entry] = request($businessPath.$suffix, production: true);
+    expect(!str_contains($headers['x-robots-tag'] ?? '', 'noindex'), "$variant business calculator must be indexable");
+    expect(substr_count($entry, 'id="how-to-count-business-days"') === 1, "$variant business guide");
+    expectFaq($entry, $businessFaq, "$variant business");
+    preg_match('~<form\b[^>]*>.*?</form>~s', $entry, $match);
+    $form = $match[0] ?? '';
+    foreach (['startDate','startTime','amount','direction','zone','occurrence'] as $field) {
+        expect(substr_count($form, 'name="'.$field.'"') === 1, "$variant business form missing or duplicate $field");
+    }
+    if ($variant === 'AMP') {
+        expect(str_contains($form,'method="get"') && str_contains($form,'action="'.$businessPath.'"') &&
+            str_contains($form,'name="calculate" value="1"'), 'AMP business calculator handoff');
+    } else {
+        expect(str_contains($form,'method="post"'), 'Business calculator POST fallback');
+    }
+}
+$business = ['tool'=>'business-days','mode'=>'custom','amount'=>1,
+    'unit'=>'business-day','direction'=>'future','zone'=>'America/New_York','occurrence'=>'earlier'];
+$businessAnswer = 'Monday, January 12, 2026';
+$legacyBusiness = $business + ['start'=>'2026-01-09T12:00'];
+$response = api($legacyBusiness);
+expect(($response['result']['answer'] ?? '') === $businessAnswer && str_contains($response['html'], $businessAnswer),
+    'Business calculator API must return the same date in JSON and HTML');
+[, $html] = request($businessPath, 200, 'POST', http_build_query($legacyBusiness), 'application/x-www-form-urlencoded');
+expect(str_contains($html, 'data-answer>'.$businessAnswer.'<'), 'Legacy combined start date and time');
+$fields = http_build_query($business + ['startDate'=>'2026-01-09', 'startTime'=>'12:00']);
+foreach (['POST','GET'] as $method) {
+    $url = $method === 'POST' ? $businessPath : $businessPath.'?calculate=1&'.$fields;
+    [$headers, $html] = request($url, 200, $method, $method === 'POST' ? $fields : '', 'application/x-www-form-urlencoded', true);
+    expect(str_contains($headers['x-robots-tag'] ?? '', 'noindex') &&
+        str_contains($html,'rel="canonical" href="'.$base.$businessPath.'"'), "$method business result indexing");
+    expect(str_contains($html, 'data-answer>'.$businessAnswer.'<'), "$method business result");
+}
+
 $agePath = '/calculators/age-calculator';
 $today = gmdate('Y-m-d');
 [$headers, $form] = request($agePath, production: true);
@@ -288,17 +351,7 @@ foreach (['HTML'=>$form, 'AMP'=>$amp] as $variant => $entry) {
     expect(substr_count($entry, 'id="how-to-calculate-age"') === 1, "$variant missing age guide");
     expect(str_contains($entry, 'href="/calculators/half-birthday"') &&
         str_contains($entry, 'href="/calculators/time-difference"'), "$variant missing relevant age tool links");
-    preg_match('~<script type="application/ld\+json">(.*?)</script>~s', $entry, $ld);
-    $graph = json_decode($ld[1] ?? '{}', true)['@graph'] ?? [];
-    $faqItems = array_column($graph, 'mainEntity', '@type')['FAQPage'] ?? [];
-    $questions = $pages['calculators/age-calculator']['faq'];
-    expect(count($questions) === count($faqItems), "$variant age FAQ schema count");
-    foreach ($questions as $i=>$qa) {
-        expect(str_contains($entry, '<summary>'.htmlspecialchars($qa['question']).'</summary>') &&
-            str_contains($entry, '<p>'.htmlspecialchars($qa['answer']).'</p>') &&
-            ($faqItems[$i]['name'] ?? null) === $qa['question'] &&
-            ($faqItems[$i]['acceptedAnswer']['text'] ?? null) === $qa['answer'], "$variant age FAQ mismatch $i");
-    }
+    expectFaq($entry, $pages['calculators/age-calculator']['faq'], "$variant age");
     foreach (['birthYear', 'birthMonth', 'birthDay', 'asof'] as $field) {
         expect(substr_count($entry, 'name="'.$field.'"') === 1, "Age form $variant missing or duplicate $field");
     }
@@ -359,5 +412,5 @@ if (preg_match('~PHP (?:Warning|Deprecated|Fatal error|Notice|Parse error):[^\r\
 printf("%d HTTP checks on loopback. %d pages and their AMP variants, %d internal anchors, %d unique link targets, %d assets, %d redirects.\n",
     $requests, count($paths), $anchorCount, count($links), count($assets), count($redirects));
 foreach (array_keys($failures) as $message) fwrite(STDERR, "FAIL $message\n");
-if (!$failures) echo "PASS: site structure, preview metadata, canonical links, API, forms, age results, indexing and redirects.\n";
+if (!$failures) echo "PASS: site structure, preview metadata, canonical links, API, forms, business days and age results, indexing and redirects.\n";
 exit((int)(bool)$failures);

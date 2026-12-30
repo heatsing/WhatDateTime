@@ -61,29 +61,45 @@
     }
   },
   "calculators/business-days": {
-    "title": "Business Days Calculator | WhatDateTime",
+    "title": "Business Days Calculator – Add or Subtract Working Days | WhatDateTime",
     "slug": "calculators/business-days",
     "kind": "calculator",
-    "description": "Add or subtract business days from a date you choose. Count Monday through Friday without counting the start date. Public holidays still count.",
+    "description": "Add or subtract business days from any date. See the exact weekday, calendar days elapsed and weekend days skipped. Weekday holidays count.",
     "h1": "Business Days Calculator",
-    "intro": "Choose a start date and add or subtract working days. The calculator skips Saturday and Sunday, does not count the start date, and does not exclude public holidays.",
+    "intro": "Find the date a project is due or work backward from a deadline. Enter a start date and the number of business days to add or subtract.",
     "faq": [
       {
-        "question": "How do I find the date three business days before a deadline?",
-        "answer": "Set the deadline as the starting date, enter 3, and choose Subtract. For example, from Monday, July 13, 2026, count back through Friday and Thursday to Wednesday, July 8."
+        "question": "Does today count as the first business day?",
+        "answer": "The start date is day zero. If today is Tuesday and you add one business day, the result is Wednesday. If an organization counts Tuesday as day one, enter one fewer day for a weekday start."
       },
       {
-        "question": "Does this use my employer's or country's holiday calendar?",
-        "answer": "No. The tool counts every Monday through Friday, even on a public holiday or office closure. Check the applicable calendar before relying on the result for a formal deadline."
+        "question": "Are Saturdays and Sundays business days?",
+        "answer": "This calculator skips both. For a Saturday or Sunday start, adding one business day takes you to Monday. Subtracting one takes you back to Friday."
       },
       {
-        "question": "What happens if I enter zero business days on a weekend?",
-        "answer": "The date stays where it is. The calculator only skips weekend dates when it moves forward or backward to count one or more business days."
+        "question": "What is 5 business days from today?",
+        "answer": "If today is a weekday, five business days from today falls on the same weekday next week. If today is Saturday or Sunday, the fifth business day is the following Friday. Select Add and enter 5 to see the date."
+      },
+      {
+        "question": "How long is 7 business days in calendar days?",
+        "answer": "From a Monday, Tuesday or Wednesday start, seven business days span nine calendar days. From a Thursday or Friday start, they span eleven because the count crosses two weekends."
+      },
+      {
+        "question": "Are public holidays excluded?",
+        "answer": "No. A holiday that falls on a Monday through Friday counts as a business day here. If your bank, carrier or office closes, check its schedule and allow for each closed weekday in your count."
+      },
+      {
+        "question": "What happens if I enter zero business days?",
+        "answer": "The start date and time stay the same, even on a weekend. To move from a weekend to the next Monday, add one business day."
+      },
+      {
+        "question": "Does a business day mean eight working hours?",
+        "answer": "No. A business day here is a weekday on the calendar. Adding one business day to Friday at 4 PM gives Monday at 4 PM in the selected time zone. The calculator does not track shifts, lunch breaks or opening hours."
       }
     ],
     "calculator": "business-days",
-    "guide": "<section class=\"wdt-tool-guide\"><h2>How business days are counted</h2><p>Here a business day is any Monday through Friday. The calculation skips weekends, but it does not check public holidays.</p><div class=\"table-scroll\" tabindex=\"0\"><table><thead><tr><th scope=\"col\">Input or rule</th><th scope=\"col\">What it means</th></tr></thead><tbody><tr><td>Starting date</td><td>The count begins after the start date when adding, or before it when subtracting. Zero keeps the start date.</td></tr><tr><td>Amount</td><td>Use a whole number. A Friday plus one business day is Monday, even when Monday is a public holiday.</td></tr></tbody></table></div></section>",
-    "content": "<div class=\"wdt-content\"><h3>Choose a start</h3><p>Enter the starting date and time.</p><h3>Choose an interval</h3><p>Enter working days and choose add or subtract.</p><h3>Review the date</h3><p>The starting day is excluded; only Monday–Friday count.</p><h2>How business days are counted</h2><p>Move forward or backward one date at a time, counting only Monday through Friday. The starting date does not count. Zero days leaves it unchanged.</p><p>Weekends are excluded. Public holidays are not excluded. Check the applicable holiday calendar before using this as an official deadline.</p><aside class=\"note\"><h3>Example: a Friday start</h3><p>One business day after Friday is Monday; one business day before Monday is Friday. This is not a legal deadline calculator.</p></aside></div><div class=\"wdt-content\"><h2>Common uses</h2><ul><li>Estimate a weekday turnaround</li><li>Plan a project milestone</li><li>Compare delivery windows</li></ul></div><div class=\"wdt-content\"><h2>Related calculations</h2><ul class=\"tool-links\"><li><a href=\"/calculators/business-days#amount=30&amp;unit=business-day&amp;direction=future\">What Date Is 30 Business Days From Today?</a></li><li><a href=\"/calculators/business-days#amount=35&amp;unit=business-day&amp;direction=future\">What Date Is 35 Business Days From Today?</a></li><li><a href=\"/calculators/business-days#amount=1&amp;unit=business-day&amp;direction=future\">Business Days From Today Calculations</a></li></ul></div>",
+    "guide": "",
+    "content": "<section class=\"wdt-content\" id=\"how-to-count-business-days\">\n<h2>How to count business days</h2>\n<p>Suppose a shop says your order will be ready in <strong>3 to 5 business days</strong>. If the shop accepts the order on Friday, January 9, 2026, when should you go back? Friday is the starting point. Skip Saturday and Sunday, then count Monday as day one. The pickup window runs from <strong>Wednesday, January 14, through Friday, January 16</strong>, assuming the shop is open every weekday.</p>\n<p>To check both ends of a range, set the <strong>Start date</strong> once, choose <strong>Add</strong> and enter 3. Select <strong>Calculate Date</strong>, then change the number to 5. Keep the same start date for both calculations so the two estimates refer to the same order.</p>\n<h2>Business days vs. calendar days</h2>\n<p>A calendar day is any date on the calendar. This calculator counts Monday through Friday as business days. That distinction matters most when a weekend falls inside a short turnaround.</p>\n<ul>\n<li><strong>3 business days from Monday</strong> lands on Thursday, three calendar days later.</li>\n<li><strong>3 business days from Thursday</strong> lands on Tuesday. Friday, Monday and Tuesday count, so five calendar days pass.</li>\n<li><strong>10 business days from a weekday</strong> lands on the same weekday two weeks later. Four weekend days fall in between.</li>\n</ul>\n<p>The result cards show how the dates add up. Add <strong>Business days</strong> and <strong>Weekend days skipped</strong> to get <strong>Calendar days</strong>. For a return window that includes weekends, use the <a href=\"/calculators/date-calculator\">Date Calculator</a> and choose Days. If you already have both dates, <a href=\"/calculators/time-difference\">Days Between Dates</a> gives you the calendar span.</p>\n<h2>Working backward from a deadline</h2>\n<p>Imagine a presentation is scheduled for Monday, July 13, 2026. Your reviewer needs the slides three business days before the meeting. Use the meeting date as the start, select <strong>Subtract</strong> and enter 3.</p>\n<ol>\n<li>Friday, July 10, is the first weekday before the meeting.</li>\n<li>Thursday, July 9, is the second.</li>\n<li><strong>Wednesday, July 8</strong>, is the day to send the slides.</li>\n</ol>\n<h2>How holidays and cutoff times affect a delivery date</h2>\n<p>The calculator has no holiday calendar. If an office closes on Monday, a one-business-day turnaround from Friday still shows Monday here. For that office, move the estimate to Tuesday and check whether it is open. You can use the <a href=\"/calculators/calendar\">monthly calendar</a> to see where closures fall.</p>\n<p>The date a business accepts your order can also change the answer. If you order after Friday’s cutoff and processing starts Monday, use Monday as the start date. With a two-business-day turnaround, the estimate moves from Tuesday to Wednesday. For a cutoff in another city, check the local time with the <a href=\"/timezone-converter\">Time Zone Converter</a> first.</p>\n</section>",
     "related": {
       "/calculators/date-calculator": "Date Calculator",
       "/calculators/time-difference": "Time Difference Calculator",

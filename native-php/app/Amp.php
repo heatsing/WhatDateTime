@@ -33,7 +33,7 @@ final class Amp
     public static function render(array $page, array $cities, string $base, bool $preview): string
     {
         $slug = $page['slug'];
-        $path = '/' . $slug;
+        $path = $page['path'] ?? '/' . $slug;
         $canonical = rtrim($base, '/') . $path;
         $isTool = isset(self::TOOLS[$slug]);
         $instant = new DateTimeImmutable('now', new DateTimeZone('UTC'));
@@ -72,7 +72,7 @@ final class Amp
 <?php require __DIR__.'/../views/metadata.php'; ?>
 <meta name="viewport" content="width=device-width,minimum-scale=1,initial-scale=1">
 <meta name="description" content="<?= self::e($page['description']) ?>">
-<?php if ($preview): ?><meta name="robots" content="noindex,nofollow"><?php endif; ?>
+<meta name="robots" content="<?= $preview ? 'noindex,nofollow' : 'index,follow,max-image-preview:large' ?>">
 <script type="application/ld+json"><?= json_encode($schema, JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_THROW_ON_ERROR) ?></script>
 <style amp-boilerplate>body{-webkit-animation:-amp-start 8s steps(1,end) 0s 1 normal both;-moz-animation:-amp-start 8s steps(1,end) 0s 1 normal both;-ms-animation:-amp-start 8s steps(1,end) 0s 1 normal both;animation:-amp-start 8s steps(1,end) 0s 1 normal both}@-webkit-keyframes -amp-start{from{visibility:hidden}to{visibility:visible}}@-moz-keyframes -amp-start{from{visibility:hidden}to{visibility:visible}}@-ms-keyframes -amp-start{from{visibility:hidden}to{visibility:visible}}@-o-keyframes -amp-start{from{visibility:hidden}to{visibility:visible}}@keyframes -amp-start{from{visibility:hidden}to{visibility:visible}}</style><noscript><style amp-boilerplate>body{-webkit-animation:none;-moz-animation:none;-ms-animation:none;animation:none}</style></noscript>
 <style amp-custom>
@@ -104,15 +104,16 @@ h2{font-size:25px;margin:1.25em 0 .45em}
 h3{font-size:20px}
 p{margin:.5em 0 1em}
 .intro,.note,small{color:#4d6790}
-<?php if (($page['calculator'] ?? '') === 'age'): ?>
+<?php if (!empty($page['isMode']) || in_array($page['calculator'] ?? '', ['age', 'business-days'], true)): ?>
 main>h1,main>.intro{text-align:center;text-wrap:balance}
-form.age{padding:0;--inset:clamp(10px,2.4vw,24px)}
-.age .fields{display:block;padding:0 var(--inset) var(--inset)}
-.age h2{background:#1066ce;color:white;margin:0 calc(-1 * var(--inset)) var(--inset);border-radius:13px 13px 0 0;padding:14px var(--inset);font-size:clamp(17px,5.2vw,22px)}
+form#calculator-form{padding:0;--inset:clamp(10px,2.4vw,24px)}
+#calculator-form .fields{display:block;padding:0 var(--inset) var(--inset)}
+#calculator-form h2{background:#1066ce;color:white;margin:0 calc(-1 * var(--inset)) var(--inset);border-radius:13px 13px 0 0;padding:14px var(--inset);font-size:clamp(17px,5.2vw,22px)}
 .birth{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:14px}
-.age button{background:#1066ce;width:100%;padding-inline:6px}
-.age button:hover{background:#0d54aa}
-@media(max-width:800px){.birth{grid-template-columns:minmax(0,1fr)}}
+.workday,.event-dates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#calculator-form button{background:#1066ce;width:100%;padding-inline:6px}
+#calculator-form button:hover{background:#0d54aa}
+@media(max-width:800px){.birth,.workday,.event-dates{grid-template-columns:minmax(0,1fr)}}
 <?php endif; ?>
 .note,small{font-size:15px}
 .clock{background:#102b3d;color:#fff;border-radius:13px;padding:20px;margin-block:12px;box-shadow:0 8px 24px #0c213814}
@@ -329,11 +330,24 @@ td,th{padding:8px;text-align:left;border-bottom:1px solid #d3e1f1}
     {
         $tool = $page['slug'] === 'timezone-converter' ? 'timezone' : $page['calculator'];
         $in = Tools::defaults(['kind' => 'calculator', 'calculator' => $tool]);
+        if ($tool === 'business-days') [$in['startDate'], $in['startTime']] = explode('T', $in['start']);
         $formId = $tool === 'timezone' ? 'tzc-form' : 'calculator-form';
         $html = '<form method="get" id="' . $formId . '" action="/' . self::e($page['slug']) . '" target="_top" class="' . self::e($tool) . '">'
+            . (!empty($page['isMode']) ? '<input type="hidden" name="calc" value="' . self::e($tool) . '">' : '')
             . '<input type="hidden" name="calculate" value="1"><input type="hidden" name="wdt_action" value="calculate">'
             . '<input type="hidden" name="tool" value="' . self::e($tool) . '"><input type="hidden" name="mode" value="custom"><div class="fields">';
         $input = static fn($name, $label, $type, $extra = '') => '<label>' . $label . '<input required type="' . $type . '" name="' . $name . '" value="' . self::e($in[$name]) . '" ' . $extra . '></label>';
+        if (!empty($page['isMode'])) {
+            $date = static fn($name, $label) => $input($name, $label, 'date', 'min="0001-01-01" max="9999-12-31"');
+            [$heading, $fields, $button] = match ($tool) {
+                'week-number' => ['Choose a Date', $date('date', 'Date'), 'Find Week Number'],
+                'anniversary' => ['Enter Your Dates', '<div class="event-dates">'
+                    . $date('birth', 'Event date') . $date('asof', 'Calculate as of') . '</div>', 'Calculate Anniversary'],
+                'leap-year' => ['Enter a Year', $input('year', 'Year', 'number',
+                    'min="1" max="9999" step="1" inputmode="numeric"'), 'Check Leap Year'],
+            };
+            return $html . '<h2>' . $heading . '</h2>' . $fields . '<button type="submit">' . $button . '</button></div></form>';
+        }
         $select = static function ($name, $label, $values, $current) {
             $markup = '<label>' . $label . '<select name="' . $name . '">';
             foreach ($values as $key => $nameLabel) {
@@ -358,15 +372,24 @@ td,th{padding:8px;text-align:left;border-bottom:1px solid #d3e1f1}
                 . $input('year', 'Year', 'number', 'min="1" max="9999"') . '</div>'
                 . '<label>Time<input required type="time" name="time" value="' . $now->format('H:i') . '"></label>'
                 . $select('fromZone', 'From this zone', $ids, 'America/New_York') . $select('toZone', 'To this zone', $ids, 'Europe/London');
-        } elseif (in_array($tool, ['date', 'business-days', 'weeks-and-days-ago'], true)) {
+        } elseif ($tool === 'business-days') {
+            return $html . '<h2>Add or Subtract Business Days</h2><input type="hidden" name="unit" value="business-day">'
+                . '<div class="workday">'
+                . $input('startDate', 'Start date', 'date', 'min="0001-01-01" max="9999-12-31"')
+                . $input('startTime', 'Start time', 'time')
+                . $select('direction', 'Operation', ['future'=>'Add', 'past'=>'Subtract'], $in['direction'])
+                . $input('amount', 'Business days', 'number', 'min="0" max="10000" step="1" inputmode="numeric"')
+                . $select('zone', 'Time zone', $zones, $in['zone'])
+                . $select('occurrence', 'Repeated hour (DST)', ['earlier'=>'Earlier occurrence', 'later'=>'Later occurrence'], $in['occurrence'])
+                . '</div><button type="submit">Calculate Date</button></div></form>';
+        } elseif (in_array($tool, ['date', 'weeks-and-days-ago'], true)) {
             $html .= $input('start', 'Starting date and time', 'datetime-local');
             if ($tool === 'weeks-and-days-ago') {
                 $html .= $input('weeks', 'Weeks ago', 'number', 'min="0" max="1428"') . $input('days','Additional days','number','min="0" max="6"');
             } else {
                 $html .= $input('amount','Amount','number','min="0" max="10000" step="any"')
-                    . $select('direction','Operation',['future'=>'Add','past'=>'Subtract'],$in['direction']);
-                if ($tool === 'business-days') $html .= '<input type="hidden" name="unit" value="business-day">';
-                else $html .= $select('unit','Unit',['hour'=>'Hours','day'=>'Days','week'=>'Weeks','month'=>'Months','year'=>'Years','business-day'=>'Business days'],$in['unit']);
+                    . $select('direction','Operation',['future'=>'Add','past'=>'Subtract'],$in['direction'])
+                    . $select('unit','Unit',['hour'=>'Hours','day'=>'Days','week'=>'Weeks','month'=>'Months','year'=>'Years','business-day'=>'Business days'],$in['unit']);
             }
         } elseif ($tool === 'difference' || $tool === 'days-until') {
             $html .= $input('start','Start date','date') . $input('end','End date','date');

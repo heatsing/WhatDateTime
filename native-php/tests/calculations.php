@@ -215,14 +215,36 @@ check('edge','Shanghai regular day', static fn()=>span('Asia/Shanghai','2027-03-
 check('edge','leap day', static fn()=>span('UTC','2028-02-28','2028-03-01',2,172800));
 check('edge','invalid calendar date', static fn()=>rejects(static fn()=>runTool('days-until',['start'=>'2027-02-29','end'=>'2027-03-01'])));
 check('edge','invalid zone', static fn()=>rejects(static fn()=>runTool('days-until',['zone'=>'Not/AZone','start'=>'2027-01-01','end'=>'2027-01-02'])));
-check('edge','business-day zero on weekend', static fn()=>same(
-    runTool('business-days',['start'=>'2027-01-02T09:00','amount'=>0,'direction'=>'future'])['result']['local'],
-    '2027-01-02T09:00','result'
-));
-check('edge','business-day weekend skip', static fn()=>same(
-    runTool('business-days',['start'=>'2027-01-01T09:00','amount'=>1,'direction'=>'future'])['result']['local'],
-    '2027-01-04T09:00','result'
-));
+// Calendar-day shifts include skipped weekends. Even a clock change on a
+// skipped Sunday must not change the selected time on the following Monday.
+foreach ([
+    ['2026-01-09T12:00', 1, 'future', '2026-01-12T12:00', 3, 'UTC'],
+    ['2026-01-12T12:00', 1, 'past', '2026-01-09T12:00', -3, 'UTC'],
+    ['2026-01-10T09:00', 1, 'future', '2026-01-12T09:00', 2, 'UTC'],
+    ['2026-01-11T09:00', 1, 'past', '2026-01-09T09:00', -2, 'UTC'],
+    ['2026-01-10T09:00', 0, 'future', '2026-01-10T09:00', 0, 'UTC'],
+    ['2026-01-09T12:00', 10, 'future', '2026-01-23T12:00', 14, 'UTC'],
+    ['2026-12-31T09:00', 1, 'future', '2027-01-01T09:00', 1, NY],
+    ['2027-03-12T02:30', 1, 'future', '2027-03-15T02:30', 3, NY],
+    ['2027-03-15T02:30', 1, 'past', '2027-03-12T02:30', -3, NY],
+    ['2028-02-28T11:00', 1, 'future', '2028-02-29T11:00', 1, 'UTC'],
+] as [$start, $amount, $direction, $target, $shift, $zone]) {
+    check('business', "$start $direction $amount", static function () use ($start,$amount,$direction,$target,$shift,$zone) {
+        $r = runTool('business-days', compact('start','amount','direction','zone'));
+        same($r['result']['local'], $target, 'weekday and local time');
+        same($r['dateShift'], $shift, 'calendar day shift');
+        same($r['copyText'], $r['formula'], 'copied calculation');
+    });
+}
+check('business', 'zero preserves the later repeated hour', static function () {
+    $r = runTool('business-days', ['start'=>'2027-11-07T01:30','zone'=>NY,'occurrence'=>'later','amount'=>0]);
+    same($r['result']['instant'], '2027-11-07T06:30:00.000Z', 'repeated time');
+});
+foreach ([-1, 1.5, 1.999999999, 10001] as $amount) {
+    check('business', "invalid amount $amount", static fn()=>rejects(
+        static fn()=>runTool('business-days',['start'=>'2026-01-09T12:00','amount'=>$amount])
+    ));
+}
 check('edge','date-only difference still counts calendar dates', static fn()=>same(
     runTool('difference',['start'=>'2027-03-14','end'=>'2027-03-15','zone'=>NY,'includeTime'=>'0'])['calendarDays'],
     1,'calendarDays'

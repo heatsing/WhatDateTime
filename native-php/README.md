@@ -1,6 +1,6 @@
 # WhatDateTime 原生 PHP V1.0
 
-2026-12-30 · 109 个规范页面。此目录单独运行，不依赖仓库原有的静态站构建。
+2026-12-30 · 112 个规范页面。此目录单独运行，不依赖仓库原有的静态站构建。
 
 ## 快速预览
 
@@ -24,16 +24,16 @@ php -S 127.0.0.1:8090 -t public router.php
 | /tokyo-to-new-york-time | 301 后自动选中东京与纽约 |
 | /30-days-ago | 301 后填入 30 天并选择减法 |
 | /days-between-january-2-2026-and-january-4-2026 | 301 后带入两个日期 |
-| /sitemap.xml | 109 个规范地址，不含短链接、查询参数与独立结果页 |
+| /sitemap.xml | 112 个规范地址，含三个独立计算工具参数，不含自定义结果页 |
 | /robots.txt | 默认禁止抓取 |
 
 站点默认开启预览保护，返回 noindex，关闭统计。正常页面的 canonical 使用正式域名，AMP 版本指回同一个规范页面。新站代码没有自动部署任务。WDT_ENV 未设置或值为 preview 时均保持预览模式。正式站设置 WDT_ENV=production。若主机未提供环境变量，请使用独立的正式版入口。
 
 ## 页面管理
 
-共 109 个规范页面，详见 [保留清单](PAGES.md)。首页 1 页、计算工具 13 页、世界时钟及地区目录 7 页、城市时钟 82 页、网站说明 6 页。城市列表和工具快捷选项不再产生独立的两地转换结果页。
+共 112 个规范页面，详见 [保留清单](PAGES.md)。首页 1 页、计算工具 16 页、世界时钟及地区目录 7 页、城市时钟 82 页、网站说明 6 页。城市列表和工具快捷选项不再产生独立的两地转换结果页。
 
-- app/Site.php 与 data/pages.json 管理主页面和站内搜索。
+- app/Site.php、data/pages.json 与 data/calculator-modes.json 管理主页面和站内搜索。
 - data/cities.json 管理城市时钟、地区和时区。新增城市会增加一个城市时钟页面。
 - app/Calculator.php、Tools.php、ZoneRules.php 共用日期和时区计算逻辑。时区规则取决于运行 PHP 的时区数据库，离线引擎与正式服务器的数据库版本有可能不同。
 - app/Converter.php 管理 370 组快捷转换、双时钟和说明。表单可由 PHP 直接处理，普通页面的交互脚本支持自动换算、交换与夏令时重复时刻选择。
@@ -74,7 +74,7 @@ PWA 的静态清单位于 public/manifest.webmanifest，Service Worker 只由正
 
 顶部 Calculators 下拉包含年龄、工作日、ISO 周数、纪念日和闰年计算。Time Zones 直达 /timezone-converter。普通版与 AMP 共用 app/Site.php 中的菜单链接。
 
-后三个计算器通过现有地址的 calc 参数打开，使用对应页面的规范网址。独立模式和计算结果均标记 noindex，不进入站点地图。
+后三个计算器通过现有地址的 calc 参数打开。下表的三个完整网址各有独立的规范链接、AMP 页面、正文和常见问题，均进入站点地图。提交表单后的结果页仍标记 noindex。
 
 | 工具 | 入口 | 核对示例 |
 | --- | --- | --- |

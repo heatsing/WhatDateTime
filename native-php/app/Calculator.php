@@ -99,7 +99,8 @@ final class Calculator
         }
         $amount = (float)$raw;
         $ticks = $unit === 'hour' ? $amount * 60 : $amount;
-        if (!is_finite($amount) || $amount < 0 || $amount > 10000 || abs($ticks - round($ticks)) > 1e-8) {
+        if (!is_finite($amount) || $amount < 0 || $amount > 10000 || abs($ticks - round($ticks)) > 1e-8
+            || ($unit === 'business-day' && $amount !== floor($amount))) {
             throw new InvalidArgumentException($unit === 'hour'
                 ? 'Enter 0–10,000 hours in whole minutes, such as 1.5 hours.'
                 : 'Enter a whole-number amount from 0 to 10,000.');
@@ -128,12 +129,18 @@ final class Calculator
             $first = $base->setDate($year, $month, 1);
             $result = $base->setDate($year, $month, min((int)$base->format('j'), (int)$first->format('t')));
         } elseif ($unit === 'business-day') {
-            $result = $base;
-            for ($remaining = (int)$amount; $remaining > 0;) {
-                $result = $result->modify($sign > 0 ? '+1 day' : '-1 day');
-                if ((int)$result->format('N') <= 5) {
-                    $remaining--;
-                }
+            if ($amount == 0) return $base;
+            // Count dates independently of the local clock. A skipped Sunday
+            // in a DST gap must not move Monday's time by an hour.
+            $date = self::calendar($base->format('Y-m-d'));
+            $remaining = (int)$amount;
+            do {
+                $date = $date->modify($sign > 0 ? '+1 day' : '-1 day');
+                if ((int)$date->format('N') <= 5) $remaining--;
+            } while ($remaining > 0);
+            $result = $base->setDate((int)$date->format('Y'), (int)$date->format('n'), (int)$date->format('j'));
+            if ($result->format('Y-m-d H:i') !== $date->format('Y-m-d ') . $base->format('H:i')) {
+                throw new InvalidArgumentException('The local time on the result date does not exist. Choose another time.');
             }
         } else {
             $days = $sign * (int)$amount * ($unit === 'week' ? 7 : 1);

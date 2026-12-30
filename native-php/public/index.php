@@ -29,7 +29,7 @@ if ($slug==='robots.txt') {
 if ($slug==='sitemap.xml') {
     header('Content-Type: application/xml; charset=utf-8');
     echo '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">';
-    foreach ($site->pages as $key=>$p) echo '<url><loc>'.Site::DOMAIN.'/'.$key.'</loc></url>';
+    foreach ($site->canonicalPaths() as $url) echo '<url><loc>'.Site::DOMAIN.htmlspecialchars($url, ENT_XML1).'</loc></url>';
     echo '</urlset>';exit;
 }
 if ($slug==='api/calculate' || $slug==='api/search') {
@@ -62,15 +62,15 @@ if (!$page) {
     header('Location: /'.$slug.(!empty($_SERVER['QUERY_STRING'])?'?'.$_SERVER['QUERY_STRING']:''),true,308); exit;
 }
 header('Content-Type: text/html; charset=utf-8');
-if (($_GET['amp']??null)==='1' && $page['kind']!=='error') {
+if ($page['kind']==='calculator' && is_string($_GET['calc']??null)) $page=Site::calculatorMode($page,$_GET['calc']);
+if (($_GET['amp']??null)==='1' && $page['kind']!=='error' && $method!=='POST' && ($_GET['calculate']??null)!=='1') {
     require_once dirname(__DIR__).'/app/Amp.php';
     echo Amp::render($page,$site->cities,Site::DOMAIN,$site->preview);exit;
 }
 $input=null;
 if ($page['kind']==='calculator') {
-    if (is_string($_GET['calc']??null)) $page=Site::calculatorMode($page,$_GET['calc']);
     if ($method==='POST') $input=$_POST;
     elseif (($_GET['calculate']??null)==='1') $input=$_GET;
 }
-if (!$site->preview && ($input!==null || !empty($page['isMode']))) header('X-Robots-Tag: noindex, follow');
+if (!$site->preview && $input!==null) header('X-Robots-Tag: noindex, follow');
 echo renderPage($site,$page,$input);

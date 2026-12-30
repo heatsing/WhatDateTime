@@ -8,7 +8,7 @@ require_once dirname(__DIR__) . '/app/bootstrap.php';
 function checkMode(array $input, string $answer, string ...$details): void
 {
     $result = Tools::run($input);
-    [$main, $table] = View::parts($result);
+    [$main, $table] = View::parts($result, $input['tool']);
     if ($result['answer'] !== $answer || !str_contains($main, $answer) || !str_contains($result['copyText'], $answer)) {
         throw new RuntimeException("Unexpected result for $answer");
     }

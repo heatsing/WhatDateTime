@@ -34,10 +34,12 @@ function pageSchema(array $page, string $canonical, array $crumbs): array {
 function renderPage(Site $site, array $page, ?array $submission=null): string {
     $slug=$page['slug'];
     $kind=$page['kind'];
-    $canonical=Site::DOMAIN.'/'.$slug;
+    $pagePath=$page['path'] ?? '/'.$slug;
+    $canonical=Site::DOMAIN.$pagePath;
     $isHome=$slug==='';
     $isConverter=$slug==='timezone-converter';
     $isAge=($page['calculator'] ?? '')==='age';
+    $dateTool=($page['calculator'] ?? '')==='business-days' || !empty($page['isMode']);
     if ($isAge) {
         require_once __DIR__.'/AgePage.php';
         $age=new AgePage($submission);
@@ -52,7 +54,7 @@ function renderPage(Site $site, array $page, ?array $submission=null): string {
             $region=$site->bySlug[$page['city']]['region'];
             $crumbs['/time/regions/'.$region]=ucwords(str_replace('-',' ',$region));
         }
-        $crumbs['/'.$slug]=$page['h1'];
+        $crumbs[$pagePath]=$page['h1'];
     }
     ob_start();
     require __DIR__.'/../views/layout.php';
@@ -65,17 +67,30 @@ function calculatorPanel(array $page,array $cities,?array $submission): string {
     if ($submission!==null) {
         try {
             Site::validate($submission);
+            if ($defaults['tool']==='business-days') {
+                // Keep existing datetime-local links and split fields from compact and AMP forms.
+                if (isset($submission['startDate']) || isset($submission['startTime'])) {
+                    $submission['start']=($submission['startDate']??'').'T'.($submission['startTime']??'');
+                }
+                if (isset($submission['pickAmount'])) $submission['amount']=$submission['pickAmount'];
+            }
+            if ($defaults['tool']==='leap-year' && isset($submission['pickLeapYear'])) $submission['year']=$submission['pickLeapYear'];
             $input=array_replace($defaults,array_intersect_key($submission,$defaults),['mode'=>'custom','tool'=>$defaults['tool']]);
             $result=Tools::run($input);
         } catch (InvalidArgumentException $e) {
             $error=$e->getMessage();
-            $input=$defaults;
+            if (empty($page['isMode'])) $input=$defaults;
         }
     }
     $result??=Tools::run($defaults);
     if (isset($result['start']['local']) && $input['mode']==='live') $input['start']=$result['start']['local'];
-    [$answer,$details]=View::parts($result);
+    [$answer,$details]=View::parts($result,$input['tool']);
     $state=['endpoint'=>Site::API,'slug'=>$page['slug'],'input'=>$input,'result'=>$result,'submitted'=>$submission!==null];
+    if ($input['tool']==='business-days' || !empty($page['isMode'])) {
+        ob_start();
+        require __DIR__.'/../views/date-tool.php';
+        return ob_get_clean();
+    }
     $form=View::form($input,$cities);
     if ($error!=='') $form=str_replace('data-error role="alert">','data-error role="alert">'.h($error),$form);
     ob_start(); ?>

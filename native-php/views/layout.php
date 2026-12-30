@@ -6,18 +6,19 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title><?= h($page['title']) ?></title>
 <meta name="description" content="<?=h($page['description'])?>">
-<meta name="robots" content="<?= $site->preview ? 'noindex,nofollow' : (($kind==='error' || $submission!==null || !empty($page['isMode'])) ? 'noindex,follow' : 'index,follow,max-image-preview:large') ?>">
+<meta name="robots" content="<?= $site->preview ? 'noindex,nofollow' : (($kind==='error' || $submission!==null) ? 'noindex,follow' : 'index,follow,max-image-preview:large') ?>">
 <?php if ($kind!=='error'): ?>
 <link rel="canonical" href="<?=h($canonical)?>">
-<?php if (empty($page['isMode'])): ?><link rel="amphtml" href="<?=h($canonical)?>?amp=1"><?php endif; ?>
+<link rel="amphtml" href="<?=h($canonical.(isset($page['path'])?'&':'?').'amp=1')?>">
 <?php $preview = $site->preview; require __DIR__.'/metadata.php'; ?>
 <script type="application/ld+json"><?=jsonForPage(pageSchema($page,$canonical,$crumbs))?></script>
 <?php endif; ?>
 <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/site.css">
-<?php if ($isAge): ?>
+<?php if ($isAge || $dateTool): ?>
 <link rel="stylesheet" href="/assets/age.css">
 <script defer src="/assets/age.js"></script>
+<?php if ($dateTool): ?><link rel="stylesheet" href="/assets/date-tools.css"><?php endif; ?>
 <?php endif; ?>
 <?php if ($isConverter): ?><link rel="stylesheet" href="/assets/converter.css"><?php endif; ?>
 <script defer src="/assets/alpine.min.js"></script>
@@ -35,11 +36,11 @@
 <?php require __DIR__.'/navigation.php'; ?>
 <main id="content" class="wdt-main">
 <?php if ($isHome): require __DIR__.'/home.php'; else: ?>
-<div class="wdt-page-heading<?= $isAge ? ' centered-heading' : '' ?>">
+<div class="wdt-page-heading<?= ($isAge || $dateTool) ? ' centered-heading' : '' ?>">
 <?php if ($crumbs): ?>
 <nav aria-label="Breadcrumb" class="breadcrumb">
 <?php foreach ($crumbs as $path=>$label): ?>
-<?php if ($path==='/'.$slug && empty($age->result)): ?><span aria-current="page"><?=h($label)?></span><?php else: ?><a href="<?=h($path)?>"><?=h($label)?></a> / <?php endif; ?>
+<?php if ($path===$pagePath && empty($age->result)): ?><span aria-current="page"><?=h($label)?></span><?php else: ?><a href="<?=h($path)?>"><?=h($label)?></a> / <?php endif; ?>
 <?php endforeach; ?>
 <?php if (!empty($age->result)): ?><span aria-current="page">Born <?=h($age->birth->format('F j, Y'))?></span><?php endif; ?>
 </nav>
@@ -49,8 +50,8 @@
 <?php endif; ?>
 </div>
 <?php
-if ($isAge) {
-    require __DIR__.'/age.php';
+if ($isAge || $dateTool) {
+    require __DIR__.'/date-layout.php';
 } elseif ($kind==='calculator') {
     echo $isConverter ? Converter::render($cities, $submission) : calculatorPanel($page,$cities,$submission);
 } elseif ($kind==='hub' && $page['hubKind']!=='world') {
@@ -59,7 +60,7 @@ if ($isAge) {
     echo listLinks(['/'=>'Home','/calculators/date-calculator'=>'Date Calculator','/timezone-converter'=>'Time Zone Converter','/time'=>'World Clock']);
 }
 if ($slug==='time') echo $page['content'];
-if (!$isAge && !empty($page['related'])): ?>
+if (!$isAge && !$dateTool && !empty($page['related'])): ?>
 <section class="wdt-related related-tools"><h2>Related tools</h2><nav aria-label="Related tools"><?= listLinks($page['related']) ?></nav></section>
 <?php endif; if ($slug!=='time' && empty($age->result)) echo $page['content']??''; endif; ?>
 <?php if ($page['faq'] && empty($age->result)): ?>

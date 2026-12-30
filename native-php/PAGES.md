@@ -1,4 +1,4 @@
-# WhatDateTime 保留的 109 个页面
+# WhatDateTime 保留的 112 个页面
 
 只列出规范路径。AMP、表单结果和旧地址预填选项共用相应的页面。
 
@@ -113,3 +113,6 @@
 | 107 | 城市时钟 | Casablanca, Morocco | /time/casablanca |
 | 108 | 城市时钟 | Cape Town, South Africa | /time/cape-town |
 | 109 | 城市时钟 | Accra, Ghana | /time/accra |
+| 110 | 计算工具 | Week Number Calculator | /calculators/day-of-week?calc=week-number |
+| 111 | 计算工具 | Anniversary Calculator | /calculators/age-calculator?calc=anniversary |
+| 112 | 计算工具 | Leap Year Calculator | /calculators/weeks-in-year?calc=leap-year |

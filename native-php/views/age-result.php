@@ -1,5 +1,6 @@
 <?php
 namespace WhatDateTime;
+$asof = $age->asof->format('Y-m-d');
 $birth = $age->birth;
 $facts = $age->facts;
 $result = $age->result;
