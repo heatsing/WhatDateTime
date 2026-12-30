@@ -7,14 +7,14 @@ $parts = $result['ageParts'];
 $birthday = $result['birthday'];
 $totalDays = $result['table'][0][1];
 $totals = [
-    'Total Days'=>number_format($totalDays),
-    'Total Weeks'=>number_format(intdiv($totalDays,7)),
-    'Total Months'=>number_format($parts['years']*12+$parts['months']),
-    'Total Hours'=>$result['table'][2][1],
-    'Total Minutes'=>$result['table'][3][1],
-    'Total Seconds'=>$result['table'][4][1],
-    'Estimated Heartbeats'=>number_format($totalDays*1440*80),
-    'Estimated Breaths'=>number_format($totalDays*1440*16),
+    'days'=>['Total Days',number_format($totalDays)],
+    'weeks'=>['Total Weeks',number_format(intdiv($totalDays,7))],
+    'months'=>['Total Months',number_format($parts['years']*12+$parts['months'])],
+    'hours'=>['Total Hours',$result['table'][2][1]],
+    'minutes'=>['Total Minutes',$result['table'][3][1]],
+    'seconds'=>['Total Seconds',$result['table'][4][1]],
+    'beats'=>['Estimated Heartbeats',number_format($totalDays*1440*80)],
+    'breaths'=>['Estimated Breaths',number_format($totalDays*1440*16)],
 ];
 ?>
 <section class="age-hero">
@@ -58,16 +58,16 @@ $totals = [
   <small data-lunar="<?=$birth->format('Y-m-d')?>"><?=h($facts['years'] ?? '')?></small>
  </div>
 </section>
-<section class="age-totals" aria-label="Lifetime totals">
- <?php foreach ($totals as $label=>$value): ?>
- <div class="age-card"><span><?=$label?></span><strong><?=$value?></strong></div>
+<section class="age-totals" aria-label="Lifetime totals" aria-live="off">
+ <?php foreach ($totals as $key=>[$label,$value]): ?>
+ <div class="age-card" data-total="<?=$key?>"><span><?=$label?></span><strong><?=$value?></strong></div>
  <?php endforeach; ?>
 </section>
-<p class="age-method">Weeks and months count complete periods. Each day counts as 24 hours. Heartbeats and breaths are estimates using 80 beats and 16 breaths per minute.</p>
+<p class="age-method"><span data-age-basis>Totals run to the start of the selected date.</span> Each full day counts as 24 hours. Estimates assume 80 heartbeats and 16 breaths per minute.</p>
 <?php if ($result['milestones']): ?>
 <section class="age-card age-milestones">
  <h2>Upcoming Age Milestones</h2>
- <ul>
+ <ul data-ages="<?=h(jsonForPage(Tools::AGE_MILESTONES))?>">
  <?php foreach ($result['milestones'] as $milestone): ?>
   <li>
    <div><strong>Age <?=$milestone['age']?></strong><time datetime="<?=$milestone['date']?>"><?=Calculator::calendar($milestone['date'])->format('F j, Y')?></time></div>

@@ -9,6 +9,8 @@ require_once __DIR__ . '/ZoneRules.php';
 
 final class Tools
 {
+    public const AGE_MILESTONES = [1, 5, 10, 13, 16, 18, 21, 25, 30, 40, 50, 60, 65, 70, 75, 80, 90, 100, 110, 120];
+
     // Only the converter accepts these codes. Named standard and daylight times
     // keep their stated offsets. ET, CT, PT and city identifiers follow the date.
     public const CONVERTER_ZONES = [
@@ -245,7 +247,7 @@ final class Tools
         $nextAge = $today ? $years : $years + 1;
         $birthday = $birthYear + $nextAge <= 9999 ? $birthdayAt($nextAge) : null;
         $milestones = [];
-        foreach ([1, 5, 10, 13, 16, 18, 21, 25, 30, 40, 50, 60, 65, 70, 75, 80, 90, 100, 110, 120] as $age) {
+        foreach (self::AGE_MILESTONES as $age) {
             if ($age <= $years) continue;
             if ($birthYear + $age > 9999) break;
             $milestones[] = $birthdayAt($age);

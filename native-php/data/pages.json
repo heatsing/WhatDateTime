@@ -131,25 +131,37 @@
     "intro": "Calculate your age on any date or find the time between two dates. View the result in years, months, weeks, days, hours, minutes, and seconds.",
     "faq": [
       {
-        "question": "How does the age calculator work?",
-        "answer": "It measures the calendar interval from the birth date to the selected date, preserving full years, months, and remaining days."
+        "question": "Can I find my age if I only know my birth year?",
+        "answer": "You can find the age you turn this year. For example, someone born in 1990 turns 36 in 2026. They’re 35 until their birthday and 36 from that day on. To get an exact age, check the month and day before choosing a birth year above."
       },
       {
-        "question": "Can I calculate my age on a future or past date?",
-        "answer": "Yes. Change the 'calculate age on' field to any date after the birth date."
+        "question": "What if I was born on February 29?",
+        "answer": "WhatDateTime uses February 28 in years without a leap day. For a birth date of February 29, 2000, the calculator shows exactly 25 years on February 28, 2025. In a leap year, your birthday falls on February 29 again."
       },
       {
-        "question": "Are leap-day birthdays handled?",
-        "answer": "Yes. Calendar arithmetic correctly handles February 29 and non-leap years."
+        "question": "How many days old am I?",
+        "answer": "Enter your birthday, keep today’s date, and look for Total Days. Your birth date counts as day zero. The next day counts as one day, and the total includes leap days."
       },
       {
-        "question": "Why can total days vary between people of the same age?",
-        "answer": "Month lengths and leap years change the number of elapsed days, even when two ages look similar in years and months."
+        "question": "How do I calculate my baby’s age in weeks?",
+        "answer": "Divide Total Days by seven. A baby born on April 14 is 17 days old on May 1. That’s 2 full weeks and 3 days, even though the calendar has moved into a new month."
+      },
+      {
+        "question": "Why might my age in seconds differ from another calculator?",
+        "answer": "The counter uses 86,400 seconds for each full calendar day. If you were born at noon, the midnight starting point adds 12 hours to the estimate. For past and future dates, the count stops at the start of the selected day."
+      },
+      {
+        "question": "How can I find the age difference between two people?",
+        "answer": "Enter the older person’s birth date first. Set Calculate age on to the younger person’s birth date. The result shows how old the older person was when the younger one was born."
+      },
+      {
+        "question": "Why do the heartbeat and breathing totals keep changing?",
+        "answer": "For today’s date, the calculator updates these estimates as time passes. It assumes 80 heartbeats and 16 breaths per minute. Your actual rates vary, and the calculator does not measure them."
       }
     ],
     "calculator": "age",
-    "guide": "<section class=\"wdt-tool-guide\"><h2>Age calculator inputs</h2><p>Age is the calendar interval from the birth date to the date you choose.</p><div class=\"table-scroll\" tabindex=\"0\"><table><thead><tr><th scope=\"col\">Input or rule</th><th scope=\"col\">What it means</th></tr></thead><tbody><tr><td>Birth date</td><td>Enter the date of birth. It cannot be after the date used to calculate age.</td></tr><tr><td>Calculate age on</td><td>Use today for current age, or enter the date on which you want to know the age.</td></tr><tr><td>Result</td><td>Your age appears in years, months, and days. The table also shows weeks and remaining days, plus totals in days, hours, minutes, and seconds.</td></tr></tbody></table></div></section>",
-    "content": "<div class=\"wdt-content\"><h3>Enter a birthday</h3><p>Choose the date of birth you want to measure from.</p><h3>Pick an as-of date</h3><p>Use today or calculate age on another date.</p><h3>See the breakdown</h3><p>See the calendar age and compare it with the same span in weeks, days, hours, minutes, or seconds.</p><h2>How Exact Age Is Calculated</h2><p>Exact age is measured in completed calendar years first, followed by completed months and remaining days. This avoids treating a year as a fixed 365-day period or a month as a fixed 30-day period.</p><p>The selected as-of date controls the answer, so the tool can calculate a current age or an age on a past or future date. Leap days and different month lengths are included automatically.</p><aside class=\"note\"><h3>Birthday boundaries</h3><p>A new year of age is completed on the calendar anniversary of the birth date. February 29 birthdays require the valid-date convention shown by the calculator in non-leap years.</p></aside></div><div class=\"wdt-content\"><h2>Common uses</h2><ul><li>Check age on an application date</li><li>Plan birthday milestones</li><li>Confirm age-based eligibility</li><li>Calculate a child's exact age</li><li>Compare age on a historical date</li><li>Find total elapsed calendar days</li></ul></div>",
+    "guide": "",
+    "content": "<section class=\"wdt-content\" id=\"how-to-calculate-age\">\n<h2>How old am I on a specific date?</h2>\n<p>Enter your date of birth, set <strong>Calculate age on</strong> to the date you have in mind, and select <strong>Calculate Age</strong>. Leave today’s date in place to see your current age. If a school or exam form asks for your age on a cutoff date, enter the date printed on the form.</p>\n<p>Take a cutoff date of September 1, 2026. If you were born on September 2, 2008, you’re <strong>17 years, 11 months, and 30 days old</strong>. You turn 18 the next day. Why would dividing the 6,573 days you’ve lived by 365 already give you 18? The shortcut ignores the four leap days between those dates.</p>\n<h2>How to calculate age in years, months, and days</h2>\n<p>Start with your last birthday, then count complete months and the days left over. Suppose you were born on <strong>March 15, 1990</strong> and want to work out your age on <strong>December 30, 2026</strong>.</p>\n<ol>\n<li><strong>Years.</strong> You turned 36 on March 15, 2026.</li>\n<li><strong>Months.</strong> From March 15 to December 15, nine full months passed.</li>\n<li><strong>Days.</strong> From December 15 to December 30, another 15 days passed.</li>\n</ol>\n<p>That gives you <strong>36 years, 9 months, and 15 days</strong>. The same interval is 13,439 days, or 1,919 weeks and 6 days. The <strong>Total Weeks</strong> card shows 1,919 because it counts only complete weeks.</p>\n<h3>What if you were born on the 31st?</h3>\n<p>For a baby born on January 31, 2025, the one-month mark falls on February 28, the last day of that month. March has a 31st, so the calculator goes back to the original day. On March 30, the baby is 1 month and 30 days old. On March 31, the baby is exactly 2 months old.</p>\n<p>The starting day matters. A baby born on February 28, 2025, turns one month old on March 28. By March 31, that baby is 1 month and 3 days old.</p>\n<h3>How old am I in hours, minutes, and seconds?</h3>\n<p>For today’s date, the counters start at midnight on your birth date and include the time that has passed today. If you know your birth time and want to use it, open <a href=\"/calculators/time-difference\">Days Between Dates</a>, select <strong>Include time</strong>, and enter both times in the same time zone.</p>\n<h2>When is my next birthday?</h2>\n<p>The birthday card counts from the date you selected. In the March 15 example, the next birthday is <strong>75 days</strong> after December 30, 2026. To count down from today, select <strong>Create Birthday Countdown</strong> on the results page. For the date six calendar months after a birthday, use the <a href=\"/calculators/half-birthday\">Half Birthday Calculator</a>.</p>\n</section>",
     "related": {
       "/calculators/half-birthday": "Half Birthday Calculator",
       "/calculators/date-calculator": "Date Calculator",

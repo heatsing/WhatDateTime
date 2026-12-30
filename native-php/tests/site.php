@@ -285,6 +285,20 @@ expect(str_contains($form, 'form="age-form" name="pickYear" value="2000"'), 'Bir
 expect((bool)preg_match('~<form method="get"[^>]*action="'.$agePath.'"~', $amp) &&
     str_contains($amp, 'name="calculate" value="1"'), 'AMP age calculator handoff');
 foreach (['HTML'=>$form, 'AMP'=>$amp] as $variant => $entry) {
+    expect(substr_count($entry, 'id="how-to-calculate-age"') === 1, "$variant missing age guide");
+    expect(str_contains($entry, 'href="/calculators/half-birthday"') &&
+        str_contains($entry, 'href="/calculators/time-difference"'), "$variant missing relevant age tool links");
+    preg_match('~<script type="application/ld\+json">(.*?)</script>~s', $entry, $ld);
+    $graph = json_decode($ld[1] ?? '{}', true)['@graph'] ?? [];
+    $faqItems = array_column($graph, 'mainEntity', '@type')['FAQPage'] ?? [];
+    $questions = $pages['calculators/age-calculator']['faq'];
+    expect(count($questions) === count($faqItems), "$variant age FAQ schema count");
+    foreach ($questions as $i=>$qa) {
+        expect(str_contains($entry, '<summary>'.htmlspecialchars($qa['question']).'</summary>') &&
+            str_contains($entry, '<p>'.htmlspecialchars($qa['answer']).'</p>') &&
+            ($faqItems[$i]['name'] ?? null) === $qa['question'] &&
+            ($faqItems[$i]['acceptedAnswer']['text'] ?? null) === $qa['answer'], "$variant age FAQ mismatch $i");
+    }
     foreach (['birthYear', 'birthMonth', 'birthDay', 'asof'] as $field) {
         expect(substr_count($entry, 'name="'.$field.'"') === 1, "Age form $variant missing or duplicate $field");
     }
@@ -314,6 +328,9 @@ foreach (['POST'=>$submitAge($example), 'AMP'=>$submitAge($handoff, 'GET')] as $
         expect(str_contains($text, $value), "$variant age result missing $value");
     }
     expect(str_contains($result, 'name="edit" value="1"'), "$variant age result missing update action");
+    expect(!str_contains($result, 'id="how-to-calculate-age"') &&
+        substr_count($result, 'data-total="') === 8 && str_contains($result, 'data-age-basis'),
+        "$variant should show the personal result and eight lifetime counters");
 }
 $oldLink = $submitAge(['calculate'=>1, 'birth'=>'1990-03-15', 'asof'=>'2026-12-31'], 'GET');
 expect((bool)preg_match('~<strong>74</strong>\s*<span>Days Until Birthday</span>~', $oldLink),
