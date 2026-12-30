@@ -72,7 +72,7 @@ PWA 的静态清单位于 public/manifest.webmanifest，Service Worker 只由正
 
 ## 计算器与时区导航
 
-顶部 Calculators 下拉按日期计算、生日与活动、日历与周数分三组，列出全部 15 个日期工具。Time Zones 直达 /timezone-converter。普通版与 AMP 共用 app/Site.php 中的菜单链接及 views/calculator-menu.php。
+顶部 Calculators 下拉列出 10 个计算器，Time & Date 下拉列出时区转换、倒计时、星期查询、月历、每月天数及每年周数。普通版与 AMP 共用 app/Site.php 中的菜单链接及 views/calculator-menu.php。
 
 16 个工具共用年龄计算器的布局和侧栏。桌面与手机左右各留 20%，手机表单和结果卡片排成单列。日期输入和结果分别见 views/date-fields.php、views/date-result.php。普通版和 AMP 使用相同的英文正文与 FAQ。
 

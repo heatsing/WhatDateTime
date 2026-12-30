@@ -28,35 +28,38 @@ final class Site
         return $paths;
     }
 
-    public static function calculatorGroups(): array
+    public static function toolMenus(): array
     {
         return [
-            'Date Calculations'=>[
-                '/calculators/date-calculator'=>'Date Calculator',
-                '/calculators/time-difference'=>'Days Between Dates',
-                '/calculators/business-days'=>'Business Days Calculator',
-                '/calculators/day-of-week'=>'Day of the Week',
-                '/calculators/weeks-and-days-ago'=>'Weeks and Days Ago',
+            'Calculators'=>[
+                'Date Intervals'=>[
+                    '/calculators/date-calculator'=>'Date Calculator',
+                    '/calculators/time-difference'=>'Days Between Dates',
+                    '/calculators/business-days'=>'Business Days Calculator',
+                    '/calculators/days-until'=>'Days Until Date',
+                    '/calculators/weeks-and-days-ago'=>'Weeks and Days Ago',
+                ],
+                'Age & Calendar'=>[
+                    '/calculators/age-calculator'=>'Age Calculator',
+                    self::modePath('anniversary')=>self::MODES['anniversary']['h1'],
+                    '/calculators/half-birthday'=>'Half Birthday Calculator',
+                    self::modePath('week-number')=>self::MODES['week-number']['h1'],
+                    self::modePath('leap-year')=>self::MODES['leap-year']['h1'],
+                ],
             ],
-            'Birthdays & Events'=>[
-                '/calculators/age-calculator'=>'Age Calculator',
-                self::modePath('anniversary')=>self::MODES['anniversary']['h1'],
-                '/calculators/half-birthday'=>'Half Birthday Calculator',
-                '/calculators/days-until'=>'Days Until Date',
-                '/calculators/countdown'=>'Countdown Timer',
-            ],
-            'Calendar & Weeks'=>[
-                '/calculators/calendar'=>'Monthly Calendar',
-                '/calculators/days-in-month'=>'Days in a Month',
-                '/calculators/weeks-in-year'=>'Weeks in a Year',
-                self::modePath('week-number')=>self::MODES['week-number']['h1'],
-                self::modePath('leap-year')=>self::MODES['leap-year']['h1'],
+            'Time & Date'=>[
+                'Time Tools'=>[
+                    '/timezone-converter'=>'Time Zone Converter',
+                    '/calculators/countdown'=>'Countdown Timer',
+                    '/calculators/day-of-week'=>'Day of the Week',
+                ],
+                'Calendar'=>[
+                    '/calculators/calendar'=>'Monthly Calendar',
+                    '/calculators/days-in-month'=>'Days in a Month',
+                    '/calculators/weeks-in-year'=>'Weeks in a Year',
+                ],
             ],
         ];
-    }
-    public static function calculatorLinks(): array
-    {
-        return array_merge(...array_values(self::calculatorGroups()));
     }
     public static function calculatorMode(array $page, string $tool): array
     {
@@ -186,8 +189,8 @@ final class Site
         }
         if ($result=\Legacy::target(str_replace(' ','-',$q))) return [['label'=>ucfirst($q),'path'=>$result]];
         $out=[];
-        foreach (self::calculatorLinks() as $path=>$label) {
-            if (str_contains($path,'?calc=') && str_contains(strtolower($label),$q)) $out[]=compact('label','path');
+        foreach (self::MODES as $tool=>$mode) {
+            if (str_contains(strtolower($mode['h1']),$q)) $out[]=['label'=>$mode['h1'],'path'=>self::modePath($tool)];
         }
         foreach ($this->pages as $p) {
             $key=strtolower($p['h1'].' '.str_replace(['-','/'],' ',$p['slug']));
