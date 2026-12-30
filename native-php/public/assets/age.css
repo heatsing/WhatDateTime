@@ -17,15 +17,15 @@
 .age-side label:not(h2 label){font-weight:400;color:var(--muted)}
 .age-layout input,.age-layout select{height:44px;min-height:44px;max-width:100%;padding:6px 9px;color:var(--color--text)}
 .age-layout input[type=date]{padding-inline:6px}
-.age-button,.age-years button,.age-links span{
+.age-button,.age-years button{
   display:inline-flex;justify-content:center;align-items:center;
   text-align:center;text-decoration:none;font-weight:600;
   padding:.5rem .85rem;border:1px solid var(--blue);border-radius:5px;
   background:var(--blue);color:#fff;min-height:42px;line-height:1.25;max-width:100%
 }
 .age-button:hover{background:#084fa5;border-color:#084fa5}
-.age-button.outline,.age-links span{background:white;color:var(--blue);border-color:#8db8ee}
-.age-button.outline:hover,.age-years button:hover,.age-links a:hover span{background:#edf5ff;color:#064eac;border-color:var(--blue)}
+.age-button.outline{background:white;color:var(--blue);border-color:#8db8ee}
+.age-button.outline:hover,.age-years button:hover{background:#edf5ff;color:#064eac;border-color:var(--blue)}
 .age-countdown button,.age-entry>.age-button{width:100%}
 .age-side .age-countdown:first-of-type button{color:#a83544;border-color:#e0a8b0}
 .age-side .age-countdown:first-of-type button:hover{background:#fff2f2}
@@ -45,12 +45,16 @@
 .age-years button{min-height:38px;background:white;color:#36506f;border-color:#c1cede;font-weight:500;padding:6px 2px}
 .age-discover{padding:var(--space);background:#e1efff;border-left:4px solid var(--blue);border-radius:4px}
 .age-discover ul{margin:.6rem 0 0;padding-left:1.15rem}
-.age-links>div{margin-top:.9rem;display:grid;gap:10px;grid-template-columns:repeat(4,minmax(0,1fr))}
-.age-links a{display:flex;flex-direction:column;gap:4px;align-items:center;text-align:center;text-decoration:none;padding:16px 6px;color:inherit;line-height:1.25}
-.age-links svg{color:var(--blue);margin-bottom:6px}
-.age-links a:hover{border-color:var(--blue)}
-.age-links small{color:var(--muted);padding-bottom:10px}
-.age-links span{margin-top:auto;font-size:.875rem;min-height:34px}
+.age-side .age-links{padding-top:4px}
+.age-links>div{display:grid;grid-template-columns:minmax(0,1fr);margin-top:10px;gap:8px}
+.age-side .age-links a{
+  grid-template-columns:24px minmax(0,1fr);gap:3px 9px;align-items:center;text-align:left;
+  padding:12px 10px;text-decoration:none;line-height:1.25;color:inherit
+}
+.age-links svg{grid-row:span 2;width:23px;height:23px;color:var(--blue)}
+.age-links strong{color:var(--blue);font-size:.98rem}
+.age-links small{color:var(--muted);font-size:.88rem}
+.age-links a:is(:hover,:focus-visible){background:#edf5ff;border-color:var(--blue)}
 
 /* Calculation result */
 .age-hero{
@@ -109,18 +113,18 @@
 .age-actions .age-button{font-size:.9rem;padding:.5rem .7rem}
 
 @container page (max-width:750px){
-  .age-layout{grid-template-columns:minmax(0,1fr)}
-  .age-side{grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}
+  .age-layout{grid-template-columns:minmax(0,1fr) 184px}
   .age-side .age-card{padding:10px}
-}
-@container page (max-width:610px){
-  .age-side,.age-links>div{grid-template-columns:repeat(2,minmax(0,1fr))}
   .age-totals{grid-template-columns:repeat(2,minmax(0,1fr))}
   .age-totals .age-card,.age-totals .age-card:nth-last-child(-n+2){grid-column:auto}
 }
+@container page (width < 600px){
+  .age-layout{grid-template-columns:minmax(0,1fr)}
+  .age-side{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+}
 @container page (max-width:480px){
   .age-pattern{display:none}
-  .age-fields,.age-highlights,.age-totals,.age-layout .age-side,.age-links>div,.age-actions{display:grid;grid-template-columns:minmax(0,1fr)}
+  .age-fields,.age-highlights,.age-totals,.age-layout .age-side,.age-actions{display:grid;grid-template-columns:minmax(0,1fr)}
   .age-entry .age-asof{display:grid;grid-template-columns:minmax(0,1fr);gap:5px}
   .age-entry .age-asof input,.age-actions .age-button{width:100%}
   .age-years{grid-template-columns:repeat(auto-fit,minmax(49px,1fr));gap:5px}
@@ -132,19 +136,4 @@
   .age-digits strong{font-size:clamp(1.5rem,14cqi,2.4rem)}
   .age-questions summary,.age-questions p{padding:10px 8px}
   .age-layout .age-card{box-shadow:none}
-}
-
-/* Age and time zone pages place related tools after the sidebar shortcuts. */
-.age-side .age-links{padding-top:4px}
-.age-side .age-links>div{grid-template-columns:minmax(0,1fr);margin-top:10px;gap:8px}
-.age-side .age-links a{grid-template-columns:24px minmax(0,1fr);gap:3px 9px;text-align:left;padding:12px 10px}
-.age-side .age-links svg{grid-row:span 2;width:23px;height:23px;margin:0}
-.age-side .age-links strong{color:var(--blue);font-size:.98rem}
-.age-side .age-links small{font-size:.88rem;padding:0}
-.age-side .age-links a:is(:hover,:focus-visible){background:#edf5ff;border-color:var(--blue)}
-@container page (min-width:600px) and (max-width:750px){
-  .age-layout[data-tools-side]{grid-template-columns:minmax(0,1fr) 184px}
-  .age-layout[data-tools-side] .age-side{grid-template-columns:minmax(0,1fr)}
-  .age-layout[data-tools-side] .age-totals{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .age-layout[data-tools-side] .age-totals .age-card{grid-column:auto}
 }

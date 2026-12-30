@@ -74,7 +74,7 @@ PWA 的静态清单位于 public/manifest.webmanifest，Service Worker 只由正
 
 顶部 Calculators 列出 8 个日期与年龄计算器，Time & Date 包含时区转换和倒计时，Calendar 包含月历、星期查询、每月天数、周次、每年周数和闰年查询。普通版与 AMP 共用 app/Site.php 中的菜单链接及 views/calculator-menu.php。
 
-16 个工具共用年龄计算器的布局和侧栏。桌面与手机左右各留 20%，手机表单和结果卡片排成单列。日期输入和结果分别见 views/date-fields.php、views/date-result.php。普通版和 AMP 使用相同的英文正文与 FAQ。
+16 个工具共用年龄计算器的布局和侧栏。普通版的 Other Date Tools 位于桌面右侧栏的 Popular Countdowns 下方，手机端随侧栏排到主工具下方。桌面与手机左右各留 20%，手机表单和结果卡片排成单列。日期输入和结果分别见 views/date-fields.php、views/date-result.php。普通版和 AMP 使用相同的英文正文与 FAQ。
 
 其中三个计算器通过现有地址的 calc 参数打开。下表的三个完整网址各有独立的规范链接、AMP 页面、正文和常见问题，均进入站点地图。提交表单后的结果页仍标记 noindex。
 

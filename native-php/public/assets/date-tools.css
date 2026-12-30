@@ -3,10 +3,13 @@
 .date-tool .age-fields{grid-template-columns:minmax(156px,1.2fr) 1fr 1fr}
 .date-tool .one-date{grid-template-columns:minmax(0,1fr)}
 .date-tool .two-dates{grid-template-columns:repeat(2,minmax(0,1fr))}
-.business-options{padding:0;border:0}
+.business-options{padding:0;border:0;container:time-options / inline-size}
 .business-options summary{font-size:.94rem;color:var(--blue);min-height:26px}
 .business-options summary span{color:var(--muted);font-weight:400;margin-left:6px}
 .business-options .age-fields{grid-template-columns:.88fr 1.2fr 1.15fr;margin-top:10px}
+@container time-options (max-width:530px){
+ .business-options .age-fields{grid-template-columns:minmax(0,1fr)}
+}
 .date-tool .business-note,.business-picks p,.date-controls [data-status]{color:var(--muted);line-height:1.45;font-size:.93rem;margin:0}
 .date-tool [data-error]:empty,.date-tool [data-status]:empty{display:none}
 .date-tool [data-result]{scroll-margin-block:1rem;outline:none}

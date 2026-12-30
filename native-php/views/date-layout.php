@@ -4,7 +4,6 @@ $agePath = '/calculators/age-calculator';
 $today = new \DateTimeImmutable('today');
 $yearNow = (int)$today->format('Y');
 $tool = $page['calculator'];
-$toolsOnSide = $isAge || $isConverter;
 $countdown = static function(string $name, string $date, string $label) {
 ?>
 <form method="post" action="/calculators/countdown" class="age-countdown">
@@ -14,7 +13,7 @@ $countdown = static function(string $name, string $date, string $label) {
  <button class="age-button outline"><?=h($label)?></button>
 </form>
 <?php }; ?>
-<div class="age-layout"<?=$toolsOnSide?' data-tools-side':''?>>
+<div class="age-layout">
  <div class="age-primary">
  <?php if (!empty($age->result)): ?>
   <?php require __DIR__.'/age-result.php'; ?>
@@ -26,7 +25,6 @@ $countdown = static function(string $name, string $date, string $label) {
   <?php else: ?>
    <?php require __DIR__.'/age.php'; ?>
   <?php endif; ?>
-  <?php if (!$toolsOnSide) require __DIR__.'/other-date-tools.php'; ?>
  <?php endif; ?>
  </div>
  <aside class="age-side" aria-label="Quick date tools">
@@ -49,6 +47,6 @@ $countdown = static function(string $name, string $date, string $label) {
    $countdown('New Year', ($yearNow+1).'-01-01', 'New Year');
    ?>
   </section>
-  <?php if ($toolsOnSide) require __DIR__.'/other-date-tools.php'; ?>
+  <?php require __DIR__.'/other-date-tools.php'; ?>
  </aside>
 </div>
