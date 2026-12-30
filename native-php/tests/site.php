@@ -231,8 +231,9 @@ $modes = [
 foreach (['/', '/?amp=1'] as $url) {
     [, $html] = request($url);
     $header = explode('</header>', $html, 2)[0];
-    expect((bool)preg_match('~<a [^>]*href="/timezone-converter"[^>]*>TIME ZONES</a>~', $header), "$url missing Time Zones");
-    preg_match('~<summary>CALCULATORS</summary>(.*?)</details>~s', $header, $menu);
+    expect(!preg_match('~>(World Clock|Calendars)<~i', $header), "$url shows a retired navigation item");
+    expect((bool)preg_match('~<a [^>]*href="/timezone-converter"[^>]*>Time Zones</a>~', $header), "$url missing Time Zones");
+    preg_match('~<summary>Calculators</summary>(.*?)</details>~s', $header, $menu);
     preg_match_all('~<a href="([^"]+)">([^<]+)</a>~', $menu[1] ?? '', $entries);
     expect($entries[2] === ['Age Calculator','Business Days Calculator',...array_column($modes,1)], "$url calculator menu");
     expect(array_slice($entries[1],0,2) === ['/calculators/age-calculator','/calculators/business-days'], "$url calculator links");

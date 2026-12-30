@@ -1,12 +1,5 @@
 <?php
 namespace WhatDateTime;
-$groups=[
-'CALCULATORS'=>Site::calculatorLinks(),
-'TIME ZONES'=>'/timezone-converter',
-'World Clock'=>[
-'/time'=>'World Clock by Region','/time/new-york'=>'New York City Time','/time/london'=>'London City Time','/time/tokyo'=>'Tokyo City Time',
-'/timezone-converter#new-york-to-london'=>'New York to London','/timezone-converter#london-to-tokyo'=>'London to Tokyo','/timezone-converter#tokyo-to-new-york'=>'Tokyo to New York'],
-'Calendars'=>['/calculators/calendar'=>'Calendar by Month and Year','/calculators/day-of-week'=>'Day of the Week','/calculators/days-in-month'=>'Days in a Month','/calculators/weeks-in-year'=>'Weeks in a Year','/calculators/half-birthday'=>'Half Birthday']];
 ?>
 <header class="site-header" x-data="{expanded:false,search:false}" @keydown.escape.window="expanded=false; search=false" @click.outside="expanded=false; search=false">
  <div class="topbar">
@@ -14,16 +7,11 @@ $groups=[
  <button type="button" class="menu-toggle" aria-label="Menu" aria-controls="main-menu" :aria-expanded="expanded" @click="expanded=!expanded; search=false">
  <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path stroke="currentColor" stroke-width="1.6" d="M3 6h18M3 12h18M3 18h18"/></svg></button>
  <nav id="main-menu" aria-label="Main navigation" :class="{'open':expanded}">
- <?php foreach ($groups as $heading=>$links): ?>
- <?php if (is_string($links)): ?>
- <a class="nav-link" href="<?=h($links)?>"<?= $links==='/'.$slug ? ' aria-current="page"' : '' ?>><?=h($heading)?></a>
- <?php else: ?>
  <details class="nav-group" @toggle="$el.open && (search=false)">
- <summary><?=h($heading)?></summary>
- <ul><?php foreach ($links as $path=>$name): ?><li><a href="<?=h($path)?>"><?=h($name)?></a></li><?php endforeach; ?></ul>
+ <summary>Calculators</summary>
+ <ul><?php foreach (Site::calculatorLinks() as $path=>$name): ?><li><a href="<?=h($path)?>"><?=h($name)?></a></li><?php endforeach; ?></ul>
  </details>
- <?php endif; ?>
- <?php endforeach; ?>
+ <a class="nav-link" href="/timezone-converter"<?= $slug==='timezone-converter' ? ' aria-current="page"' : '' ?>>Time Zones</a>
  </nav>
  <button class="search-toggle" type="button" aria-label="Search" :aria-expanded="search" @click="search=!search; expanded=false; search && $nextTick(()=>$refs.query.focus())">
  <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg></button>

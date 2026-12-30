@@ -72,7 +72,7 @@ PWA 的静态清单位于 public/manifest.webmanifest，Service Worker 只由正
 
 ## 计算器与时区导航
 
-顶部 CALCULATORS 下拉包含年龄、工作日、ISO 周数、纪念日和闰年计算。TIME ZONES 直达 /timezone-converter。普通版与 AMP 共用 app/Site.php 中的菜单链接。
+顶部 Calculators 下拉包含年龄、工作日、ISO 周数、纪念日和闰年计算。Time Zones 直达 /timezone-converter。普通版与 AMP 共用 app/Site.php 中的菜单链接。
 
 后三个计算器通过现有地址的 calc 参数打开，使用对应页面的规范网址。独立模式和计算结果均标记 noindex，不进入站点地图。
 
