@@ -1,0 +1,98 @@
+(() => {
+  const board = document.querySelector('.holiday-board');
+  const source = board?.querySelector('[data-holidays]');
+  if (!source) return;
+  const {countries, names, days} = JSON.parse(source.textContent);
+  const country = board.querySelector('#holiday-country');
+  const list = board.querySelector('.holiday-list');
+  const status = board.querySelector('.holiday-status');
+  const more = board.querySelector('[data-holiday-more]');
+  const share = board.querySelector('[data-holiday-share]');
+  const batch = Number(board.dataset.batch);
+  const display = new Intl.DateTimeFormat('en-US', {
+    weekday:'short', month:'short', day:'numeric', year:'numeric', timeZone:'UTC'
+  });
+  // Compare calendar dates, not elapsed local hours across daylight saving changes.
+  function localDate() {
+    const now = new Date();
+    return [now.getFullYear(), now.getMonth()+1, now.getDate()].map(n => String(n).padStart(2,'0')).join('-');
+  }
+  let today = localDate();
+  let shown = 0;
+  let matches = [];
+
+  function element(tag, text, css) {
+    const node = document.createElement(tag);
+    if (text) node.textContent = text;
+    if (css) node.className = css;
+    return node;
+  }
+  function card([date, code, index]) {
+    const gap = (Date.parse(date) - Date.parse(today)) / 86400000;
+    const item = element('li', '', gap === 0 ? 'holiday-today' : '');
+    item.dataset.country = code;
+    const place = element('p', countries[code], 'holiday-country');
+    const flag = element('span', String.fromCodePoint(...Array.from(code, c => 127397 + c.charCodeAt(0))));
+    flag.setAttribute('aria-hidden','true');
+    place.prepend(flag);
+    const footer = element('div');
+    const time = element('time', display.format(Date.parse(date)));
+    time.dateTime = date;
+    const countdown = gap === 0 ? 'Today' : 'in ' + gap + (gap === 1 ? ' day' : ' days');
+    footer.append(time, element('span', countdown, 'holiday-count'));
+    item.append(place, element('h3', names[index]), footer);
+    return item;
+  }
+  function append(count) {
+    const rows = matches.slice(shown, shown + count);
+    list.append(...rows.map(card));
+    shown += rows.length;
+    more.hidden = shown >= matches.length;
+  }
+  function refresh(limit = batch) {
+    status.textContent = '';
+    board.querySelector('[data-holiday-date]').textContent = display.format(Date.parse(today)) + ' · Your local date';
+    matches = days.filter(([date, code]) => date >= today && (!country.value || code === country.value));
+    list.replaceChildren();
+    shown = 0;
+    append(limit);
+    board.querySelector('.holiday-empty').hidden = matches.length > 0;
+  }
+  function fromLink() {
+    const code = new URLSearchParams(location.hash.slice(1)).get('country');
+    country.value = Object.hasOwn(countries, code) ? code : '';
+    refresh();
+  }
+  function updateDate() {
+    const next = localDate();
+    if (next === today) return;
+    today = next;
+    refresh(Math.max(shown, batch));
+  }
+  function link() {
+    return location.origin + location.pathname + (country.value ? '#country=' + country.value : '');
+  }
+  country.addEventListener('change', () => {
+    history.replaceState(history.state, '', link());
+    refresh();
+  });
+  more.addEventListener('click', () => {
+    append(batch);
+    status.textContent = 'Showing ' + shown + ' of ' + matches.length + ' dates.';
+  });
+  share.addEventListener('click', async () => {
+    const url = link();
+    try {
+      await navigator.clipboard.writeText(url);
+      status.textContent = 'Link copied.';
+    } catch {
+      status.textContent = url;
+    }
+  });
+  fromLink();
+  board.querySelector('.holiday-controls').hidden = false;
+  window.addEventListener('hashchange', fromLink);
+  window.addEventListener('pageshow', updateDate);
+  document.addEventListener('visibilitychange', updateDate);
+  setInterval(updateDate, 30000);
+})();

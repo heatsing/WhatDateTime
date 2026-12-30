@@ -1,18 +1,23 @@
 <?php
 namespace WhatDateTime;
 $menus = Site::toolMenus();
-$ageLinks = array_intersect_key($menus['Calculators'], array_flip([
-    '/calculators/age-calculator', Site::modePath('anniversary'), '/calculators/half-birthday',
-]));
 $directory = [
-    'Time Zones'=>$menus['Time Zones'],
-    'Calculators'=>array_diff_key($menus['Calculators'], $ageLinks),
-    'Age & Anniversaries'=>$ageLinks,
+    'Time Zones'=>[
+        '/timezone-converter'=>'Time Zone Converter',
+        '/time-zone-map'=>'Time Zone Map',
+        '/africa'=>'Africa',
+        '/asia'=>'Asia',
+        '/europe'=>'Europe',
+        '/north-america'=>'North America',
+        '/south-america'=>'South America',
+        '/oceania'=>'Oceania',
+    ],
+    'Calculators'=>$menus['Calculators'],
     'Time & Date'=>$menus['Time & Date'],
-    'Calendar'=>$menus['Calendar'],
+    'Calendar'=>$menus['Calendar'] + ['/holidays'=>'Holidays'],
 ];
 ?>
-<div class="home-directory" role="navigation" aria-label="All date and time tools">
+<div class="home-directory" id="all-tools" role="navigation" aria-label="All date and time tools">
  <?php foreach ($directory as $heading=>$links): ?>
  <div>
   <h2><?=h($heading)?></h2>

@@ -86,7 +86,7 @@ $totals = [
 </section>
 <div class="age-actions">
  <a class="age-button" href="<?=$agePath?>">Calculate Another Age</a>
- <form method="post" action="/calculators/day-of-week">
+ <form method="post" action="/day-of-week">
   <input type="hidden" name="date" value="<?=$birth->format('Y-m-d')?>">
   <button class="age-button outline">View <?=$birth->format('M j, Y')?></button>
  </form>

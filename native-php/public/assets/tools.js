@@ -165,17 +165,8 @@
         if (!response.ok) throw new Error(payload.message || 'Check the entered values.');
         result = payload.result; output.innerHTML = payload.html;
         const restoringDefaults = values && Object.hasOwn(values, 'resetSlug');
-        const expanded = new Map();
-        if (dateTool && !restoringDefaults) {
-          for (const item of details.querySelectorAll('details')) expanded.set(item.className, item.open);
-        }
         details.innerHTML = payload.details;
-        if (dateTool) {
-          output.hidden = details.hidden = false;
-          for (const item of details.querySelectorAll('details')) {
-            if (expanded.has(item.className)) item.open = expanded.get(item.className);
-          }
-        }
+        if (dateTool) output.hidden = details.hidden = false;
         if (restoringDefaults) {
           for (const [key, value] of Object.entries(payload.input)) set(key, value);
           if (splitStart) form.querySelector('.business-options').open = payload.input.unit === 'hour';

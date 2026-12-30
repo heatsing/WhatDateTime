@@ -11,9 +11,9 @@ final class Site
     public const API = '/api/calculate';
     // Only these approved combinations of route and query are distinct tools.
     private const MODES = [
-        'week-number'=>['slug'=>'calculators/day-of-week', 'h1'=>'Week Number Calculator'],
-        'anniversary'=>['slug'=>'calculators/age-calculator', 'h1'=>'Anniversary Calculator'],
-        'leap-year'=>['slug'=>'calculators/weeks-in-year', 'h1'=>'Leap Year Calculator'],
+        'week-number'=>['slug'=>'day-of-week', 'h1'=>'Week Number Calculator'],
+        'anniversary'=>['slug'=>'age-calculator', 'h1'=>'Anniversary Calculator'],
+        'leap-year'=>['slug'=>'weeks-in-year', 'h1'=>'Leap Year Calculator'],
     ];
 
     public static function modePath(string $tool): string
@@ -32,37 +32,28 @@ final class Site
     {
         return [
             'Calculators'=>[
-                '/calculators/date-calculator'=>'Date Calculator',
-                '/calculators/time-difference'=>'Days Between Dates',
-                '/calculators/business-days'=>'Business Days Calculator',
-                '/calculators/weeks-and-days-ago'=>'Weeks and Days Ago',
-                '/calculators/age-calculator'=>'Age Calculator',
+                '/date-calculator'=>'Date Calculator',
+                '/time-difference'=>'Days Between Dates',
+                '/business-days'=>'Business Days Calculator',
+                '/weeks-and-days-ago'=>'Weeks and Days Ago',
+                '/age-calculator'=>'Age Calculator',
                 self::modePath('anniversary')=>self::MODES['anniversary']['h1'],
-                '/calculators/half-birthday'=>'Half Birthday Calculator',
-                '/calculators/days-until'=>'Days Until Date',
+                '/days-until'=>'Days Until Date',
             ],
             'Time & Date'=>[
-                '/time'=>'World Clock',
-                '/calculators/countdown'=>'Countdown Timer',
+                '/countries'=>'World Clock',
+                '/countdown'=>'Countdown Timer',
             ],
             'Calendar'=>[
-                '/calendar'=>'Current Month Calendar',
-                '/calculators/calendar'=>'Calendar Generator',
-                '/calculators/day-of-week'=>'Day of the Week',
-                '/calculators/days-in-month'=>'Days in a Month',
+                '/calendar'=>'Calendar',
+                '/Calendar-Generator'=>'Create calendar',
+                '/day-of-week'=>'Day of the Week',
+                '/days-in-month'=>'Days in a Month',
                 self::modePath('week-number')=>self::MODES['week-number']['h1'],
-                '/calculators/weeks-in-year'=>'Weeks in a Year',
+                '/weeks-in-year'=>'Weeks in a Year',
                 self::modePath('leap-year')=>self::MODES['leap-year']['h1'],
             ],
-            'Time Zones'=>[
-                '/timezone-converter'=>'Time Zone Converter',
-                '/time/regions/africa'=>'Africa',
-                '/time/regions/asia'=>'Asia',
-                '/time/regions/europe'=>'Europe',
-                '/time/regions/north-america'=>'North America',
-                '/time/regions/south-america'=>'South America',
-                '/time/regions/oceania'=>'Oceania',
-            ],
+            'Time Zones'=>['/time-zone-map'=>'Time Zone Map'] + array_column(self::zonePresets(), 'label', 'url'),
         ];
     }
     public static function calculatorMode(array $page, string $tool): array
@@ -103,7 +94,7 @@ final class Site
                 'h1'=>"Current Time in $name, $country",
                 'description'=>"See the current time in $name, $country. Check the date, UTC offset, upcoming clock changes and local working hours.",
                 'intro'=>"Check $name's local time in $zone, UTC offset and clock-change schedule. Compare city clocks and convert 9 AM–5 PM working hours.",
-                'faq'=>[], 'related'=>$this->pages['time']['related'],
+                'faq'=>[], 'related'=>$this->pages['countries']['related'],
             ];
         }
     }
@@ -135,7 +126,18 @@ final class Site
     public const HOME_COUNTRIES = ['US'=>'washington-dc','GB'=>'london','CA'=>'toronto','AU'=>'sydney',
         'JP'=>'tokyo','FR'=>'paris','CN'=>'beijing','DE'=>'berlin','IN'=>'delhi','BR'=>'sao-paulo',
         'RU'=>'moscow','ZA'=>'johannesburg'];
-    public const HOME_ZONES = ['EST','PST','GMT','CET','JST','AEST','IST','CST','UTC','MST','EET','SGT'];
+    private const HOME_ZONES = ['EST','PST','GMT','CET','JST','AEST','IST','CST','UTC','MST','EET','SGT'];
+
+    /** One ordered list for the home clocks and the Time Zones menu. */
+    public static function zonePresets(): array
+    {
+        $presets = [];
+        foreach (self::HOME_ZONES as $code) {
+            [$name, $offset] = Tools::CONVERTER_ZONES[$code];
+            $presets[] = ['label'=>"$code ($name)", 'url'=>'/timezone-converter#zone='.$code, 'offset'=>$offset];
+        }
+        return $presets;
+    }
 
     public function dashboard(array $state): array
     {

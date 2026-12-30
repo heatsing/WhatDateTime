@@ -112,7 +112,7 @@ final class View
     {
         $dateTool = in_array($tool, [
             'business-days','week-number','anniversary','leap-year','date','weeks-and-days-ago',
-            'difference','days-until','countdown','day-of-week','half-birthday','calendar','days-in-month','weeks-in-year',
+            'difference','days-until','countdown','day-of-week','calendar','days-in-month','weeks-in-year',
         ], true);
         if ($dateTool) {
             ob_start();
@@ -125,15 +125,13 @@ final class View
         }
         $html .= '<!--wdt-details-->';
         if (isset($state['timeline'])) {
-            if ($dateTool) $html .= '<details class="business-timeline"><summary>Calculation timeline</summary>';
-            else $html .= '<h2>Calculation timeline</h2>';
+            $html .= '<section class="business-timeline"><h2>Calculation timeline</h2>';
             $html .= '<ol class="timeline">';
             foreach ($state['timeline'] as $i => $step) $html .= '<li><strong>' . ['Starting time', 'Halfway', 'Result'][$i] . '</strong><br>' . self::e($step['time']) . '<br>' . self::e($step['date']) . '</li>';
-            $html .= '</ol>';
-            if ($dateTool) $html .= '</details>';
+            $html .= '</ol></section>';
         }
         if (isset($state['calendar'])) {
-            $html .= '<details class="calendar-details"' . (!empty($state['calendarOpen']) ? ' open' : '') . '><summary>Result calendar</summary>';
+            $html .= '<section class="calendar-details"><h2>Result calendar</h2>';
             if ($dateTool || isset($state['unit'], $state['direction'], $state['dateShift'])) $html .= '<p class="muted">The Week column shows the ISO week number of the Monday in each row.</p>';
             $html .= '<div class="table-scroll"><table class="calendar"><thead><tr>';
             foreach (['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Week'] as $day) $html .= '<th scope="col">' . $day . '</th>';
@@ -146,7 +144,7 @@ final class View
                 }
                 $html .= '<td title="ISO week of this row’s Monday">' . self::e($week[1]['isoWeek']) . '</td></tr>';
             }
-            $html .= '</tbody></table></div></details>';
+            $html .= '</tbody></table></div></section>';
         }
         if (isset($state['table'])) $html .= '<h2>' . (isset($state['differenceHours']) ? '24-hour conversion table' : 'Calculation details') . '</h2>' . self::table($state['table']);
         if (isset($state['overlap'])) $html .= '<h2>Working-hour overlap</h2>' . ($state['overlap'] ? self::table($state['overlap'], ['Source local time', 'Destination local time']) : '<p>No shared 9 AM–5 PM weekday slots on the selected date.</p>');

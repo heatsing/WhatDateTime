@@ -39,7 +39,7 @@ require_once __DIR__ . '/../app/Legacy.php';
     foreach ($catalog['relative'] as $stem => $rule) {
         $unit = $rule['unit'];
         $tool = $unit === 'business-day' ? 'business-days' : 'date-calculator';
-        $target = static fn(int $n): string => "/calculators/$tool#amount=$n&unit=$unit&direction={$rule['direction']}";
+        $target = static fn(int $n): string => "/$tool#amount=$n&unit=$unit&direction={$rule['direction']}";
         for ($i = 1; $i <= $rule['max']; $i++) {
             $suffix = $i === 1 ? $unit . substr($stem, strlen($unit) + 1) : $stem;
             $add("$i-$suffix", $target($i));
@@ -56,21 +56,35 @@ require_once __DIR__ . '/../app/Legacy.php';
         if ($slug !== 'days-between-' . $format($start) . '-and-' . $format($end)) {
             throw new RuntimeException("Mismatched date interval: $slug");
         }
-        $add($slug, "/calculators/time-difference#start=$start&end=$end");
+        $add($slug, "/time-difference#start=$start&end=$end");
     }
 
-    // Fingerprint of the independently sorted source-data + live-directory mapping.
+    // Sorted migration inventory with direct, root-level calculator destinations.
     ksort($retired);
     if (count($retired) !== 10154 ||
         hash('sha256', json_encode($retired, JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR)) !==
-        '6f34bd96d4a78744f9b30e55c4ec7766bdb2941d15e5b7c73af1f6de7c376954') {
+        '36454cdef0b3ff38412ea90cbc27bac27cba2ec4614c100c930dcbb22268643b') {
         throw new RuntimeException('The retired URL inventory differs from the verified migration.');
     }
 
-    $check('date-calculator', '/calculators/date-calculator', 308);
-    $check('age-calculator', '/calculators/age-calculator', 308);
-    $check('time-difference-calculator', '/calculators/time-difference', 308);
-    $check('countdown-timer', '/calculators/countdown', 308);
+    $check('half-birthday', '/date-calculator#amount=6&unit=month&direction=future');
+    $check('calculators/half-birthday', '/date-calculator#amount=6&unit=month&direction=future');
+    $check('time', '/countries');
+    $check('countries', null);
+    $check('calendar-generator', '/Calendar-Generator');
+    $check('calculators/calendar', '/Calendar-Generator');
+    $check('Calendar-Generator', null);
+    foreach (['africa','asia','europe','north-america','south-america','oceania'] as $region) {
+        $check('time/regions/'.$region, '/'.$region);
+        $check($region, null);
+    }
+    foreach (['date-calculator','business-days','time-difference','age-calculator','countdown','days-until',
+              'day-of-week','days-in-month','weeks-in-year','weeks-and-days-ago'] as $tool) {
+        $check('calculators/'.$tool, '/'.$tool);
+        $check($tool, null);
+    }
+    $check('time-difference-calculator', '/time-difference', 308);
+    $check('countdown-timer', '/countdown', 308);
     $check('time-zone-converter', '/timezone-converter');
     $check('calculators/timezone-converter', '/timezone-converter');
     foreach (['', '0-days-ago', '1-days-ago', '01-hour-ago', '2-day-from-today',
@@ -79,5 +93,5 @@ require_once __DIR__ . '/../app/Legacy.php';
               "2-days-ago\n", "2-days-ago\r\nLocation: https://example.invalid"] as $bad) {
         $check($bad, null);
     }
-    echo "PASS: 10,154 retired pages, six existing aliases, no redirect chains, invalid inputs rejected.\n";
+    echo "PASS: 10,154 retired pages, calculator and directory aliases, no redirect chains, invalid inputs rejected.\n";
 })();

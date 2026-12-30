@@ -12,13 +12,12 @@ foreach (Site::HOME_COUNTRIES as $code=>$id) {
     $city = $bySlug[$id];
     $countryRows[] = [$city['country'], '/time/'.$id, $city['zone'], $id, $code];
 }
-foreach (Site::HOME_ZONES as $code) {
-    [$label,$offset] = Tools::CONVERTER_ZONES[$code];
-    $zoneRows[] = ["$code ($label)", '/timezone-converter#zone='.$code, $offset, '', ''];
+foreach (Site::zonePresets() as $preset) {
+    $zoneRows[] = [$preset['label'], $preset['url'], $preset['offset'], '', ''];
 }
 $columns = [
-    ['Time Now in Major Cities', $cityRows, '/time', 'View all cities'],
-    ['Current Time by Country', $countryRows, '/time', 'Browse by region'],
+    ['Time Now in Major Cities', $cityRows, '/countries', 'Browse by region'],
+    ['Current Time by Country', $countryRows, '/countries', 'View all countries'],
     ['Current Time in Major World Time Zones', $zoneRows, '/timezone-converter', 'Compare time zones'],
 ];
 ?>

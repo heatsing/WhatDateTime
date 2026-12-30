@@ -197,7 +197,7 @@
   syncDate();
   syncPair();
   // The fragment is a preset on one URL. It is never sent to the server.
-  function openCityPair() {
+  function openPreset() {
     const pair = /^#([a-z-]+)-to-([a-z-]+)$/.exec(location.hash);
     const directory = /^#from=([a-z-]+)$/.exec(location.hash);
     const zone = /^#zone=([A-Z]{2,4})$/.exec(location.hash);
@@ -212,8 +212,16 @@
     output.hidden = details.hidden = true;
     convert('live');
   }
-  window.addEventListener('hashchange',openCityPair);
-  if (!root.hasAttribute('data-submitted')) openCityPair();
+  // A second click on the active shortcut does not trigger hashchange.
+  document.querySelector('#main-menu')?.addEventListener('click', event => {
+    const link = event.target.closest('a[href^="/timezone-converter#zone="]');
+    if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    link.closest('details').open = false;
+    document.querySelector('.menu-toggle[aria-expanded="true"]')?.click();
+    if (link.href === location.href) openPreset();
+  });
+  window.addEventListener('hashchange',openPreset);
+  if (!root.hasAttribute('data-submitted')) openPreset();
   if ('ResizeObserver' in window) {
     const months = Array.from(field('month').options, option => option.text);
     let shortMonth;

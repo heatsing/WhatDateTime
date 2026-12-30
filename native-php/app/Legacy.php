@@ -8,10 +8,29 @@ declare(strict_types=1);
 final class Legacy
 {
     private const ALIASES = [
-        'date-calculator'           => ['/calculators/date-calculator', 308],
-        'time-difference-calculator'=> ['/calculators/time-difference', 308],
-        'age-calculator'            => ['/calculators/age-calculator', 308],
-        'countdown-timer'           => ['/calculators/countdown', 308],
+        'time-difference-calculator' => ['/time-difference', 308],
+        'countdown-timer' => ['/countdown', 308],
+        'calculators/date-calculator' => ['/date-calculator', 301],
+        'calculators/business-days' => ['/business-days', 301],
+        'calculators/time-difference' => ['/time-difference', 301],
+        'calculators/age-calculator' => ['/age-calculator', 301],
+        'calculators/countdown' => ['/countdown', 301],
+        'calculators/days-until' => ['/days-until', 301],
+        'calculators/day-of-week' => ['/day-of-week', 301],
+        'calculators/days-in-month' => ['/days-in-month', 301],
+        'calculators/weeks-in-year' => ['/weeks-in-year', 301],
+        'calculators/half-birthday' => ['/date-calculator#amount=6&unit=month&direction=future', 301],
+        'half-birthday' => ['/date-calculator#amount=6&unit=month&direction=future', 301],
+        'calculators/weeks-and-days-ago' => ['/weeks-and-days-ago', 301],
+        'calculators/calendar'      => ['/Calendar-Generator', 301],
+        'time/regions/africa' => ['/africa', 301],
+        'time/regions/asia' => ['/asia', 301],
+        'time/regions/europe' => ['/europe', 301],
+        'time/regions/north-america' => ['/north-america', 301],
+        'time/regions/south-america' => ['/south-america', 301],
+        'time/regions/oceania' => ['/oceania', 301],
+        'time'                      => ['/countries', 301],
+        'calendar-generator'        => ['/Calendar-Generator', 301],
         'time-zone-converter'       => ['/timezone-converter', 301],
         'calculators/timezone-converter' => ['/timezone-converter', 301],
     ];
@@ -39,7 +58,7 @@ final class Legacy
 
         if (str_starts_with($slug, 'days-between-')) {
             $dates = self::catalog()['dates'][$slug] ?? null;
-            return $dates ? "/calculators/time-difference#start={$dates[0]}&end={$dates[1]}" : null;
+            return $dates ? "/time-difference#start={$dates[0]}&end={$dates[1]}" : null;
         }
 
         if (preg_match('~^time/([a-z-]+)/conversions(?:/([2-9]))?$~D', $slug, $m)) {
@@ -64,7 +83,7 @@ final class Legacy
     private static function relative(array $rule, int $amount): string
     {
         $tool = $rule['unit'] === 'business-day' ? 'business-days' : 'date-calculator';
-        return "/calculators/$tool#amount=$amount&unit={$rule['unit']}&direction={$rule['direction']}";
+        return "/$tool#amount=$amount&unit={$rule['unit']}&direction={$rule['direction']}";
     }
 
     private static function catalog(): array

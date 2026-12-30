@@ -35,16 +35,16 @@ if ($tool==='business-days') {
     $caption = $state['target']['name'];
     $units = ['Total hours'=>3600,'Total minutes'=>60,'Total seconds'=>1];
     $stats = array_map(static fn($unit)=>number_format(intdiv($state['remainingSeconds'],$unit)),$units);
-} elseif ($tool==='day-of-week' || $tool==='half-birthday') {
+} elseif ($tool==='day-of-week') {
     $day = Calculator::calendar(substr($state['result']['local'],0,10));
-    $caption = $tool==='half-birthday' ? 'Six calendar months after '.$state['inputDate'] : 'Day of the week';
+    $caption = 'Day of the week';
     $note = $day->format('N')>5 ? 'Weekend' : 'Weekday';
     $stats = array_column($state['table'],1,0);
     $stats['Days left in year'] = 364+(int)$day->format('L')-(int)$day->format('z');
 } elseif (in_array($tool,['calendar','days-in-month','weeks-in-year'],true)) {
     $month = Calculator::calendar($state['monthStart']);
     $caption = match ($tool) {
-        'calendar'=>'Monthly calendar',
+        'calendar'=>'Your calendar',
         'days-in-month'=>$month->format('F Y'),
         default=>'ISO week year '.$month->format('Y'),
     };

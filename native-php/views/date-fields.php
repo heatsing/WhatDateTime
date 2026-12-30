@@ -73,9 +73,9 @@ if (in_array($tool,['business-days','date','weeks-and-days-ago'],true)):
  <?=$dateInput('birth','Event date')?>
  <?=$dateInput('asof','Calculate as of')?>
 </div>
-<?php elseif (in_array($tool,['week-number','day-of-week','half-birthday'],true)): ?>
+<?php elseif (in_array($tool,['week-number','day-of-week'],true)): ?>
 <div class="age-fields one-date">
- <?=$dateInput('date',$tool==='half-birthday'?'Date of birth':'Date')?>
+ <?=$dateInput('date','Date')?>
 </div>
 <?php elseif ($tool==='calendar' || $tool==='days-in-month'): ?>
 <div class="age-fields two-dates">

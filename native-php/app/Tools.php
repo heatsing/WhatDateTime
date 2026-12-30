@@ -446,11 +446,11 @@ final class Tools
         if ($tool === 'age') return self::age(
             Calculator::calendar((string)($in['birth'] ?? '')), Calculator::calendar((string)($in['asof'] ?? ''))
         );
-        if (in_array($tool, ['day-of-week', 'half-birthday'], true)) {
+        if ($tool === 'day-of-week') {
             $date = Calculator::calendar((string)($in['date'] ?? ''));
-            $result = $tool === 'half-birthday' ? Calculator::relative($date, 6, 'month', 'future') : $date;
+            $result = $date;
             $answer = $result->format('l, F j, Y');
-            $formula = $date->format('Y-m-d') . ($tool === 'half-birthday' ? ' + 6 calendar months' : '') . " = $answer.";
+            $formula = $date->format('Y-m-d') . " = $answer.";
             return ['answer' => $answer, 'formula' => $formula, 'copyText' => $formula, 'result' => Calculator::display($result), 'inputDate'=>$date->format('M j, Y'), 'table' => [['Day of year', (int)$result->format('z') + 1], ['ISO week', $result->format('o-\WW')]], 'calendar' => Calculator::calendarGrid((int)$result->format('Y'), (int)$result->format('n'))];
         }
         if (in_array($tool, ['calendar', 'weeks-in-year', 'days-in-month'], true)) {

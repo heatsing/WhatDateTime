@@ -55,7 +55,7 @@ final class Converter
         </ul>
 
         <h2>Live clocks by city</h2>
-        <p>Open a city clock to see the current local time and date, or browse the <a href="/time">world clock</a>.</p>
+        <p>Open a city clock to see the current local time and date, or browse the <a href="/countries">world clock</a>.</p>
         <ul class="tzc-cities">
           <?php foreach ($clocks as $group):
               $links = [];

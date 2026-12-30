@@ -84,7 +84,7 @@ function checkSidebar(string $html): void {
     preg_match('~<aside class="age-side"[^>]*>(.*?)</aside>~s', $html, $sidebar);
     expect(substr_count($html, 'Other Date Tools')===1 && str_contains($sidebar[1] ?? '', 'Other Date Tools'),
         'Related tools belong in the sidebar exactly once');
-    expect(substr_count($sidebar[1] ?? '', '<a href="/calculators/')===4, 'Four related tools in the sidebar');
+    expect(preg_match_all('~<a href="/[^"]+" class="age-card">~', $sidebar[1] ?? '')===4, 'Four related tools in the sidebar');
 }
 
 function expectFaq(string $entry, array $questions, string $label): void {
@@ -120,11 +120,13 @@ $modes = [
     'anniversary'=>['age-calculator', 'Anniversary Calculator', 'birth=2020-02-29&asof=2023-02-28', '3 years'],
     'leap-year'=>['weeks-in-year', 'Leap Year Calculator', 'year=1900', '1900 is not a leap year'],
 ];
-foreach ($modes as $mode=>[$slug]) $expected[] = '/calculators/'.$slug.'?calc='.$mode;
+foreach ($modes as $mode=>[$slug]) $expected[] = '/'.$slug.'?calc='.$mode;
+$toolPaths = array_filter($expected, static fn($url) => ($pages[explode('?', substr($url,1))[0]]['kind'] ?? '')==='calculator');
+$regions = ['africa','asia','europe','north-america','south-america','oceania'];
 sort($paths);
 sort($expected);
-expect($paths === $expected && count(array_unique($paths)) === 113, 'Sitemap must list exactly the 113 canonical paths');
-expect(count($cities) === 82 && count($pages) === 28, 'Unexpected inventory');
+expect($paths === $expected && count(array_unique($paths)) === 114, 'Sitemap must list exactly the 114 canonical paths');
+expect(count($cities) === 82 && count($pages) === 29, 'Unexpected inventory');
 $assets = $ids = $fragments = $links = $graph = [];
 $anchorCount = 0;
 foreach ($expected as $path) {
@@ -133,9 +135,11 @@ foreach ($expected as $path) {
         $url = $path.$query;
         $amp = $query !== '';
         [$headers, $html] = request($url);
-        if (!$amp && (str_starts_with($path,'/calculators/') || $path==='/timezone-converter')) {
+        if (!$amp && in_array($path, $toolPaths, true)) {
             checkSidebar($html);
         }
+        expect(str_contains($html,'class="footer-inner"') && str_contains($html,'href="/#all-tools">All tools</a>') &&
+            str_contains($html,'class="footer-brand"'), "$url shared footer");
         if ($path === '/') {
             preg_match('~<main\b[^>]*>(.*?)</main>~s', $html, $matches);
             $main = $matches[1] ?? '';
@@ -143,8 +147,10 @@ foreach ($expected as $path) {
             expect(str_contains($main, $amp ? 'class="clock"' : 'data-home-clock'), "$url home clock");
             expect(substr_count($main, 'data-offset=')===36, "$url city, country and zone readings");
             $directory = explode('class="home-directory"', $main, 2)[1] ?? '';
+            expect(!str_contains($html,'half-birthday') && !str_contains($directory,'Age &amp; Anniversaries'), "$url no retired birthday group");
+            expect(preg_match('~<h2>Calculators</h2>[^<]*<ul>.*?href="/age-calculator".*?href="/age-calculator[?]calc=anniversary".*?</ul>~s',$directory)===1, "$url age tools in Calculators");
             foreach ($expected as $href) {
-                if (in_array($href,['/calendar','/time','/timezone-converter'],true) || str_starts_with($href,'/calculators/') || str_starts_with($href,'/time/regions/')) {
+                if (in_array($href,$toolPaths,true) || in_array($href,['/calendar','/countries','/time-zone-map','/holidays'],true) || in_array(substr($href,1),$regions,true)) {
                     expect(substr_count($directory, 'href="'.$href.'"')===1, "$url one directory link for $href");
                 }
             }
@@ -153,15 +159,39 @@ foreach ($expected as $path) {
                 "$url guide and FAQ before the tools directory");
             expectFaq($html, $pages['']['faq'], "$url home");
         }
+        if ($path==='/countries' || in_array(substr($path,1),$regions,true)) {
+            expect(str_contains($html,'id="ct-list"') && str_contains($html,'class="ct-regions"'), "$url country and region directory");
+            if ($path==='/countries') expect(str_contains($html,'247 countries and territories'), "$url country count");
+            else foreach ($cities as $city) if ($path==='/'.$city['region']) {
+                expect(str_contains($html,'href="/time/'.$city['slug'].'"'), "$url missing ".$city['name']);
+            }
+        }
+        if ($path==='/time-zone-map') {
+            expect(substr_count($html,'data-city-pin=')===82 && str_contains($html,'class="map-land"'), "$url map and city markers");
+            expect(str_contains($html,'id="map-city"')===!$amp,"$url interactive map picker");
+        }
+        if ($path==='/holidays') {
+            expect(str_contains($html,'class="holiday-board"') && str_contains($html,'class="holiday-list"'), "$url holiday list");
+            expect(str_contains($html,'id="holiday-country"')===!$amp, "$url holiday filter");
+        }
+        if ($path === '/Calendar-Generator') {
+            expect(str_contains($html,'<h1>Create calendar</h1>') && str_contains($html,'>Create calendar</button>'), "$url generator heading and action");
+            expect(str_contains($html,'action="/Calendar-Generator"') && str_contains($html, $pages['Calendar-Generator']['content']), "$url generator form and guide");
+            expectFaq($html, $pages['Calendar-Generator']['faq'], "$url generator");
+        }
         if ($path === '/calendar') {
             expect(str_contains($html, 'class="month-grid"') && substr_count($html,'scope="col"')===7, "$url month grid");
             expect(substr_count($html, 'aria-current="date"')===1, "$url current date");
             expect(str_contains($html,'data-month-next')===!$amp, "$url month controls");
+            expect((bool)preg_match('~<h1>Calendar</h1>\s*(?:</div>\s*)?<section class="month-grid"~', $html), "$url title only");
+            expect((bool)preg_match('~class="month-grid".*id="monthly-calendar-guide".*class="wdt-faq"~s', $html), "$url guide after calendar");
+            expect(str_contains($html, $pages['calendar']['content']) && count($pages['calendar']['faq'])>=6, "$url guide and answers");
+            expectFaq($html, $pages['calendar']['faq'], "$url calendar");
         }
         expect(!preg_match('~search-toggle|data-site-search|role="search"|aria-label="Search"~i', explode('</header>', $html, 2)[0]), "$url has a header search control");
         expect(str_contains($headers['content-type'] ?? '', 'text/html'), "$url HTML MIME type");
         expect(preg_match_all('~<h1\b~i', $html) === 1, "$url must have one h1");
-        expect(preg_match_all('~<title>[^<]+</title>~i', $html) === 1, "$url missing title");
+        expect(preg_match_all('~<title>[^<]+</title>~i', explode('</head>', $html, 2)[0]) === 1, "$url missing title");
         expect((bool)preg_match('~<meta name="description" content="[^"]+"~i', $html), "$url missing description");
         expect((bool)preg_match('~<meta name="robots" content="[^"]*noindex~i', $html), "$url not marked noindex");
         expect(substr_count($html, 'rel="canonical"') === 1 && str_contains($html, 'rel="canonical" href="'.$base.$path.'"'), "$url canonical");
@@ -247,24 +277,47 @@ foreach (array_keys($assets) as $asset) {
     }
 }
 $redirects = [
+    '/calculators/half-birthday' => [301,'/date-calculator#amount=6&unit=month&direction=future'],
+    '/half-birthday' => [301,'/date-calculator#amount=6&unit=month&direction=future'],
+    '/calculators/calendar' => [301,'/Calendar-Generator'],
+    '/calendar-generator' => [301,'/Calendar-Generator'],
+    '/calculators/calendar/?amp=1' => [301,'/Calendar-Generator?amp=1'],
+    '/calculators/calendar?calculate=1&month=2&year=2028' => [301,'/Calendar-Generator?calculate=1&month=2&year=2028'],
     '/new-york-to-london-time' => [301,'/timezone-converter#new-york-to-london'],
     '/toronto-to-buenos-aires-time' => [301,'/timezone-converter#toronto-to-buenos-aires'],
     '/calculators/timezone-converter?lang=en' => [301,'/timezone-converter?lang=en'],
     '/time-zone-converter' => [301,'/timezone-converter'],
-    '/date-calculator' => [308,'/calculators/date-calculator'],
-    '/90-days-from-today' => [301,'/calculators/date-calculator#amount=90&unit=day&direction=future'],
-    '/24-hours-ago' => [301,'/calculators/date-calculator#amount=24&unit=hour&direction=past'],
-    '/10-business-days-from-today' => [301,'/calculators/business-days#amount=10&unit=business-day&direction=future'],
-    '/calculations/business-days-from-today/2' => [301,'/calculators/business-days#amount=1&unit=business-day&direction=future'],
-    '/days-between-january-1-2026-and-january-2-2026' => [301,'/calculators/time-difference#start=2026-01-01&end=2026-01-02'],
+    '/time' => [301,'/countries'],
+    '/90-days-from-today' => [301,'/date-calculator#amount=90&unit=day&direction=future'],
+    '/24-hours-ago' => [301,'/date-calculator#amount=24&unit=hour&direction=past'],
+    '/10-business-days-from-today' => [301,'/business-days#amount=10&unit=business-day&direction=future'],
+    '/calculations/business-days-from-today/2' => [301,'/business-days#amount=1&unit=business-day&direction=future'],
+    '/days-between-january-1-2026-and-january-2-2026' => [301,'/time-difference#start=2026-01-01&end=2026-01-02'],
     '/time/new-york/conversions/2' => [301,'/timezone-converter#from=new-york'],
-    '/calculations/days-ago/2' => [301,'/calculators/date-calculator#amount=1&unit=day&direction=past'],
+    '/calculations/days-ago/2' => [301,'/date-calculator#amount=1&unit=day&direction=past'],
     '/time/london/?x=1' => [308,'/time/london?x=1'],
 ];
+foreach ($regions as $region) $redirects['/time/regions/'.$region] = [301,'/'.$region];
+foreach ($toolPaths as $path) {
+    if ($path==='/Calendar-Generator') continue;
+    $redirects['/calculators'.$path]=[301,$path];
+}
+$redirects['/calculators/date-calculator?amp=1']=[301,'/date-calculator?amp=1'];
 foreach ($redirects as $old => [$code, $target]) {
     [$h] = request($old, $code);
     expect(($h['location'] ?? '') === $target, "$old wrong destination");
     expect(in_array(preg_split('~[?#]~', $target)[0], $expected, true), "$old indirect redirect");
+}
+[$h] = request('/calculators/calendar?ref=old',308,'POST','month=2&year=2028','application/x-www-form-urlencoded');
+expect(($h['location'] ?? '')==='/Calendar-Generator?ref=old', 'Preserve generator POST and query');
+foreach (['GET','POST'] as $method) {
+    $query = $method==='GET' ? '?calculate=1&month=2&year=2028' : '';
+    [, $html] = request('/Calendar-Generator'.$query,200,$method,$query===''?'month=2&year=2028':'','application/x-www-form-urlencoded');
+    expect(str_contains($html,'<h2 data-answer>February 2028</h2>') && str_contains($html,'datetime="2028-02-29"'), "$method generator leap month");
+}
+foreach (['/wp-admin', '/wp-admin/?timestamp=1798651706696'] as $retiredAdmin) {
+    [$head,$body] = request($retiredAdmin,410);
+    expect(($head['x-robots-tag']??'')==='noindex' && trim($body)==='Gone', 'Retired WordPress admin');
 }
 foreach (['/not-a-page','/time/fake-place','/9999-days-from-today','/sitemap-time-zone-conversions-1.xml'] as $missing) {
     [, $html] = request($missing, 404);
@@ -286,14 +339,21 @@ foreach (['/', '/?amp=1'] as $url) {
     [, $html] = request($url);
     $header = explode('</header>', $html, 2)[0];
     expect(!preg_match('~<summary>(World Clock|Calendars)</summary>~i', $header), "$url shows a retired navigation item");
+    $header = preg_replace('~<span class="zone-name">([^<]+)</span>~', '$1', $header);
     preg_match_all('~<summary>([^<]+)</summary>(.*?)</details>~s', $header, $menus);
     expect($menus[1] === ['Calculators','Time &amp; Date','Calendar','Time Zones'], "$url must have four tool menus");
-    $timeTools = ['/time','/calculators/countdown'];
-    $zones = array_merge(['/timezone-converter'], array_filter($paths, static fn($path)=>str_starts_with($path,'/time/regions/')));
-    $calendarTools = ['/calendar','/calculators/calendar','/calculators/day-of-week','/calculators/days-in-month',
-        '/calculators/day-of-week?calc=week-number','/calculators/weeks-in-year','/calculators/weeks-in-year?calc=leap-year'];
-    $calculators = array_diff(array_filter($paths, static fn($path)=>str_starts_with($path,'/calculators/')), $timeTools, $calendarTools);
-    expect(count($calculators)===8, "$url calculator count");
+    $timeTools = ['/countries','/countdown'];
+    $zones = array_map(static fn($code)=>'/timezone-converter#zone='.$code,
+        ['EST','PST','GMT','CET','JST','AEST','IST','CST','UTC','MST','EET','SGT']);
+    preg_match_all('~<a href="(/timezone-converter#zone=[A-Z]+)">([^<]+)</a>~', $menus[2][3], $menuZones);
+    preg_match_all('~<a href="(/timezone-converter#zone=[A-Z]+)">([^<]+)</a>~', explode('</header>', $html, 2)[1], $homeZones);
+    expect($menuZones[1]===$zones && $menuZones===$homeZones, "$url zone presets match the home list in order");
+    array_unshift($zones, '/time-zone-map');
+    expect(str_contains($header,'href="/holidays">Holidays</a>'), "$url Holidays top link");
+    $calendarTools = ['/calendar','/Calendar-Generator','/day-of-week','/days-in-month',
+        '/day-of-week?calc=week-number','/weeks-in-year','/weeks-in-year?calc=leap-year'];
+    $calculators = array_diff($toolPaths, $timeTools, $calendarTools, ['/timezone-converter']);
+    expect(count($calculators)===7, "$url calculator count");
     foreach ([$calculators,$timeTools,$calendarTools,$zones] as $i=>$targets) {
         preg_match_all('~<a href="([^"]+)">([^<]+)</a>~', $menus[2][$i], $entries);
         expect(!str_contains($menus[2][$i],'<strong>') && substr_count($menus[2][$i],'<div')===1, "$url flat menu for ".$menus[1][$i]);
@@ -304,12 +364,12 @@ foreach (['/', '/?amp=1'] as $url) {
     }
     foreach ($modes as $mode=>[$slug,$label]) {
         $group = $mode==='anniversary' ? 0 : 2;
-        expect(str_contains($menus[2][$group], 'href="/calculators/'.$slug.'?calc='.$mode.'">'.$label.'</a>'), "$url link to $mode");
+        expect(str_contains($menus[2][$group], 'href="/'.$slug.'?calc='.$mode.'">'.$label.'</a>'), "$url link to $mode");
     }
 }
 $guides = json_decode(file_get_contents($dir.'/data/calculator-modes.json'),true,64,JSON_THROW_ON_ERROR);
 foreach ($modes as $mode=>[$slug,$label,$body,$answer]) {
-    $key = 'calculators/'.$slug;
+    $key = $slug;
     $path = '/'.$key.'?calc='.$mode;
     foreach (['','&amp=1'] as $variant) {
         [$headers, $html] = request($path.$variant, production: true);
@@ -329,21 +389,22 @@ foreach ($modes as $mode=>[$slug,$label,$body,$answer]) {
     [, $search] = request('/api/search?q='.rawurlencode($label));
     expect((json_decode($search,true)[0]['path'] ?? '') === $path, "Search $mode");
 }
-[, $html] = request('/calculators/business-days?calc=anniversary');
+[, $html] = request('/business-days?calc=anniversary');
 expect(str_contains($html,'<h1>Business Days Calculator</h1>'), 'Unrelated mode selected on wrong tool');
 foreach ($pages as $key=>$page) {
     if (!isset($page['calculator']) || $key === 'timezone-converter') continue;
     $reset = api(['resetSlug'=>$key,'zone'=>'Asia/Shanghai']);
+    expect(!preg_match('~<(details|summary)\b~i', $reset['details'] ?? ''), "Always show result details for $key");
     expect(!empty($reset['result']['answer']) && !empty($reset['html']) && isset($reset['details']) && ($reset['input']['tool'] ?? null)===$page['calculator'], "Reset API $key");
 }
 [, $search] = request('/api/search?q=new%20york%20to%20london');
 expect((json_decode($search,true)[0]['path'] ?? '') === '/timezone-converter#new-york-to-london', 'Search API');
-[, $form] = request('/calculators/time-difference',200,'POST','start=2028-02-28&end=2028-03-01','application/x-www-form-urlencoded');
+[, $form] = request('/time-difference',200,'POST','start=2028-02-28&end=2028-03-01','application/x-www-form-urlencoded');
 expect(str_contains($form,'data-answer>2 days<'), 'HTML form fallback');
 
 // Preview forbids indexing globally. Test public and personalized responses in production mode on loopback.
-$businessPath = '/calculators/business-days';
-$businessFaq = $pages['calculators/business-days']['faq'];
+$businessPath = '/business-days';
+$businessFaq = $pages['business-days']['faq'];
 expect(count($businessFaq) >= 6, 'Business days FAQ coverage');
 foreach (['HTML'=>'', 'AMP'=>'?amp=1'] as $variant=>$suffix) {
     [$headers, $entry] = request($businessPath.$suffix, production: true);
@@ -367,6 +428,9 @@ $business = ['tool'=>'business-days','mode'=>'custom','amount'=>1,
 $businessAnswer = 'Monday, January 12, 2026';
 $legacyBusiness = $business + ['start'=>'2026-01-09T12:00'];
 $response = api($legacyBusiness);
+expect(str_contains($response['details'], '<h2>Calculation timeline</h2>') &&
+    str_contains($response['details'], '<h2>Result calendar</h2>') &&
+    !str_contains($response['details'], '<details'), 'Show business timeline and calendar without a toggle');
 expect(($response['result']['answer'] ?? '') === $businessAnswer && str_contains($response['html'], $businessAnswer),
     'Business calculator API must return the same date in JSON and HTML');
 [, $html] = request($businessPath, 200, 'POST', http_build_query($legacyBusiness), 'application/x-www-form-urlencoded');
@@ -378,6 +442,7 @@ foreach (['POST','GET'] as $method) {
     expect(str_contains($headers['x-robots-tag'] ?? '', 'noindex') &&
         str_contains($html,'rel="canonical" href="'.$base.$businessPath.'"'), "$method business result indexing");
     expect(str_contains($html, 'data-answer>'.$businessAnswer.'<'), "$method business result");
+    expect(str_contains($html, $response['details']), "$method timeline and calendar match the API");
 }
 
 [, $converter] = request('/timezone-converter?calculate=1&year=2026&month=12&day=28&time=15%3A00&fromZone=America%2FNew_York&toZone=Europe%2FLondon');
@@ -386,7 +451,7 @@ expect((bool)preg_match('~<section class="tzc-details"[^>]*>(.*?)</section>~s',$
     && !str_contains($hourly[0],'hidden') && !str_contains($hourly[1],'<summary>')
     && str_contains($hourly[1],'24-hour conversion table') && substr_count($hourly[1],'<tr>')===25,
     'Hourly table is visible without a click and includes 24 rows on an ordinary day');
-$agePath = '/calculators/age-calculator';
+$agePath = '/age-calculator';
 $today = gmdate('Y-m-d');
 [$headers, $form] = request($agePath, production: true);
 checkSidebar($form);
@@ -400,9 +465,9 @@ expect((bool)preg_match('~<form method="get"[^>]*action="'.$agePath.'"~', $amp) 
     str_contains($amp, 'name="calculate" value="1"'), 'AMP age calculator handoff');
 foreach (['HTML'=>$form, 'AMP'=>$amp] as $variant => $entry) {
     expect(substr_count($entry, 'id="how-to-calculate-age"') === 1, "$variant missing age guide");
-    expect(str_contains($entry, 'href="/calculators/half-birthday"') &&
-        str_contains($entry, 'href="/calculators/time-difference"'), "$variant missing relevant age tool links");
-    expectFaq($entry, $pages['calculators/age-calculator']['faq'], "$variant age");
+    expect(str_contains($entry, 'href="/date-calculator"') &&
+        str_contains($entry, 'href="/time-difference"'), "$variant missing relevant age tool links");
+    expectFaq($entry, $pages['age-calculator']['faq'], "$variant age");
     foreach (['birthYear', 'birthMonth', 'birthDay', 'asof'] as $field) {
         expect(substr_count($entry, 'name="'.$field.'"') === 1, "Age form $variant missing or duplicate $field");
     }

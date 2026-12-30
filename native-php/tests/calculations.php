@@ -359,8 +359,8 @@ check('edge', 'quarter-hour offset', static function () {
     $r = runTool('timezone', ['start'=>'2027-07-01T12:00','fromZone'=>'UTC','toZone'=>'Asia/Kathmandu']);
     same($r['result']['local'], '2027-07-01T17:45', 'Nepal');
 });
-check('edge','half birthday leap clamp', static fn()=>same(
-    runTool('half-birthday', ['date'=>'2027-08-31'])['result']['local'],'2028-02-29T00:00','August 31 plus six months'
+check('edge','six-month leap clamp', static fn()=>same(
+    runTool('date', ['start'=>'2027-08-31T00:00','unit'=>'month','amount'=>6,'direction'=>'future','zone'=>'UTC'])['result']['local'],'2028-02-29T00:00','August 31 plus six months'
 ));
 check('edge','negative age rejected', static fn()=>rejects(static fn()=>runTool('age',['birth'=>'2000-01-02','asof'=>'2000-01-01'])));
 foreach ([

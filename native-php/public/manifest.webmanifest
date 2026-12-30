@@ -17,7 +17,7 @@
   ],
   "shortcuts": [
     {"name": "Time Zone Converter", "url": "/timezone-converter"},
-    {"name": "Date Calculator", "url": "/calculators/date-calculator"},
-    {"name": "World Clock", "url": "/time"}
+    {"name": "Date Calculator", "url": "/date-calculator"},
+    {"name": "World Clock", "url": "/countries"}
   ]
 }

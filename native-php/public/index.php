@@ -16,11 +16,20 @@ if ($site->preview) header('X-Robots-Tag: noindex, nofollow');
 if (!in_array($method,['GET','HEAD','POST'],true)) {
     header('Allow: GET, HEAD, POST'); http_response_code(405); exit;
 }
+if ($slug==='wp-admin') {
+    http_response_code(410);
+    header('X-Robots-Tag: noindex');
+    header('Content-Type: text/plain; charset=utf-8');
+    echo 'Gone';
+    exit;
+}
 if ($target=Legacy::target($slug)) {
-    if (in_array($slug,['time-zone-converter','calculators/timezone-converter'],true) && !empty($_SERVER['QUERY_STRING'])) {
+    // Preserve input from forms still open on the old calculator URLs.
+    $status = $method==='POST' && !str_contains($target,'#') ? 308 : Legacy::status($slug);
+    if (!str_contains($target,'#') && !empty($_SERVER['QUERY_STRING'])) {
         $target.='?'.str_replace(["\r","\n"],'',$_SERVER['QUERY_STRING']);
     }
-    header('Location: '.$target,true,Legacy::status($slug)); exit;
+    header('Location: '.$target,true,$status); exit;
 }
 if ($slug==='robots.txt') {
     header('Content-Type: text/plain; charset=utf-8');

@@ -49,10 +49,10 @@ function renderPage(Site $site, array $page, ?array $submission=null): string {
     $crumbs=[];
     if (!$isHome && $kind!=='error') {
         $crumbs['/']='Home';
-        if (str_starts_with($slug,'time/')) $crumbs['/time']='World Clock';
+        if (str_starts_with($slug,'time/') || ($page['hubKind']??'')==='region') $crumbs['/countries']='World Clock';
         if (isset($page['city'])) {
             $region=$site->bySlug[$page['city']]['region'];
-            $crumbs['/time/regions/'.$region]=ucwords(str_replace('-',' ',$region));
+            $crumbs['/'.$region]=ucwords(str_replace('-',' ',$region));
         }
         $crumbs[$pagePath]=$page['h1'];
     }

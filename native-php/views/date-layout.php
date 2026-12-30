@@ -1,12 +1,12 @@
 <?php
 namespace WhatDateTime;
-$agePath = '/calculators/age-calculator';
+$agePath = '/age-calculator';
 $today = new \DateTimeImmutable('today');
 $yearNow = (int)$today->format('Y');
 $tool = $page['calculator'];
 $countdown = static function(string $name, string $date, string $label) {
 ?>
-<form method="post" action="/calculators/countdown" class="age-countdown">
+<form method="post" action="/countdown" class="age-countdown">
  <input type="hidden" name="name" value="<?=h($name)?>">
  <input type="hidden" name="target" value="<?=h($date)?>T00:00">
  <input type="hidden" name="zone" value="UTC">
@@ -28,12 +28,12 @@ $countdown = static function(string $name, string $date, string $label) {
  <?php endif; ?>
  </div>
  <aside class="age-side" aria-label="Quick date tools">
-  <form class="age-card" action="/calculators/day-of-week<?=$tool==='day-of-week'?'?calc=week-number':''?>" method="post">
+  <form class="age-card" action="/day-of-week<?=$tool==='day-of-week'?'?calc=week-number':''?>" method="post">
    <h2><label for="check-date"><?=$tool==='day-of-week'?'Week Number':'Check a Date'?></label></h2>
    <input id="check-date" type="date" name="date" value="<?=$today->format('Y-m-d')?>" data-today required>
    <button class="age-button">Go</button>
   </form>
-  <form class="age-card" action="/calculators/<?=$tool==='difference'?'days-until':'time-difference'?>" method="post">
+  <form class="age-card" action="/<?=$tool==='difference'?'days-until':'time-difference'?>" method="post">
    <h2><?=$tool==='difference'?'Days Until':'Days Between'?></h2>
    <input type="hidden" name="includeTime" value="0">
    <label>From<input type="date" name="start" value="<?=$today->modify('-30 days')->format('Y-m-d')?>" data-today="-30" required></label>

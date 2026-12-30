@@ -1,0 +1,37 @@
+.holiday-board{margin:1.7rem 0 2rem;color:#10264b;overflow-wrap:anywhere}
+.holiday-board [hidden]{display:none}
+.holiday-controls,.holiday-heading,.holiday-list li>div{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.6rem 1rem}
+.holiday-controls{align-items:end;justify-content:flex-start;background:#edf4fe;border:1px solid #d3e2f6;padding:1rem;border-radius:.65rem}
+.holiday-controls label{display:grid;gap:.35rem;font-size:.95rem;font-weight:600;flex:1 1 13rem;min-width:0}
+.holiday-board select,.holiday-board button{min-width:0;min-height:44px;font:inherit;font-size:1rem;border-radius:.4rem;padding:.55rem .9rem}
+.holiday-board select{width:100%;max-width:100%;background:#fff;color:#10264b;border:1px solid #b5c8e0;font-weight:400}
+.holiday-board button{background:#0861c1;color:white;border:1px solid #0861c1;font-weight:600}
+.holiday-board button:hover{background:#074d9a;color:white}
+.holiday-status,.holiday-empty{margin:.75rem 0}
+.holiday-status:empty{margin:0}
+.holiday-heading{margin:1.45rem 0 .85rem}
+.holiday-heading h2{font-size:1.4rem;margin:0}
+.holiday-heading p,.holiday-source,.holiday-list time{font-size:.92rem;color:#4f6380;margin:0}
+.holiday-list{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;margin:0;padding:0}
+.holiday-list li{display:flex;flex-direction:column;gap:.55rem;background:#fff;border:1px solid #d7e2ef;border-radius:.65rem;padding:1rem;min-width:0;margin:0;box-shadow:0 2px 6px #10264b06}
+.holiday-list .holiday-today{border-color:#79abe6;background:#f4f9ff}
+.holiday-country{display:flex;gap:.6rem;align-items:center;color:#26598c;font-weight:600;line-height:1.2;margin:0}
+.holiday-country span{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;font-size:1.45rem;font-weight:400}
+.holiday-list h3{margin:0 0 .4rem;font-size:1.27rem;line-height:1.2;letter-spacing:0}
+.holiday-list li>div{margin-top:auto;padding-top:.6rem;border-top:1px solid #e2eaf3;gap:.35rem}
+.holiday-count{border-radius:1rem;background:#e6f1ff;padding:.2rem .55rem;color:#0857a5;font-size:.86rem;font-weight:600;line-height:1.3}
+.holiday-today .holiday-count{color:#fff;background:#085eb5}
+.holiday-board [data-holiday-more]{display:block;margin:1.15rem auto .7rem;color:#0759ac;background:white;border-color:#98bde4}
+.holiday-board [data-holiday-more]:hover{background:#ebf5ff}
+.holiday-board [data-holiday-more][hidden]{display:none}
+.holiday-source{margin-top:1rem;line-height:1.5}
+@media(max-width:1350px){
+ .holiday-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:865px){
+ .holiday-list{grid-template-columns:minmax(0,1fr);gap:.75rem}
+ .holiday-board button{width:100%}
+ .holiday-controls{display:grid;grid-template-columns:minmax(0,1fr)}
+ .holiday-controls,.holiday-list li{padding:.75rem}
+ .holiday-board select,.holiday-board button{padding:.45rem}
+}

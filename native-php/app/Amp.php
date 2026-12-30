@@ -10,19 +10,18 @@ use DateTimeZone;
 final class Amp
 {
     private const TOOLS = [
-        'calculators/date-calculator' => 'Date Calculator',
-        'calculators/time-difference' => 'Days Between Dates',
+        'date-calculator' => 'Date Calculator',
+        'time-difference' => 'Days Between Dates',
         'timezone-converter' => 'Time Zone Converter',
-        'calculators/business-days' => 'Business Days Calculator',
-        'calculators/age-calculator' => 'Age Calculator',
-        'calculators/countdown' => 'Countdown Timer',
-        'calculators/days-until' => 'Days Until Date',
-        'calculators/weeks-and-days-ago' => 'Weeks and Days Ago',
-        'calculators/calendar' => 'Calendar',
-        'calculators/day-of-week' => 'Day of the Week',
-        'calculators/days-in-month' => 'Days in a Month',
-        'calculators/weeks-in-year' => 'Weeks in a Year',
-        'calculators/half-birthday' => 'Half Birthday',
+        'business-days' => 'Business Days Calculator',
+        'age-calculator' => 'Age Calculator',
+        'countdown' => 'Countdown Timer',
+        'days-until' => 'Days Until Date',
+        'weeks-and-days-ago' => 'Weeks and Days Ago',
+        'Calendar-Generator' => 'Create calendar',
+        'day-of-week' => 'Day of the Week',
+        'days-in-month' => 'Days in a Month',
+        'weeks-in-year' => 'Weeks in a Year',
     ];
 
     private static function e(string|int $value): string
@@ -36,6 +35,7 @@ final class Amp
         $path = $page['path'] ?? '/' . $slug;
         $canonical = rtrim($base, '/') . $path;
         $isTool = isset(self::TOOLS[$slug]);
+        $utility = $page['kind']==='hub' && !isset($page['city']) ? 'countries' : ($page['kind']==='utility' ? $slug : null);
         $instant = new DateTimeImmutable('now', new DateTimeZone('UTC'));
         $content = $page['content'] ?? '';
         $intro = $page['intro'] ?? $page['description'];
@@ -48,10 +48,10 @@ final class Amp
             $crumbs = [];
             if ($slug !== '') {
                 $crumbs['/'] = 'Home';
-                if (str_starts_with($slug, 'time/')) $crumbs['/time'] = 'World Clock';
+                if (str_starts_with($slug, 'time/') || ($page['hubKind']??'')==='region') $crumbs['/countries'] = 'World Clock';
                 if (isset($page['city'])) {
                     $region = array_column($cities, 'region', 'slug')[$page['city']];
-                    $crumbs['/time/regions/' . $region] = ucwords(str_replace('-', ' ', $region));
+                    $crumbs['/' . $region] = ucwords(str_replace('-', ' ', $region));
                 }
                 $crumbs[$path] = $page['h1'];
             }
@@ -83,29 +83,21 @@ a{color:#005cb9;text-underline-offset:3px}
 a:hover{text-decoration:underline}
 a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #1e73c4;outline-offset:3px}
 header{background:#fff;border-top:2px solid #075bb4;border-bottom:1px solid #d3e1f1}
-nav,main,footer{width:60%;margin-inline:auto}
-nav,footer{display:flex;align-items:center;gap:.65rem 1.25rem;flex-wrap:wrap;font-size:16px}
+nav,main{width:60%;margin-inline:auto}
+nav{display:flex;align-items:center;gap:.65rem 1.25rem;flex-wrap:wrap;font-size:16px}
 nav{min-height:68px;position:relative}
 nav a{text-decoration:none}
-nav details{position:relative;padding:0;border:0}
-nav summary{font-weight:700;line-height:44px;color:#10294a}
-nav summary{list-style:none}
-nav summary::after{content:"";display:inline-block;margin-left:6px;vertical-align:middle;border:4px solid transparent;border-bottom:0;border-top-color:currentColor}
-nav details[open] summary::after{transform:rotate(180deg)}
-.tool-dropdown{position:absolute;top:100%;left:0;width:15rem;z-index:15;max-height:72vh;overflow:auto;padding:6px;background:#fff;border:1px solid #d3e1f1;border-radius:9px;box-shadow:0 10px 28px #10264b1c;font-size:15px;line-height:1.35;overflow-wrap:anywhere}
-.tool-dropdown a{display:flex;align-items:center;min-height:44px;padding:9px 12px;border-radius:5px;color:#10294a}
-nav details:not(:first-of-type) .tool-dropdown{left:auto;right:0}
-.tool-dropdown a:hover,.tool-dropdown a:focus-visible{background:#eef6fd;color:#075bb4}
+nav{gap:.25rem}
+<?php readfile(__DIR__.'/../public/assets/menu.css'); ?>
 .brand{font-size:18px;font-weight:700;color:#10294a;margin-right:auto;letter-spacing:-.025em}
 main{padding-block:30px}
-footer{padding-block:18px 32px;border-top:1px solid #d3e1f1}
 h1,h2,h3{font-family:"Barlow Semi Condensed","Source Sans 3",SourceSans,Arial,sans-serif;font-weight:600;line-height:1.15;letter-spacing:-.02em}
 h1{font-size:clamp(28px,5vw,39px);margin:.22em 0 .42em}
 h2{font-size:25px;margin:1.25em 0 .45em}
 h3{font-size:20px}
 p{margin:.5em 0 1em}
 .intro,.note,small{color:#4d6790}
-<?php if ($isTool || $slug === ''): ?>
+<?php if ($isTool || $slug === '' || $slug === 'calendar' || $utility): ?>
 main>h1,main>.intro{text-align:center;text-wrap:balance}
 <?php endif; ?>
 <?php if ($isTool): ?>
@@ -161,19 +153,19 @@ summary{cursor:pointer;font-weight:600}
 table{border-collapse:collapse;width:100%;font-size:16px;table-layout:fixed}
 td,th{padding:8px;text-align:left;border-bottom:1px solid #d3e1f1}
 /* Native AMP details can be open together. Stack their lists in document order. */
-@media(min-width:901px) and (max-width:1060px){
- nav{gap:.7rem;font-size:15px}
+@media(min-width:1025px) and (max-width:1200px){
+ nav{gap:0;font-size:15px}
 }
-@media(min-width:901px){
+@media(min-width:1025px){
  nav:has(details[open]~details[open]){display:grid;grid-template-columns:minmax(0,1fr);gap:0;padding-block:6px}
  nav:has(details[open]~details[open]) .tool-dropdown{position:static;width:100%;max-height:none;border:0;box-shadow:none}
 }
-@media(max-width:900px){
+@media(max-width:1024px){
  .cities{grid-template-columns:minmax(0,1fr)}
  nav{display:grid;grid-template-columns:minmax(0,1fr);gap:0;padding-block:6px;font-size:15px}
  nav summary{display:flex;align-items:center;justify-content:space-between}
  nav .brand{line-height:38px}
- nav .tool-dropdown{position:static;width:100%;padding:0;border:0;box-shadow:none;max-height:none}
+ header nav .nav-group .tool-dropdown{position:static;width:100%;padding:0;border:0;box-shadow:none;max-height:none}
 }
 @media(max-width:640px){
  .grid,.tzc-cities,.tzc-shortcuts{grid-template-columns:minmax(0,1fr)}
@@ -193,6 +185,7 @@ td,th{padding:8px;text-align:left;border-bottom:1px solid #d3e1f1}
  input[type=date],input[type=time]{padding-inline:5px}
 }
 <?php if ($slug === '') readfile(__DIR__.'/../public/assets/home.css'); ?>
+<?php if ($utility) readfile(__DIR__.'/../public/assets/'.$utility.'.css'); ?>
 <?php if ($slug === 'calendar') readfile(__DIR__.'/../public/assets/month-grid.css'); ?>
 </style>
 </head>
@@ -216,7 +209,10 @@ td,th{padding:8px;text-align:left;border-bottom:1px solid #d3e1f1}
         } elseif ($isTool) {
             echo self::form($page, $cities, $instant);
             echo '<p class="note">Results open on the full page. <a href="' . self::e($path) . '">Open the interactive calculator</a></p>';
-        } elseif ($slug === 'time' || str_starts_with($slug, 'time/')) {
+        } elseif ($utility) {
+            $isAmpView = true;
+            require __DIR__.'/../views/'.$utility.'.php';
+        } elseif (str_starts_with($slug, 'time/') || ($page['hubKind']??'')==='region') {
             echo self::world($slug, $cities, $instant);
         }
         // Content comes from the local, curated catalog, never from form inputs.
@@ -233,7 +229,7 @@ td,th{padding:8px;text-align:left;border-bottom:1px solid #d3e1f1}
                     return '<a href="/timezone-converter?' . self::e($query) . '">' . self::e($parts[3]) . '</a>';
                 }, $guide);
         }
-        if (is_string($content) && $content !== '' && ($isTool || $page['kind'] === 'trust')) echo $content;
+        if (is_string($content) && $content !== '' && ($isTool || $page['kind'] === 'trust' || $slug === 'calendar')) echo $content;
         if (!empty($page['faq'])) {
             echo '<section class="wdt-faq"><h2>Frequently asked questions</h2>';
             foreach ($page['faq'] as $faq) {
@@ -244,7 +240,7 @@ td,th{padding:8px;text-align:left;border-bottom:1px solid #d3e1f1}
         if ($slug === '') require __DIR__.'/../views/home-directory.php';
         ?>
 </main>
-<footer><a href="<?= self::e($path) ?>">Full version</a><a href="/about?amp=1">About</a><a href="/calculation-methodology?amp=1">Methodology</a><a href="/privacy-policy?amp=1">Privacy</a></footer>
+<?php require __DIR__.'/../views/footer.php'; ?>
 </body>
 </html>
 <?php
@@ -286,24 +282,14 @@ td,th{padding:8px;text-align:left;border-bottom:1px solid #d3e1f1}
         $current = $all[substr($slug, 5)] ?? null;
         if ($current) {
             $local = $instant->setTimezone(new DateTimeZone($current['zone']));
-            $links['time/regions/' . $current['region']] = ucwords(str_replace('-', ' ', $current['region']));
-            $links['time'] = 'World Clock';
+            $links[$current['region']] = ucwords(str_replace('-', ' ', $current['region']));
+            $links['countries'] = 'World Clock';
             $nearby = array_filter($cities, static fn($c) => $c['region'] === $current['region'] && $c['slug'] !== $current['slug']);
             return self::clock($local, '/' . $slug, $current['name'])
                 . '<p><a href="/timezone-converter#from=' . self::e($current['slug']) . '">Convert ' . self::e($current['name']) . ' time</a></p>'
                 . '<h2>More city clocks</h2>' . self::tools($links) . self::cityList(array_slice($nearby, 0, 6), $instant);
         }
-        if ($slug === 'time') {
-            foreach (array_unique(array_column($cities, 'region')) as $region) {
-                $links['time/regions/' . $region] = ucwords(str_replace('-', ' ', $region));
-            }
-        } else {
-            $region = substr($slug, strlen('time/regions/'));
-            $cities = array_filter($cities, static fn($c) => $c['region'] === $region);
-            $links['time'] = 'All city clocks';
-            $links['timezone-converter'] = 'Time zone converter';
-        }
-        return self::tools($links) . self::cityList($cities, $instant);
+        return self::tools(['countries'=>'Current time by country']);
     }
 
     private static function pairSnapshot(DateTimeImmutable $instant): string
@@ -380,7 +366,7 @@ td,th{padding:8px;text-align:left;border-bottom:1px solid #d3e1f1}
         $months = array_combine(range(1, 12), explode(' ', 'January February March April May June July August September October November December'));
         if ($tool === 'age') {
             return $html . self::ageFields($months, $instant) . '</div></form>'
-                . '<p><a href="/calculators/age-calculator#birth-years">Browse birth years by decade</a></p>';
+                . '<p><a href="/age-calculator#birth-years">Browse birth years by decade</a></p>';
         }
         $zone = $select('zone', 'Time zone', $zones, $in['zone']);
         $repeated = static fn(string $name = 'occurrence', string $label = 'Repeated hour (DST)') =>
@@ -395,9 +381,8 @@ td,th{padding:8px;text-align:left;border-bottom:1px solid #d3e1f1}
             'timezone' => ['Choose a Time and Two Zones', 'Convert time'],
             'countdown' => ['Enter Your Event', 'Start Countdown'],
             'day-of-week' => ['Choose a Date', 'Find Day of the Week'],
-            'half-birthday' => ['Enter Your Birthdate', 'Find Half Birthday'],
             'weeks-in-year' => ['Enter a Year', 'Calculate Weeks'],
-            'calendar' => ['Choose a Month and Year', 'Show Calendar'],
+            'calendar' => ['Choose a Month and Year', 'Create calendar'],
             'days-in-month' => ['Choose a Month and Year', 'Calculate Days'],
         };
         $html .= '<h2>' . $heading . '</h2>';
@@ -450,8 +435,8 @@ td,th{padding:8px;text-align:left;border-bottom:1px solid #d3e1f1}
         } elseif ($tool === 'countdown') {
             $html .= $pair('<div class="full-row">' . $input('name', 'Event name', 'text', 'maxlength="120"') . '</div>'
                 . $date('targetDate', 'Target date') . $input('targetTime', 'Target time', 'time') . $zone . $repeated());
-        } elseif ($tool === 'half-birthday' || $tool === 'day-of-week') {
-            $html .= $date('date', $tool === 'half-birthday' ? 'Date of birth' : 'Date');
+        } elseif ($tool === 'day-of-week') {
+            $html .= $date('date', 'Date');
         } else {
             $html .= $tool === 'weeks-in-year' ? $year : $pair($year . $select('month', 'Month', $months, $in['month']));
         }

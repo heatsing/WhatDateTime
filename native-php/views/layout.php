@@ -1,4 +1,7 @@
-<?php namespace WhatDateTime; ?>
+<?php
+namespace WhatDateTime;
+$isDirectory = $kind==='hub' && !isset($page['city']);
+?>
 <!doctype html>
 <html lang="en-US">
 <head>
@@ -15,6 +18,7 @@
 <?php endif; ?>
 <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/menu.css">
 <?php if ($kind==='calculator'): ?>
 <link rel="stylesheet" href="/assets/age.css">
 <script defer src="/assets/age.js"></script>
@@ -26,6 +30,16 @@
 <?php if ($kind==='calendar'): ?>
 <link rel="stylesheet" href="/assets/month-grid.css">
 <script defer src="/assets/month-grid.js"></script>
+<?php endif; ?>
+<?php if ($slug==='time-zone-map'): ?>
+<link rel="stylesheet" href="/assets/time-zone-map.css">
+<script defer src="/assets/time-zone-map.js"></script>
+<?php elseif ($slug==='holidays'): ?>
+<link rel="stylesheet" href="/assets/holidays.css">
+<script defer src="/assets/holidays.js"></script>
+<?php elseif ($isDirectory): ?>
+<link rel="stylesheet" href="/assets/countries.css">
+<script defer src="/assets/countries.js"></script>
 <?php endif; ?>
 <?php if ($isHome): ?>
 <link rel="stylesheet" href="/assets/home.css">
@@ -43,7 +57,7 @@
 <?php require __DIR__.'/navigation.php'; ?>
 <main id="content" class="wdt-main">
 <?php if ($isHome): require __DIR__.'/home.php'; else: ?>
-<div class="wdt-page-heading<?= ($kind==='calculator') ? ' centered-heading' : '' ?>">
+<div class="wdt-page-heading<?= (in_array($kind,['calculator','calendar','utility'],true) || $isDirectory) ? ' centered-heading' : '' ?>">
 <?php if ($crumbs): ?>
 <nav aria-label="Breadcrumb" class="breadcrumb">
 <?php foreach ($crumbs as $path=>$label): ?>
@@ -53,7 +67,8 @@
 </nav>
 <?php endif; ?>
 <?php if (empty($age->result)): ?>
-<h1><?=h($page['h1'])?></h1><p><?=h($page['intro'])?></p>
+<h1><?=h($page['h1'])?></h1>
+<?php if ($page['intro']!==''): ?><p><?=h($page['intro'])?></p><?php endif; ?>
 <?php endif; ?>
 </div>
 <?php
@@ -64,15 +79,17 @@ if ($kind==='calculator') {
     $calendarToday = gmdate('Y-m-d');
     $calendarAmp = false;
     require __DIR__.'/month-grid.php';
-} elseif ($kind==='hub' && $page['hubKind']!=='world') {
+} elseif ($kind==='utility' || $isDirectory) {
+    $isAmpView = false;
+    require __DIR__.'/'.($isDirectory ? 'countries' : $slug).'.php';
+} elseif ($kind==='hub') {
     require __DIR__.'/city.php';
 } elseif ($kind==='error') {
-    echo listLinks(['/'=>'Home','/calculators/date-calculator'=>'Date Calculator','/timezone-converter'=>'Time Zone Converter','/time'=>'World Clock']);
+    echo listLinks(['/'=>'Home','/date-calculator'=>'Date Calculator','/timezone-converter'=>'Time Zone Converter','/countries'=>'World Clock']);
 }
-if ($slug==='time') echo $page['content'];
 if ($kind!=='calculator' && !empty($page['related'])): ?>
 <section class="wdt-related related-tools"><h2>Related tools</h2><nav aria-label="Related tools"><?= listLinks($page['related']) ?></nav></section>
-<?php endif; if ($slug!=='time' && empty($age->result)) echo $page['content']??''; endif; ?>
+<?php endif; if (empty($age->result)) echo $page['content']??''; endif; ?>
 <?php if ($page['faq'] && empty($age->result)): ?>
 <section class="wdt-faq"><h2>Frequently asked questions</h2>
 <?php foreach ($page['faq'] as $faq): ?>
@@ -82,9 +99,6 @@ if ($kind!=='calculator' && !empty($page['related'])): ?>
 <?php endif; ?>
 <?php if ($isHome) require __DIR__.'/home-directory.php'; ?>
 </main>
-<footer class="site-footer"><div class="footer-inner">
-<a class="wordmark" href="/">WhatDateTime</a>
-<?php foreach (['about'=>'About','calculation-methodology'=>'Methodology','data-sources'=>'Data Sources','contact-and-corrections'=>'Corrections','privacy-policy'=>'Privacy','terms-of-use'=>'Terms'] as $to=>$name): ?><a href="/<?=$to?>"><?=$name?></a><?php endforeach; ?>
-</div></footer>
+<?php require __DIR__.'/footer.php'; ?>
 </body>
 </html>
