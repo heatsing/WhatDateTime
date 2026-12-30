@@ -1,0 +1,135 @@
+/* The header, calculator and sidebar share the site's 60% content width. */
+.age-layout{
+  --blue:#1066ce;--line:#d6e0eb;--paper:white;--muted:#526581;
+  --space:clamp(12px,2.4cqi,24px);
+  display:grid;grid-template-columns:minmax(0,3fr) minmax(206px,1fr);
+  gap:var(--space);align-items:start;margin-bottom:2rem;overflow-wrap:anywhere
+}
+.age-layout *{min-width:0}
+.age-layout :is(h1,h2,h3){font-family:var(--font-family--sans);font-weight:600;margin:0}
+.age-layout h2{font-size:1.16rem}
+.age-primary,.age-side,.age-side .age-card{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space)}
+.age-side{gap:14px;border:0;text-align:center}
+.age-card{background:var(--paper);border:1px solid var(--line);border-radius:7px;padding:var(--space);box-shadow:0 2px 5px #10264b08}
+.age-side .age-card{padding:14px;gap:12px}
+.age-side h2{font-size:1rem}
+.age-layout label{display:grid;gap:5px;font-size:.94rem;font-weight:600}
+.age-side label:not(h2 label){font-weight:400;color:var(--muted)}
+.age-layout input,.age-layout select{height:44px;min-height:44px;max-width:100%;padding:6px 9px;color:var(--color--text)}
+.age-layout input[type=date]{padding-inline:6px}
+.age-button,.age-years button,.age-links span{
+  display:inline-flex;justify-content:center;align-items:center;
+  text-align:center;text-decoration:none;font-weight:600;
+  padding:.5rem .85rem;border:1px solid var(--blue);border-radius:5px;
+  background:var(--blue);color:#fff;min-height:42px;line-height:1.25;max-width:100%
+}
+.age-button:hover{background:#084fa5;border-color:#084fa5}
+.age-button.outline,.age-links span{background:white;color:var(--blue);border-color:#8db8ee}
+.age-button.outline:hover,.age-years button:hover,.age-links a:hover span{background:#edf5ff;color:#064eac;border-color:var(--blue)}
+.age-countdown button,.age-entry>.age-button{width:100%}
+.age-side .age-countdown:first-of-type button{color:#a83544;border-color:#e0a8b0}
+.age-side .age-countdown:first-of-type button:hover{background:#fff2f2}
+.age-entry{display:grid;gap:16px;overflow:hidden;box-shadow:0 3px 9px #142f5610}
+.age-entry h2{
+  margin:calc(-1 * var(--space)) calc(-1 * var(--space)) 2px;
+  padding:13px var(--space);font-size:1.32rem;color:white;background:var(--blue)
+}
+.age-error{margin:0;color:var(--color--error);font-weight:600}
+.age-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.age-entry .age-asof{display:flex;gap:12px;align-items:center;justify-content:flex-start;flex-wrap:wrap}
+.age-entry .age-asof input{width:auto;flex:0 1 175px}
+.age-entry>.age-button{font-size:1.05rem;min-height:46px}
+#birth-years p,.age-method{color:var(--muted);margin:.4rem 0 0;font-size:.92rem}
+.age-decade h3{font-size:.98rem;color:var(--muted);margin:1.1rem 0 .4rem}
+.age-years{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.age-years button{min-height:38px;background:white;color:#36506f;border-color:#c1cede;font-weight:500;padding:6px 2px}
+.age-discover{padding:var(--space);background:#e1efff;border-left:4px solid var(--blue);border-radius:4px}
+.age-discover ul{margin:.6rem 0 0;padding-left:1.15rem}
+.age-links>div{margin-top:.9rem;display:grid;gap:10px;grid-template-columns:repeat(4,minmax(0,1fr))}
+.age-links a{display:flex;flex-direction:column;gap:4px;align-items:center;text-align:center;text-decoration:none;padding:16px 6px;color:inherit;line-height:1.25}
+.age-links svg{color:var(--blue);margin-bottom:6px}
+.age-links a:hover{border-color:var(--blue)}
+.age-links small{color:var(--muted);padding-bottom:10px}
+.age-links span{margin-top:auto;font-size:.875rem;min-height:34px}
+
+/* Calculation result */
+.age-hero{
+  position:relative;color:#fff;text-align:center;padding:clamp(20px,3cqi,34px) 10px;border-radius:14px;
+  background:
+    radial-gradient(ellipse at 0 0,#385d9b 0,transparent 60%),
+    linear-gradient(170deg,#273f76 0%,#182855 52%,#070f23 100%);
+  box-shadow:0 8px 20px #091c3821
+}
+.age-pattern{position:absolute;inset:0;width:100%;height:100%;opacity:.07;pointer-events:none}
+.age-digits .age-long strong{font-size:clamp(1rem,9.8cqi,2.1rem)}
+.age-hero h1{color:inherit;font-size:clamp(1.5rem,4cqi,2.15rem);letter-spacing:-.025em;text-wrap:balance}
+.age-digits{display:flex;align-items:stretch;justify-content:center;gap:9px;margin:15px auto}
+.age-digits>div{
+  display:grid;align-content:center;gap:5px;
+  width:clamp(80px,12cqi,110px);padding:12px 4px;
+  background:#ffffff21;border:1px solid #ffffff14;border-radius:9px;
+  text-transform:uppercase;font-size:.76rem;font-weight:600;letter-spacing:.07em
+}
+.age-digits strong{font-size:clamp(2.3rem,6.5cqi,3.55rem);line-height:1;font-weight:700;letter-spacing:-.025em}
+.age-hero p{margin:0;font-size:1.02rem;font-weight:600}
+.age-hero small{color:#d1dff8;font-size:.9rem}
+.age-update{text-align:center}
+.age-highlights,.age-totals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.age-highlights .age-card,.age-totals .age-card{
+  text-align:center;display:flex;flex-direction:column;justify-content:center;align-items:center;
+  padding:18px 8px;gap:4px;line-height:1.3
+}
+.age-highlights strong{font-size:1.25rem}
+.age-highlights .age-card:first-child strong{font-size:2rem;line-height:1}
+.age-highlights span,.age-totals span{font-size:.93rem;color:var(--muted)}
+.age-highlights .age-symbol{
+  display:grid;place-items:center;color:white;background:#7853c8;
+  font:1.45rem/1 "Segoe UI Symbol","Apple Symbols",sans-serif;border-radius:7px;width:34px;height:34px
+}
+.age-highlights small{color:var(--muted);font-size:.87rem}
+.age-totals .age-card{border-color:#e7edf4;box-shadow:0 2px 7px #10264b08}
+.age-totals strong{color:var(--blue);font-size:clamp(1.14rem,2.95cqi,1.65rem);font-variant-numeric:tabular-nums;letter-spacing:-.018em}
+.age-totals{grid-template-columns:repeat(6,minmax(0,1fr))}
+.age-totals .age-card{grid-column:span 2}
+.age-totals .age-card:nth-last-child(-n+2){grid-column:span 3}
+.age-method{margin-top:calc(-.5 * var(--space));font-size:.875rem}
+.age-milestones{padding:0;overflow:hidden}
+.age-milestones h2{background:#eff4f9;padding:13px var(--space)}
+.age-milestones ul{list-style:none;margin:0;padding:0}
+.age-milestones li{border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:12px var(--space)}
+.age-milestones time{display:block;font-size:.9rem;color:var(--muted)}
+.age-milestones li>span{background:var(--blue);border-radius:5px;font-size:.8rem;font-weight:600;color:white;padding:2px 8px}
+.age-questions h2{margin-bottom:14px}
+.age-questions details{padding:0;border:1px solid var(--line)}
+.age-questions details+details{border-top:0}
+.age-questions summary{padding:12px;font-weight:500}
+.age-questions details[open] summary{color:#164e94;background:#e4f0ff}
+.age-questions p{margin:0;padding:12px;font-size:.94rem}
+.age-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.age-actions .age-button{font-size:.9rem;padding:.5rem .7rem}
+
+@container page (max-width:750px){
+  .age-layout{grid-template-columns:minmax(0,1fr)}
+  .age-side{grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}
+  .age-side .age-card{padding:10px}
+}
+@container page (max-width:610px){
+  .age-side,.age-links>div{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .age-totals{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .age-totals .age-card,.age-totals .age-card:nth-last-child(-n+2){grid-column:auto}
+}
+@container page (max-width:480px){
+  .age-pattern{display:none}
+  .age-fields,.age-highlights,.age-totals,.age-layout .age-side,.age-links>div,.age-actions{display:grid;grid-template-columns:minmax(0,1fr)}
+  .age-entry .age-asof{display:grid;grid-template-columns:minmax(0,1fr);gap:5px}
+  .age-entry .age-asof input,.age-actions .age-button{width:100%}
+  .age-years{grid-template-columns:repeat(auto-fit,minmax(49px,1fr));gap:5px}
+  .age-years button{min-height:42px}
+  .age-layout h2{font-size:1.1rem}
+  .age-hero{padding:20px 7px}
+  .age-digits{gap:4px}
+  .age-digits>div{padding:10px 0;letter-spacing:.02em;font-size:clamp(.61rem,4.5cqi,.75rem)}
+  .age-digits strong{font-size:clamp(1.5rem,14cqi,2.4rem)}
+  .age-questions summary,.age-questions p{padding:10px 8px}
+  .age-layout .age-card{box-shadow:none}
+}

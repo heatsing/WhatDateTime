@@ -83,7 +83,7 @@ a{color:#005cb9;text-underline-offset:3px}
 a:hover{text-decoration:underline}
 a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #1e73c4;outline-offset:3px}
 header{background:#fff;border-top:2px solid #075bb4;border-bottom:1px solid #d3e1f1}
-nav,main,footer{max-width:calc(max(60%, 10% + 512px) + 32px);margin:auto;padding:0 16px}
+nav,main,footer{width:60%;margin-inline:auto}
 nav,footer{display:flex;align-items:center;gap:.65rem 1.25rem;flex-wrap:wrap;font-size:16px}
 nav{min-height:68px}
 nav a{text-decoration:none}
@@ -92,10 +92,9 @@ nav summary,nav .zones{font-weight:700;line-height:44px;color:#10294a}
 nav summary{list-style:none}
 nav summary::after{content:"";display:inline-block;margin-left:6px;vertical-align:middle;border:4px solid transparent;border-bottom:0;border-top-color:currentColor}
 nav details[open] summary::after{transform:rotate(180deg)}
-nav ul{position:absolute;top:100%;left:0;z-index:2;list-style:none;width:min(17.5rem,calc(100vw - 32px));padding:6px;margin:0;background:#fff;border:1px solid #d3e1f1;border-radius:7px;box-shadow:0 7px 25px #10264b13}
+nav ul{position:absolute;top:100%;right:0;z-index:2;list-style:none;width:min(17.5rem,60vw);padding:6px;margin:0;background:#fff;border:1px solid #d3e1f1;border-radius:7px;box-shadow:0 7px 25px #10264b13}
 nav li a{display:block;padding:12px;color:#10294a}
 nav li a:hover,nav li a:focus-visible{background:#eef6fd;color:#075bb4}
-@media(min-width:611px){nav ul{left:auto;right:0}}
 .brand{font-size:18px;font-weight:700;color:#10294a;margin-right:auto;letter-spacing:-.025em}
 main{padding-block:30px}
 footer{padding-block:18px 32px;border-top:1px solid #d3e1f1}
@@ -107,12 +106,19 @@ p{margin:.5em 0 1em}
 .intro,.note,small{color:#4d6790}
 <?php if (($page['calculator'] ?? '') === 'age'): ?>
 main>h1,main>.intro{text-align:center;text-wrap:balance}
+form.age{padding:0;--inset:clamp(10px,2.4vw,24px)}
+.age .fields{display:block;padding:0 var(--inset) var(--inset)}
+.age h2{background:#1066ce;color:white;margin:0 calc(-1 * var(--inset)) var(--inset);border-radius:13px 13px 0 0;padding:14px var(--inset);font-size:clamp(17px,5.2vw,22px)}
+.birth{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:14px}
+.age button{background:#1066ce;width:100%;padding-inline:6px}
+.age button:hover{background:#0d54aa}
+@media(max-width:800px){.birth{grid-template-columns:minmax(0,1fr)}}
 <?php endif; ?>
 .note,small{font-size:15px}
 .clock{background:#102b3d;color:#fff;border-radius:13px;padding:20px;margin-block:12px;box-shadow:0 8px 24px #0c213814}
 .clock small{display:block;color:#bcd3e0}
 .clock small:first-child:before{content:"";display:inline-block;width:7px;height:7px;background:#ffc17a;border-radius:8px;margin-right:8px;vertical-align:middle}
-.clock time{display:block;font-size:clamp(35px,11vw,60px);font-weight:700;line-height:1.12;font-variant-numeric:tabular-nums;margin:.15em 0}
+.clock time{display:block;font-size:clamp(24px,8vw,60px);font-weight:700;line-height:1.12;font-variant-numeric:tabular-nums;margin:.15em 0}
 .clock p{color:#bfd5df;margin:.35em 0 1em}
 .clock a{display:inline-block;border:1px solid #578096;border-radius:6px;padding:9px 15px;color:#fff;background:#1b4054;text-decoration:none}
 .clock dl{border-top:1px solid #52788e;display:flex;justify-content:space-between;gap:.6em;margin:1em 0 .3em;padding-top:.8em}
@@ -143,12 +149,31 @@ details{border-bottom:1px solid #d3e1f1;padding:14px 0}
 summary{cursor:pointer;font-weight:600}
 table{border-collapse:collapse;width:100%;font-size:16px;table-layout:fixed}
 td,th{padding:8px;text-align:left;border-bottom:1px solid #d3e1f1}
-@media(max-width:640px){.fields,.cities{grid-template-columns:minmax(0,1fr)}nav{font-size:15px;gap:.75rem}.grid a{padding:12px;font-size:16px}.clock{padding:16px}.split input,.split select{padding:9px 4px}}
-@media(max-width:370px){.brand{font-size:16px}nav{font-size:14px;gap:.5rem}.grid a{padding:9px}}
-@media(max-width:610px){
- nav{display:grid;grid-template-columns:auto auto;align-items:center;justify-content:space-between;gap:0 4px;padding-top:8px;font-size:15px}
- nav .tools{grid-area:1/2;text-align:right}
+@media(max-width:900px){
+ .fields,.cities{grid-template-columns:minmax(0,1fr)}
+ nav{display:grid;grid-template-columns:56% 44%;gap:0;padding-top:6px;font-size:15px}
+ nav .tools{grid-area:1/2;line-height:44px}
+ nav .tools,nav .zones{text-align:right}
+ nav ul{left:0;right:auto}
  nav li a{font-size:15px}
+}
+@media(max-width:640px){
+ .split,.grid,.tzc-cities,.tzc-shortcuts{grid-template-columns:minmax(0,1fr)}
+ .grid a,.cities a{padding:10px;font-size:16px}
+ .clock,form{padding:12px}
+ .clock dl{flex-direction:column}
+ .clock dl div{display:flex;align-items:center;justify-content:space-between}
+ button{width:100%;padding-inline:6px}
+ td,th{font-size:14px;padding:6px 3px}
+}
+@media(max-width:460px){
+ .brand{font-size:15px}
+ nav{font-size:14px}
+ .pair{grid-template-columns:minmax(0,1fr);row-gap:10px}
+ .cities a{display:block}
+ .cities time{text-align:left;margin-top:4px}
+ .cities small{display:inline;margin-left:6px}
+ input[type=datetime-local]{padding-inline:2px;font-size:clamp(12px,3.5vw,16px)}
 }
 </style>
 </head>
@@ -281,6 +306,25 @@ td,th{padding:8px;text-align:left;border-bottom:1px solid #d3e1f1}
         return $html . '</div>';
     }
 
+    private static function ageFields(array $months, DateTimeImmutable $instant): string
+    {
+        $html = '<h2>Enter Your Birthdate</h2><div class="birth">'
+            . '<label>Year *<input required type="number" min="1" max="9999" inputmode="numeric" name="birthYear" placeholder="1990" list="age-years"></label>'
+            . '<datalist id="age-years">';
+        $currentYear = (int)$instant->format('Y');
+        for ($year = 1950; $year <= $currentYear; $year++) {
+            $html .= '<option value="' . $year . '"></option>';
+        }
+        $html .= '</datalist><label>Month *<select required name="birthMonth"><option value="" disabled selected>Month</option>';
+        foreach ($months as $number => $name) {
+            $html .= '<option value="' . $number . '">' . self::e($name) . '</option>';
+        }
+        return $html . '</select></label>'
+            . '<label>Day *<input required type="number" min="1" max="31" inputmode="numeric" name="birthDay" placeholder="15"></label></div>'
+            . '<label>Calculate age on<input type="date" name="asof" min="0001-01-01" max="9999-12-31" value="' . $instant->format('Y-m-d') . '"></label>'
+            . '<button type="submit">Calculate Age</button>';
+    }
+
     private static function form(array $page, array $cities, DateTimeImmutable $instant): string
     {
         $tool = $page['slug'] === 'timezone-converter' ? 'timezone' : $page['calculator'];
@@ -327,7 +371,8 @@ td,th{padding:8px;text-align:left;border-bottom:1px solid #d3e1f1}
         } elseif ($tool === 'difference' || $tool === 'days-until') {
             $html .= $input('start','Start date','date') . $input('end','End date','date');
         } elseif ($tool === 'age') {
-            $html .= $input('birth','Birth date','date') . $input('asof','Calculate age on','date');
+            return $html . self::ageFields($months, $instant) . '</div></form>'
+                . '<p><a href="/calculators/age-calculator#birth-years">Browse birth years by decade</a></p>';
         } elseif ($tool === 'countdown') {
             $html .= $input('name','Event name','text','maxlength="120"') . $input('target','Target date and time','datetime-local');
         } elseif ($tool === 'half-birthday' || $tool === 'day-of-week') {

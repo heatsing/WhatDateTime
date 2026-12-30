@@ -282,6 +282,51 @@ check('edge','half birthday leap clamp', static fn()=>same(
 ));
 check('edge','negative age rejected', static fn()=>rejects(static fn()=>runTool('age',['birth'=>'2000-01-02','asof'=>'2000-01-01'])));
 foreach ([
+    ['2023-01-31','2023-02-28','0 years, 1 month, 0 days'],
+    ['2023-01-31','2023-03-01','0 years, 1 month, 1 day'],
+    ['2024-01-31','2024-03-30','0 years, 1 month, 30 days'],
+    ['2024-01-31','2024-03-31','0 years, 2 months, 0 days'],
+    ['2020-02-29','2023-02-28','3 years, 0 months, 0 days'],
+    ['2020-02-29','2024-02-28','3 years, 11 months, 30 days'],
+    ['2020-02-29','2024-02-29','4 years, 0 months, 0 days'],
+    ['0001-01-01','9999-12-31','9,998 years, 11 months, 30 days'],
+] as [$birth,$asof,$expected]) {
+    check('age', "calendar $birth to $asof", static function () use ($birth,$asof,$expected) {
+        $result = runTool('age', compact('birth','asof'));
+        same($result['answer'], $expected, 'age breakdown');
+        same($result['formula'], $result['copyText'], 'copied formula');
+    });
+}
+check('age', 'calendar age parts and next milestone birthdays', static function () {
+    $r = runTool('age',['birth'=>'1990-03-15','asof'=>'2026-12-30']);
+    same($r['ageParts'], ['years'=>36,'months'=>9,'days'=>15], 'age parts');
+    same(array_column($r['milestones'],'age'), [40,50,60], 'milestone ages');
+});
+check('age', 'leap birthday and strictly future milestones', static function () {
+    $r = runTool('age',['birth'=>'2020-02-29','asof'=>'2025-02-28']);
+    same($r['ageParts'], ['years'=>5,'months'=>0,'days'=>0], 'age parts on observed birthday');
+    same($r['birthday'], ['date'=>'2025-02-28','days'=>0,'age'=>5], 'observed birthday');
+    same(array_column($r['milestones'],'age'), [10,13,16], 'milestone ages');
+    same(array_column($r['milestones'],'date'), ['2030-02-28','2033-02-28','2036-02-29'], 'milestone dates');
+    same($r['milestones'][0]['days'], 1826, 'days until age 10');
+});
+check('age', 'birth date and first birthday', static function () {
+    $r = runTool('age',['birth'=>'2023-03-01','asof'=>'2023-03-01']);
+    same($r['birthday'], ['date'=>'2024-03-01','days'=>366,'age'=>1], 'first birthday');
+    same($r['milestones'][0], $r['birthday'], 'first milestone');
+});
+check('age', 'birthday on leap day', static function () {
+    $r = runTool('age',['birth'=>'2020-02-29','asof'=>'2024-02-28']);
+    same($r['birthday'], ['date'=>'2024-02-29','days'=>1,'age'=>4], 'next birthday');
+});
+check('age', 'end of supported range', static function () {
+    $r = runTool('age',['birth'=>'9998-01-01','asof'=>'9999-01-02']);
+    same($r['birthday'], null, 'next birthday beyond 9999');
+    same($r['milestones'], [], 'no remaining dates');
+    $r = runTool('age',['birth'=>'9998-12-31','asof'=>'9999-12-30']);
+    same($r['milestones'], [['date'=>'9999-12-31','days'=>1,'age'=>1]], 'last valid milestone');
+});
+foreach ([
     ['2024-02-28','2024-02-28',0,'0 weeks','0','0','0'],
     ['2024-02-28','2024-03-07',8,'1 week and 1 day','192','11,520','691,200'],
     ['2026-03-08','2026-03-09',1,'0 weeks and 1 day','24','1,440','86,400'],

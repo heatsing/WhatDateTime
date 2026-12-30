@@ -75,15 +75,20 @@
 .tzc .tzc-actions{gap:9px}
 .tzc .tzc-actions select{font-size:15px}
 }
-@container (max-width:400px){
-.tzc .tzc-date{grid-template-columns:minmax(0,.74fr) minmax(0,1.42fr) minmax(0,1.06fr) 36px;gap:4px}
-.tzc .tzc-form .tzc-calendar{width:36px}
-.tzc .tzc-date select{font-size:16px;padding-left:6px;padding-right:18px;background-position:right 5px center;background-size:10px auto}
-.tzc .tzc-actions{grid-template-columns:1fr}
-.tzc .tzc-actions select{justify-self:stretch;width:100%;text-align:center}
-.tzc .tzc-face{padding-inline:5px}
-.tzc .tzc-face time{font-size:clamp(21px,7.1cqi,27px)}
-.tzc .tzc-details th,.tzc .tzc-details td{font-size:14px;padding:.6em .5em}
+@container (max-width:480px){
+ .tzc .tzc-date,.tzc .tzc-actions,.tzc .tzc-pair{grid-template-columns:minmax(0,1fr)}
+ .tzc .tzc-form .tzc-calendar{width:100%;display:flex;justify-content:center;gap:.5rem;font-size:16px}
+ .tzc .tzc-calendar::after{content:"Pick a date"}
+ .tzc .tzc-zones{gap:9px}
+ .tzc .tzc-zones .tzc-swap{position:static;justify-self:center;width:46px;height:44px}
+ .tzc .tzc-actions select{justify-self:stretch;width:100%;text-align:center}
+ .tzc .tzc-pair{gap:10px}
+ .tzc .tzc-arrow{position:static;justify-self:center;transform:rotate(90deg)}
+ .tzc .tzc-details th,.tzc .tzc-details td{font-size:14px;padding:.6em .5em}
+}
+@container (max-width:260px){
+ .tzc .tzc-card{--sp:10px}
+ .tzc .tzc-form :is(input,select){font-size:16px}
 }
 .tzc-guide{color:#1d2b39}
 .tzc-guide h2{margin:1.25em 0 .45em;font-size:clamp(1.375rem,2.7vw,1.75rem);line-height:1.2;text-wrap:balance}
@@ -100,9 +105,13 @@
 .tzc-india caption{text-align:left;font-weight:600;margin-bottom:.5em}
 .tzc-guide .tzc-india :is(th,td){padding:.7em .75em;text-align:left;border:0;border-bottom:1px solid #dce4df;line-height:1.38;white-space:normal;overflow-wrap:break-word}
 .tzc-guide .tzc-india thead th{background:#f1f6f3;color:#1d4436}
-@media(max-width:740px){
- .tzc-guide .tzc-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}
+@container page (max-width:480px){
+ .tzc-guide .tzc-shortcuts{grid-template-columns:minmax(0,1fr)}
  .tzc-guide .tzc-cities{grid-template-columns:1fr}
  .tzc-guide table.tzc-india{font-size:.9375rem}
  .tzc-guide .tzc-india :is(th,td){padding:.7em .28em}
+}
+@container page (max-width:340px){
+ .tzc-guide table.tzc-india{display:block;overflow-x:auto;overscroll-behavior-inline:contain}
+ .tzc-guide .tzc-india :is(th,td){min-width:6.25rem}
 }

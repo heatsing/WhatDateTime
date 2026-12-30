@@ -1,41 +1,44 @@
 <?php
-/** Run php tests/site.php from any directory. Only the private loopback server is contacted. */
+/** Run php tests/site.php from any directory. Only private loopback servers are contacted. */
 declare(strict_types=1);
 if (PHP_SAPI !== 'cli') exit(2);
 
 $dir = dirname(__DIR__);
-$listener = stream_socket_server('tcp://127.0.0.1:0', $errno, $err);
-if (!$listener) throw new RuntimeException($err);
-$address = stream_socket_get_name($listener, false);
-fclose($listener);
 $log = tmpfile();
-$environment = getenv();
-$environment['WDT_ENV'] = 'preview';
-unset($environment['PHP_CLI_SERVER_WORKERS']);
-$process = proc_open(
-    [PHP_BINARY, '-d', 'display_errors=1', '-d', 'error_reporting=-1', '-S', $address, '-t', 'public', 'router.php'],
-    [0=>['pipe','r'], 1=>$log, 2=>$log], $pipes, $dir, $environment
-);
-if (!is_resource($process)) throw new RuntimeException('Cannot start PHP development server');
-fclose($pipes[0]);
-register_shutdown_function(static function () use ($process, $log) {
-    if (is_resource($process)) {
-        proc_terminate($process);
-        proc_close($process);
+function startLoopbackServer(string $mode): string {
+    global $dir, $log;
+    $listener = stream_socket_server('tcp://127.0.0.1:0', $errno, $err);
+    if (!$listener) throw new RuntimeException($err);
+    $address = stream_socket_get_name($listener, false);
+    fclose($listener);
+    $environment = getenv();
+    $environment['WDT_ENV'] = $mode;
+    unset($environment['PHP_CLI_SERVER_WORKERS']);
+    $process = proc_open(
+        [PHP_BINARY, '-d', 'display_errors=1', '-d', 'error_reporting=-1', '-S', $address, '-t', 'public', 'router.php'],
+        [0=>['pipe','r'], 1=>$log, 2=>$log], $pipes, $dir, $environment
+    );
+    if (!is_resource($process)) throw new RuntimeException('Cannot start PHP development server');
+    fclose($pipes[0]);
+    register_shutdown_function(static function () use ($process) {
+        if (is_resource($process)) {
+            proc_terminate($process);
+            proc_close($process);
+        }
+    });
+    for ($i = 0; $i < 100; ++$i) {
+        if ($sock = @stream_socket_client("tcp://$address", $errno, $err, 0.2)) {
+            fclose($sock);
+            break;
+        }
+        if (!proc_get_status($process)['running']) break;
+        usleep(25000);
     }
-    fclose($log);
-});
-for ($i = 0; $i < 100; ++$i) {
-    if ($sock = @stream_socket_client("tcp://$address", $errno, $err, 0.2)) {
-        fclose($sock);
-        break;
+    if (!$sock) {
+        rewind($log);
+        throw new RuntimeException(stream_get_contents($log) ?: 'No loopback listener');
     }
-    if (!proc_get_status($process)['running']) break;
-    usleep(25000);
-}
-if (!$sock) {
-    rewind($log);
-    throw new RuntimeException(stream_get_contents($log) ?: 'No loopback listener');
+    return $address;
 }
 $failures = [];
 $requests = 0;
@@ -43,8 +46,11 @@ function expect(bool $ok, string $message): void {
     global $failures;
     if (!$ok) $failures[$message] = true;
 }
-function request(string $path, int $expected = 200, string $method = 'GET', string $body = '', string $type = 'application/json'): array {
-    global $requests, $address;
+function request(string $path, int $expected = 200, string $method = 'GET', string $body = '', string $type = 'application/json', bool $production = false): array {
+    global $requests;
+    static $servers = [];
+    $mode = $production ? 'production' : 'preview';
+    $address = $servers[$mode] ??= startLoopbackServer($mode);
     ++$requests;
     if (!str_starts_with($path, '/') || preg_match('/[\s\r\n]/', $path)) throw new RuntimeException('Invalid local path');
     $socket = stream_socket_client("tcp://$address", $errno, $error, 3);
@@ -64,7 +70,7 @@ function request(string $path, int $expected = 200, string $method = 'GET', stri
     }
     expect($status === $expected, "$method $path returned $status instead of $expected");
     if (!preg_match('~^/(?:assets/|icons/|manifest\.webmanifest$|sw\.js$|offline\.html$)~', $path)) {
-        expect(str_contains($headers['x-robots-tag'] ?? '', 'noindex'), "$path missing preview robots header");
+        if (!$production) expect(str_contains($headers['x-robots-tag'] ?? '', 'noindex'), "$path missing preview robots header");
         expect(!preg_match('~(?:<b>)?(?:Warning|Deprecated|Fatal error|Notice)(?:</b>)?:\s+.+? on line ~i', $html), "PHP error in $path");
     }
     return [$headers, $html];
@@ -265,6 +271,69 @@ foreach ($pages as $key=>$page) {
 expect((json_decode($search,true)[0]['path'] ?? '') === '/timezone-converter#new-york-to-london', 'Search API');
 [, $form] = request('/calculators/time-difference',200,'POST','start=2028-02-28&end=2028-03-01','application/x-www-form-urlencoded');
 expect(str_contains($form,'data-answer>2 days<'), 'HTML form fallback');
+
+// Preview forbids indexing globally. Test public and personalized responses in production mode on loopback.
+$agePath = '/calculators/age-calculator';
+$today = gmdate('Y-m-d');
+[$headers, $form] = request($agePath, production: true);
+expect(!str_contains($headers['x-robots-tag'] ?? '', 'noindex') && str_contains($form, 'name="robots" content="index,'),
+    'The main age calculator must remain indexable');
+expect((bool)preg_match('~<form[^>]*id="age-form"[^>]*method="post"[^>]*action="'.$agePath.'"~', $form), 'Age form POST');
+expect(str_contains($form, 'form="age-form" name="pickYear" value="2000"'), 'Birth year picker submits the same form');
+
+[, $amp] = request($agePath.'?amp=1', production: true);
+expect((bool)preg_match('~<form method="get"[^>]*action="'.$agePath.'"~', $amp) &&
+    str_contains($amp, 'name="calculate" value="1"'), 'AMP age calculator handoff');
+foreach (['HTML'=>$form, 'AMP'=>$amp] as $variant => $entry) {
+    foreach (['birthYear', 'birthMonth', 'birthDay', 'asof'] as $field) {
+        expect(substr_count($entry, 'name="'.$field.'"') === 1, "Age form $variant missing or duplicate $field");
+    }
+    preg_match('~<input[^>]*name="asof"[^>]*value="([^"]+)"~', $entry, $date);
+    expect(in_array($date[1] ?? '', [$today, gmdate('Y-m-d')], true), "Age form $variant must default to today");
+}
+
+$submitAge = static function (array $input, string $method = 'POST') use ($agePath, $base): string {
+    $fields = http_build_query($input);
+    $path = $method === 'GET' ? $agePath.'?'.$fields : $agePath;
+    [$headers, $html] = request($path, 200, $method, $method === 'POST' ? $fields : '', 'application/x-www-form-urlencoded', true);
+    expect(str_contains($headers['x-robots-tag'] ?? '', 'noindex') && str_contains($html, 'name="robots" content="noindex'),
+        "$method age submission must not be indexed");
+    expect(str_contains($headers['cache-control'] ?? '', 'no-store') && !str_contains($html, 'googletagmanager.com'),
+        "$method age submission must not be cached or tracked");
+    expect(str_contains($html, 'rel="canonical" href="'.$base.$agePath.'"') &&
+        !preg_match('~href="[^"]*(?:birth|asof|pickYear)=~i', $html), "$method age submission exposes a personal URL");
+    return $html;
+};
+$example = ['birthYear'=>1990, 'birthMonth'=>3, 'birthDay'=>15, 'asof'=>'2026-12-30'];
+$handoff = ['calculate'=>1, 'wdt_action'=>'calculate', 'tool'=>'age', 'mode'=>'custom'] + $example;
+foreach (['POST'=>$submitAge($example), 'AMP'=>$submitAge($handoff, 'GET')] as $variant => $result) {
+    preg_match('~<main\b[^>]*>(.*?)</main>~s', $result, $main);
+    $text = preg_replace('~(?:<[^>]+>|\s)+~', ' ', $main[1] ?? '');
+    foreach (['Born March 15, 1990', '36 years 9 months 15 days', 'Total Days 13,439', '75 Days Until Birthday',
+              'Pisces', 'Age 40 March 15, 2030', 'Age 50 March 15, 2040', 'Age 60 March 15, 2050'] as $value) {
+        expect(str_contains($text, $value), "$variant age result missing $value");
+    }
+    expect(str_contains($result, 'name="edit" value="1"'), "$variant age result missing update action");
+}
+$oldLink = $submitAge(['calculate'=>1, 'birth'=>'1990-03-15', 'asof'=>'2026-12-31'], 'GET');
+expect((bool)preg_match('~<strong>74</strong>\s*<span>Days Until Birthday</span>~', $oldLink),
+    'Legacy GET must count one fewer day to the birthday on December 31');
+$legacy = ['birth'=>'2000-02-29', 'asof'=>'2025-02-28'];
+$result = $submitAge($legacy);
+expect(str_contains($result, '<h1>Born February 29, 2000</h1>') && str_contains($result, '<strong>25</strong>years'),
+    'Legacy birth date and leap day anniversary');
+$edit = $submitAge($legacy + ['edit'=>1]);
+foreach (['birthYear'=>'2000', 'birthDay'=>'29', 'asof'=>'2025-02-28'] as $field=>$value) {
+    expect((bool)preg_match('~<input[^>]*name="'.$field.'"[^>]*value="'.$value.'"~', $edit), "Edit lost $field");
+}
+expect(str_contains($edit, '<option value="2" selected>February</option>') && !str_contains($edit, '<h1>Born '), 'Edit must restore the month and form');
+$invalid = ['birthYear'=>2001, 'birthMonth'=>2, 'birthDay'=>29, 'asof'=>'2025-02-28'];
+$error = $submitAge($invalid);
+expect(str_contains($error, 'role="alert"') && str_contains($error, 'id="age-form"') && !str_contains($error, '<h1>Born '),
+    'An invalid February 29 must show a correctable error');
+expect(str_contains($submitAge($invalid + ['pickYear'=>2000]), '<h1>Born February 29, 2000</h1>'),
+    'The year picker must override the typed year and retain the month and day');
+
 rewind($log);
 $serverOutput = stream_get_contents($log);
 if (preg_match('~PHP (?:Warning|Deprecated|Fatal error|Notice|Parse error):[^\r\n]*~', $serverOutput, $message)) {
@@ -273,5 +342,5 @@ if (preg_match('~PHP (?:Warning|Deprecated|Fatal error|Notice|Parse error):[^\r\
 printf("%d HTTP checks on loopback. %d pages and their AMP variants, %d internal anchors, %d unique link targets, %d assets, %d redirects.\n",
     $requests, count($paths), $anchorCount, count($links), count($assets), count($redirects));
 foreach (array_keys($failures) as $message) fwrite(STDERR, "FAIL $message\n");
-if (!$failures) echo "PASS: site structure, preview metadata, canonical links, API, form and redirects.\n";
+if (!$failures) echo "PASS: site structure, preview metadata, canonical links, API, forms, age results, indexing and redirects.\n";
 exit((int)(bool)$failures);

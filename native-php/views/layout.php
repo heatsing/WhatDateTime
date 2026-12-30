@@ -15,6 +15,10 @@
 <?php endif; ?>
 <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/site.css">
+<?php if ($isAge): ?>
+<link rel="stylesheet" href="/assets/age.css">
+<script defer src="/assets/age.js"></script>
+<?php endif; ?>
 <?php if ($isConverter): ?><link rel="stylesheet" href="/assets/converter.css"><?php endif; ?>
 <script defer src="/assets/alpine.min.js"></script>
 <?php if (!$site->preview && $kind!=='error'): ?><script defer src="/assets/pwa.js"></script><?php endif; ?>
@@ -31,18 +35,23 @@
 <?php require __DIR__.'/navigation.php'; ?>
 <main id="content" class="wdt-main">
 <?php if ($isHome): require __DIR__.'/home.php'; else: ?>
-<div class="wdt-page-heading<?= ($page['calculator'] ?? '') === 'age' ? ' centered-heading' : '' ?>">
+<div class="wdt-page-heading<?= $isAge ? ' centered-heading' : '' ?>">
 <?php if ($crumbs): ?>
 <nav aria-label="Breadcrumb" class="breadcrumb">
 <?php foreach ($crumbs as $path=>$label): ?>
-<?php if ($path==='/'.$slug): ?><span aria-current="page"><?=h($label)?></span><?php else: ?><a href="<?=h($path)?>"><?=h($label)?></a> / <?php endif; ?>
+<?php if ($path==='/'.$slug && empty($age->result)): ?><span aria-current="page"><?=h($label)?></span><?php else: ?><a href="<?=h($path)?>"><?=h($label)?></a> / <?php endif; ?>
 <?php endforeach; ?>
+<?php if (!empty($age->result)): ?><span aria-current="page">Born <?=h($age->birth->format('F j, Y'))?></span><?php endif; ?>
 </nav>
 <?php endif; ?>
+<?php if (empty($age->result)): ?>
 <h1><?=h($page['h1'])?></h1><p><?=h($page['intro'])?></p>
+<?php endif; ?>
 </div>
 <?php
-if ($kind==='calculator') {
+if ($isAge) {
+    require __DIR__.'/age.php';
+} elseif ($kind==='calculator') {
     echo $isConverter ? Converter::render($cities, $submission) : calculatorPanel($page,$cities,$submission);
 } elseif ($kind==='hub' && $page['hubKind']!=='world') {
     require __DIR__.'/city.php';
@@ -50,10 +59,10 @@ if ($kind==='calculator') {
     echo listLinks(['/'=>'Home','/calculators/date-calculator'=>'Date Calculator','/timezone-converter'=>'Time Zone Converter','/time'=>'World Clock']);
 }
 if ($slug==='time') echo $page['content'];
-if (!empty($page['related'])): ?>
+if (!$isAge && !empty($page['related'])): ?>
 <section class="wdt-related related-tools"><h2>Related tools</h2><nav aria-label="Related tools"><?= listLinks($page['related']) ?></nav></section>
-<?php endif; if ($slug!=='time') echo $page['content']??''; endif; ?>
-<?php if ($page['faq']): ?>
+<?php endif; if ($slug!=='time' && empty($age->result)) echo $page['content']??''; endif; ?>
+<?php if ($page['faq'] && empty($age->result)): ?>
 <section class="wdt-faq"><h2>Frequently asked questions</h2>
 <?php foreach ($page['faq'] as $faq): ?>
 <details><summary><?= h($faq['question']) ?></summary><p><?=h($faq['answer'])?></p></details>

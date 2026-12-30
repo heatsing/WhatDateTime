@@ -221,6 +221,56 @@ final class Tools
         return $result;
     }
 
+    private static function age(DateTimeImmutable $birth, DateTimeImmutable $asof): array
+    {
+        if ($birth > $asof) throw new InvalidArgumentException('The birth date must not be after the as-of date.');
+
+        // Anchor each month to the original day so a short February never shifts later months.
+        $birthYear = (int)$birth->format('Y');
+        $birthDay = (int)$birth->format('j');
+        $month = $asof;
+        if ((int)$asof->format('j') < min($birthDay, (int)$asof->format('t'))) {
+            $month = $asof->modify('first day of previous month');
+        }
+        $anchor = $month->setDate((int)$month->format('Y'), (int)$month->format('n'), min($birthDay, (int)$month->format('t')));
+        $months = ((int)$anchor->format('Y') - $birthYear) * 12 + (int)$anchor->format('n') - (int)$birth->format('n');
+        $years = intdiv($months, 12);
+        $remaining = $anchor->diff($asof)->days;
+
+        $birthdayAt = static function (int $age) use ($birth, $asof): array {
+            $date = Calculator::relative($birth, $age, 'year', 'future');
+            return ['date'=>$date->format('Y-m-d'), 'days'=>$asof->diff($date)->days, 'age'=>$age];
+        };
+        $today = $years > 0 && $months % 12 === 0 && $remaining === 0;
+        $nextAge = $today ? $years : $years + 1;
+        $birthday = $birthYear + $nextAge <= 9999 ? $birthdayAt($nextAge) : null;
+        $milestones = [];
+        foreach ([1, 5, 10, 13, 16, 18, 21, 25, 30, 40, 50, 60, 65, 70, 75, 80, 90, 100, 110, 120] as $age) {
+            if ($age <= $years) continue;
+            if ($birthYear + $age > 9999) break;
+            $milestones[] = $birthdayAt($age);
+            if (count($milestones) === 3) break;
+        }
+
+        $count = static fn(int $n, string $unit): string => number_format($n) . ' ' . $unit . ($n === 1 ? '' : 's');
+        $answer = implode(', ', [$count($years, 'year'), $count($months % 12, 'month'), $count($remaining, 'day')]);
+        $formula = $birth->format('F j, Y') . ' → ' . $asof->format('F j, Y') . ": $answer.";
+        $days = $birth->diff($asof)->days;
+        $weeks = $count(intdiv($days, 7), 'week');
+        if ($days % 7) $weeks .= ' and ' . $count($days % 7, 'day');
+        return ['answer' => $answer, 'formula' => $formula, 'copyText' => $formula,
+            'ageParts' => ['years' => $years, 'months' => $months % 12, 'days' => $remaining],
+            'birthday' => $birthday, 'milestones' => $milestones,
+            'table' => [
+                ['Total calendar days', $days],
+                ['Weeks and days', $weeks],
+                ['Total hours', number_format($days * 24)],
+                ['Total minutes', number_format($days * 1440)],
+                ['Total seconds', number_format($days * 86400)],
+            ],
+            'rules' => 'Hours, minutes, and seconds use 24 hours per calendar day. The calculation uses dates only.'];
+    }
+
     private static function leapYear(int $year): array
     {
         $leap = checkdate(2, 29, $year);
@@ -375,27 +425,9 @@ final class Tools
             $formula = $a->format('Y-m-d H:i') . ' → ' . $b->format('Y-m-d H:i') . ": $answer ($zone).";
             return ['answer' => $answer, 'formula' => $formula, 'copyText' => $formula, 'calendarDays' => $days, 'elapsedSeconds' => $seconds, 'table' => [['Calendar days (absolute)', abs($days)], ['Total elapsed hours', $seconds / 3600], ['24-hour units', $seconds / 86400], ['Complete weeks and days', intdiv(abs($days), 7) . ' weeks, ' . (abs($days) % 7) . ' days']], 'rules' => 'The starting date is day zero. Calendar dates and elapsed 24-hour units can differ at daylight-saving transitions.'];
         }
-        if ($tool === 'age') {
-            $birth = Calculator::calendar((string)($in['birth'] ?? ''));
-            $asof = Calculator::calendar((string)($in['asof'] ?? ''));
-            if ($birth > $asof) throw new InvalidArgumentException('The birth date must not be after the as-of date.');
-            $age = $birth->diff($asof);
-            $count = static fn(int $n, string $unit): string => number_format($n) . ' ' . $unit . ($n === 1 ? '' : 's');
-            $answer = implode(', ', [$count($age->y, 'year'), $count($age->m, 'month'), $count($age->d, 'day')]);
-            $formula = $birth->format('F j, Y') . ' → ' . $asof->format('F j, Y') . ": $answer.";
-            $days = $age->days;
-            $weeks = $count(intdiv($days, 7), 'week');
-            if ($days % 7) $weeks .= ' and ' . $count($days % 7, 'day');
-            return ['answer' => $answer, 'formula' => $formula, 'copyText' => $formula,
-                'table' => [
-                    ['Total calendar days', $days],
-                    ['Weeks and days', $weeks],
-                    ['Total hours', number_format($days * 24)],
-                    ['Total minutes', number_format($days * 1440)],
-                    ['Total seconds', number_format($days * 86400)],
-                ],
-                'rules' => 'Hours, minutes, and seconds use 24 hours per calendar day. The calculation uses dates only.'];
-        }
+        if ($tool === 'age') return self::age(
+            Calculator::calendar((string)($in['birth'] ?? '')), Calculator::calendar((string)($in['asof'] ?? ''))
+        );
         if (in_array($tool, ['day-of-week', 'half-birthday'], true)) {
             $date = Calculator::calendar((string)($in['date'] ?? ''));
             $result = $tool === 'half-birthday' ? Calculator::relative($date, 6, 'month', 'future') : $date;

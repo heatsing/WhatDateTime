@@ -115,7 +115,8 @@
       if (tool !== 'countdown' || !result.target) return;
       const seconds = Math.max(0, Math.ceil((Date.parse(result.target.instant) - Date.now()) / 1000));
       const days = Math.floor(seconds / 86400), hours = Math.floor(seconds % 86400 / 3600), minutes = Math.floor(seconds % 3600 / 60);
-      const text = seconds ? `${days} days, ${hours} hours, ${minutes} minutes, ${seconds % 60} seconds` : "Time's up";
+      const unit = (n, name) => n + ' ' + name + (n === 1 ? '' : 's');
+      const text = seconds ? [unit(days,'day'), unit(hours,'hour'), unit(minutes,'minute'), unit(seconds % 60,'second')].join(', ') : "Time's up";
       const answer = output.querySelector('[data-answer]');
       if (answer) answer.textContent = text;
       result.answer = text;

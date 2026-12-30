@@ -37,6 +37,12 @@ function renderPage(Site $site, array $page, ?array $submission=null): string {
     $canonical=Site::DOMAIN.'/'.$slug;
     $isHome=$slug==='';
     $isConverter=$slug==='timezone-converter';
+    $isAge=($page['calculator'] ?? '')==='age';
+    if ($isAge) {
+        require_once __DIR__.'/AgePage.php';
+        $age=new AgePage($submission);
+        if ($age->result) $page['faq']=$age->questions();
+    }
     $cities=$site->cities;
     $crumbs=[];
     if (!$isHome && $kind!=='error') {
