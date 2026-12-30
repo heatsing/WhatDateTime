@@ -105,6 +105,9 @@ h2{font-size:25px;margin:1.25em 0 .45em}
 h3{font-size:20px}
 p{margin:.5em 0 1em}
 .intro,.note,small{color:#4d6790}
+<?php if (($page['calculator'] ?? '') === 'age'): ?>
+main>h1,main>.intro{text-align:center;text-wrap:balance}
+<?php endif; ?>
 .note,small{font-size:15px}
 .clock{background:#102b3d;color:#fff;border-radius:13px;padding:20px;margin-block:12px;box-shadow:0 8px 24px #0c213814}
 .clock small{display:block;color:#bcd3e0}

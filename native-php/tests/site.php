@@ -101,6 +101,7 @@ foreach ($expected as $path) {
         $url = $path.$query;
         $amp = $query !== '';
         [$headers, $html] = request($url);
+        expect(!preg_match('~search-toggle|data-site-search|role="search"|aria-label="Search"~i', explode('</header>', $html, 2)[0]), "$url has a header search control");
         expect(str_contains($headers['content-type'] ?? '', 'text/html'), "$url HTML MIME type");
         expect(preg_match_all('~<h1\b~i', $html) === 1, "$url must have one h1");
         expect(preg_match_all('~<title>[^<]+</title>~i', $html) === 1, "$url missing title");

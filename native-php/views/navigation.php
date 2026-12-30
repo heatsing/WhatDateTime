@@ -1,23 +1,18 @@
 <?php
 namespace WhatDateTime;
 ?>
-<header class="site-header" x-data="{expanded:false,search:false}" @keydown.escape.window="expanded=false; search=false" @click.outside="expanded=false; search=false">
+<header class="site-header" x-data="{expanded:false}" @keydown.escape.window="expanded=false" @click.outside="expanded=false">
  <div class="topbar">
  <a class="wordmark" href="/">WhatDateTime</a>
- <button type="button" class="menu-toggle" aria-label="Menu" aria-controls="main-menu" :aria-expanded="expanded" @click="expanded=!expanded; search=false">
+ <button type="button" class="menu-toggle" aria-label="Menu" aria-controls="main-menu" :aria-expanded="expanded" @click="expanded=!expanded">
  <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path stroke="currentColor" stroke-width="1.6" d="M3 6h18M3 12h18M3 18h18"/></svg></button>
  <nav id="main-menu" aria-label="Main navigation" :class="{'open':expanded}">
- <details class="nav-group" @toggle="$el.open && (search=false)">
+ <details class="nav-group">
  <summary>Calculators</summary>
  <ul><?php foreach (Site::calculatorLinks() as $path=>$name): ?><li><a href="<?=h($path)?>"><?=h($name)?></a></li><?php endforeach; ?></ul>
  </details>
  <a class="nav-link" href="/timezone-converter"<?= $slug==='timezone-converter' ? ' aria-current="page"' : '' ?>>Time Zones</a>
  </nav>
- <button class="search-toggle" type="button" aria-label="Search" :aria-expanded="search" @click="search=!search; expanded=false; search && $nextTick(()=>$refs.query.focus())">
- <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg></button>
- <form class="search-panel" data-site-search data-endpoint="/api/search" role="search" x-show="search" x-cloak>
- <label for="site-q">Find tools and cities</label><div><input type="search" id="site-q" x-ref="query" name="q" maxlength="110" placeholder="City or calculator" required><button>Search</button></div>
- <ul data-search-results aria-live="polite"></ul></form>
  </div>
- <noscript><style>.menu-toggle,.search-toggle{display:none}#main-menu{display:flex;position:static;flex-wrap:wrap}.topbar{flex-wrap:wrap}</style></noscript>
+ <noscript><style>.menu-toggle{display:none}#main-menu{display:flex;position:static;flex-wrap:wrap}.topbar{flex-wrap:wrap}</style></noscript>
 </header>

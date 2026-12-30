@@ -37,7 +37,7 @@ php -S 127.0.0.1:8090 -t public router.php
 - data/cities.json 管理城市时钟、地区和时区。新增城市会增加一个城市时钟页面。
 - app/Calculator.php、Tools.php、ZoneRules.php 共用日期和时区计算逻辑。时区规则取决于运行 PHP 的时区数据库，离线引擎与正式服务器的数据库版本有可能不同。
 - app/Converter.php 管理 370 组快捷转换、双时钟和说明。表单可由 PHP 直接处理，普通页面的交互脚本支持自动换算、交换与夏令时重复时刻选择。
-- app/Amp.php 渲染 AMP 视图。Alpine.js 3.14.9 随站点本地加载，用于菜单与搜索交互。中文预览工具栏和浏览器内置 PHP 引擎不进入网站代码。
+- app/Amp.php 渲染 AMP 视图。Alpine.js 3.14.9 随站点本地加载，用于切换手机菜单。中文预览工具栏和浏览器内置 PHP 引擎不进入网站代码。
 - views、public/assets 管理布局、脚本、样式和字体。第三方字体和 Alpine.js 的授权文件随资源保留。
 
 ## 旧链接

@@ -87,23 +87,6 @@
     window.addEventListener('pageshow', () => refresh());
     window.addEventListener('focus', () => refresh());
   }
-  for (const form of document.querySelectorAll('[data-site-search]')) {
-    const list = form.querySelector('[data-search-results]');
-    let searchVersion = 0;
-    form.addEventListener('submit', async event => {
-      event.preventDefault(); list.replaceChildren();
-      const version = ++searchVersion;
-      const query = new URLSearchParams({ q: form.elements.q.value.trim() });
-      try {
-        const response = await fetch(`${form.dataset.endpoint}?${query}`);
-        const links = await response.json();
-        if (version !== searchVersion) return;
-        if (!response.ok) throw new Error();
-        for (const link of links) { const li = document.createElement('li'), a = document.createElement('a'); a.href = link.path; a.textContent = link.label; li.append(a); list.append(li); }
-        if (!links.length) list.textContent = 'No matching tools. Try a date, city, or calculator name.';
-      } catch { if (version === searchVersion) list.textContent = 'Search is unavailable. Use the tool links on this page.'; }
-    });
-  }
   for (const root of document.querySelectorAll('[data-tool-root]')) {
     const config = JSON.parse(root.querySelector('[data-tool-state]').textContent);
     const form = root.querySelector('form');

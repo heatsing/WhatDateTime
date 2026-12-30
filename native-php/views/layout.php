@@ -31,7 +31,7 @@
 <?php require __DIR__.'/navigation.php'; ?>
 <main id="content" class="wdt-main">
 <?php if ($isHome): require __DIR__.'/home.php'; else: ?>
-<div class="wdt-page-heading">
+<div class="wdt-page-heading<?= ($page['calculator'] ?? '') === 'age' ? ' centered-heading' : '' ?>">
 <?php if ($crumbs): ?>
 <nav aria-label="Breadcrumb" class="breadcrumb">
 <?php foreach ($crumbs as $path=>$label): ?>
