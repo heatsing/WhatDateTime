@@ -83,7 +83,7 @@ a{color:#005cb9;text-underline-offset:3px}
 a:hover{text-decoration:underline}
 a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #1e73c4;outline-offset:3px}
 header{background:#fff;border-top:2px solid #075bb4;border-bottom:1px solid #d3e1f1}
-nav,main,footer{max-width:880px;margin:auto;padding:0 16px}
+nav,main,footer{max-width:calc(max(60%, 10% + 512px) + 32px);margin:auto;padding:0 16px}
 nav,footer{display:flex;align-items:center;gap:.65rem 1.25rem;flex-wrap:wrap;font-size:16px}
 nav{min-height:68px}
 nav a{text-decoration:none}
