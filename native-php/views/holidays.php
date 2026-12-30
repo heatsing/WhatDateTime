@@ -6,15 +6,9 @@ namespace WhatDateTime;
     $today = new \DateTimeImmutable('today', new \DateTimeZone('UTC'));
     $iso = $today->format('Y-m-d');
     $lastYear = $data['years'][1];
-    $batch = 18;
-    $upcoming = [];
-    foreach ($data['days'] as $row) {
-        if ($row[0] < $iso) continue;
-        $upcoming[] = $row;
-        if (count($upcoming) === $batch) break;
-    }
+    $upcoming = array_filter($data['days'], static fn(array $row): bool => $row[0] >= $iso);
 ?>
-<section class="holiday-board" aria-labelledby="holiday-heading" data-batch="<?=$batch?>">
+<section class="holiday-board" aria-labelledby="holiday-heading">
  <?php if (!$amp): ?>
  <div class="holiday-controls" hidden>
   <label for="holiday-country">Country
@@ -33,7 +27,7 @@ namespace WhatDateTime;
   <h2 id="holiday-heading">Today and upcoming</h2>
   <p data-holiday-date><?=$today->format('D, M j, Y')?> · UTC</p>
  </div>
- <ol class="holiday-list">
+ <ol class="holiday-list" data-date="<?=$iso?>">
  <?php foreach ($upcoming as [$day,$code,$index]):
     $date = Calculator::calendar($day);
     $days = (int)$today->diff($date)->days;
@@ -48,10 +42,9 @@ namespace WhatDateTime;
  </ol>
  <p class="holiday-empty"<?=$upcoming?' hidden':''?>>No more public holidays are listed through December <?=$lastYear?>.</p>
  <?php if (!$amp): ?>
- <button type="button" data-holiday-more hidden>Show more holidays</button>
  <script type="application/json" data-holidays><?=jsonForPage($data)?></script>
  <?php else: ?>
- <p><a href="/holidays">Filter by country and see more dates</a></p>
+ <p><a href="/holidays">Filter by country</a></p>
  <?php endif; ?>
  <p class="holiday-source">Public holidays in <?=count($data['countries'])?> countries, <?=implode('–',$data['years'])?>.
   Dates from <a href="<?=h($data['source'])?>">python-holidays</a> include observed days where available.

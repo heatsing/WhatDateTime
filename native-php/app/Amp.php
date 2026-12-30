@@ -15,7 +15,7 @@ final class Amp
         'timezone-converter' => 'Time Zone Converter',
         'business-days' => 'Business Days Calculator',
         'age-calculator' => 'Age Calculator',
-        'countdown' => 'Countdown Timer',
+        'countdown-timer' => 'Countdown Timer',
         'days-until' => 'Days Until Date',
         'weeks-and-days-ago' => 'Weeks and Days Ago',
         'Calendar-Generator' => 'Create calendar',
@@ -159,6 +159,7 @@ td,th{padding:8px;text-align:left;border-bottom:1px solid #d3e1f1}
 @media(min-width:1025px){
  nav:has(details[open]~details[open]){display:grid;grid-template-columns:minmax(0,1fr);gap:0;padding-block:6px}
  nav:has(details[open]~details[open]) .tool-dropdown{position:static;width:100%;max-height:none;border:0;box-shadow:none}
+ nav:has(details[open]~details[open]) .tool-dropdown :is(a,.date-tools-menu summary){padding-left:var(--nav-inset)}
 }
 @media(max-width:1024px){
  .cities{grid-template-columns:minmax(0,1fr)}
@@ -185,7 +186,8 @@ td,th{padding:8px;text-align:left;border-bottom:1px solid #d3e1f1}
  input[type=date],input[type=time]{padding-inline:5px}
 }
 <?php if ($slug === '') readfile(__DIR__.'/../public/assets/home.css'); ?>
-<?php if ($utility) readfile(__DIR__.'/../public/assets/'.$utility.'.css'); ?>
+<?php if (isset($page['widget'])) readfile(__DIR__.'/../public/assets/widget-guide.css'); ?>
+<?php if ($utility && $slug !== 'online-timer' && !isset($page['widget'])) readfile(__DIR__.'/../public/assets/'.$utility.'.css'); ?>
 <?php if ($slug === 'calendar') readfile(__DIR__.'/../public/assets/month-grid.css'); ?>
 </style>
 </head>
@@ -209,6 +211,15 @@ td,th{padding:8px;text-align:left;border-bottom:1px solid #d3e1f1}
         } elseif ($isTool) {
             echo self::form($page, $cities, $instant);
             echo '<p class="note">Results open on the full page. <a href="' . self::e($path) . '">Open the interactive calculator</a></p>';
+        } elseif (isset($page['widget'])) {
+            echo '<p class="note" id="widget-builder"><a href="'.self::e($path).'">Customize your '.self::e($page['h1']).' and copy the embed code</a></p>';
+        } elseif ($slug === 'online-timer') {
+            echo '<section class="wdt-content"><h2>Choose a timer duration</h2><p>Select a preset to open the timer, then press Start.</p>';
+            echo '<div class="grid">';
+            foreach ([1, 5, 10, 15, 25, 30] as $minutes) {
+                echo '<a href="/online-timer#minutes='.$minutes.'">'.$minutes.' min</a>';
+            }
+            echo '</div><p><a href="/online-timer">Set a custom timer</a></p></section>';
         } elseif ($utility) {
             $isAmpView = true;
             require __DIR__.'/../views/'.$utility.'.php';
@@ -229,7 +240,7 @@ td,th{padding:8px;text-align:left;border-bottom:1px solid #d3e1f1}
                     return '<a href="/timezone-converter?' . self::e($query) . '">' . self::e($parts[3]) . '</a>';
                 }, $guide);
         }
-        if (is_string($content) && $content !== '' && ($isTool || $page['kind'] === 'trust' || $slug === 'calendar')) echo $content;
+        if (is_string($content) && $content !== '' && ($isTool || $page['kind'] === 'trust' || isset($page['widget']) || in_array($slug, ['calendar','online-timer'], true))) echo $content;
         if (!empty($page['faq'])) {
             echo '<section class="wdt-faq"><h2>Frequently asked questions</h2>';
             foreach ($page['faq'] as $faq) {
@@ -237,7 +248,7 @@ td,th{padding:8px;text-align:left;border-bottom:1px solid #d3e1f1}
             }
             echo '</section>';
         }
-        if ($slug === '') require __DIR__.'/../views/home-directory.php';
+        require __DIR__.'/../views/home-directory.php';
         ?>
 </main>
 <?php require __DIR__.'/../views/footer.php'; ?>

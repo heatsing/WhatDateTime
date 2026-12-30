@@ -3,16 +3,26 @@ namespace WhatDateTime;
 ?>
 <?php foreach (Site::toolMenus() as $menuTitle=>$links): ?>
 <details class="nav-group"<?=empty($ampMenu)?' name="tool-menu"':''?>>
- <summary><?=htmlspecialchars($menuTitle)?></summary>
+ <summary><?=h($menuTitle)?></summary>
  <div class="tool-dropdown">
-  <?php foreach ($links as $target=>$label): ?>
-  <?php if (str_starts_with($target, '/timezone-converter#zone=')): ?>
-   <?php [$code,$name] = explode(' ', $label, 2); ?>
-   <a href="<?=htmlspecialchars($target)?>"><?=htmlspecialchars($code)?> <span class="zone-name"><?=htmlspecialchars($name)?></span></a>
+  <?php if ($menuTitle === 'Time & Date'): ?>
+   <a href="/countries"><?=h($links['/countries'])?></a>
+   <details class="date-tools-menu" open>
+    <summary>Date Tools</summary>
+    <?php foreach (array_diff_key($links, ['/countries'=>true]) as $target=>$label): ?>
+     <a href="<?=h($target)?>"><?=h($label)?></a>
+    <?php endforeach; ?>
+   </details>
   <?php else: ?>
-   <a href="<?=htmlspecialchars($target)?>"><?=htmlspecialchars($label)?></a>
+   <?php foreach ($links as $target=>$label): ?>
+   <?php if (str_starts_with($target, '/timezone-converter#zone=')): ?>
+    <?php [$code,$name] = explode(' ', $label, 2); ?>
+    <a href="<?=h($target)?>"><?=h($code)?> <span class="zone-name"><?=h($name)?></span></a>
+   <?php else: ?>
+    <a href="<?=h($target)?>"><?=h($label)?></a>
+   <?php endif; ?>
+   <?php endforeach; ?>
   <?php endif; ?>
-  <?php endforeach; ?>
  </div>
 </details>
 <?php endforeach; ?>

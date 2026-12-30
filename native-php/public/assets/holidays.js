@@ -6,9 +6,7 @@
   const country = board.querySelector('#holiday-country');
   const list = board.querySelector('.holiday-list');
   const status = board.querySelector('.holiday-status');
-  const more = board.querySelector('[data-holiday-more]');
   const share = board.querySelector('[data-holiday-share]');
-  const batch = Number(board.dataset.batch);
   const display = new Intl.DateTimeFormat('en-US', {
     weekday:'short', month:'short', day:'numeric', year:'numeric', timeZone:'UTC'
   });
@@ -18,8 +16,8 @@
     return [now.getFullYear(), now.getMonth()+1, now.getDate()].map(n => String(n).padStart(2,'0')).join('-');
   }
   let today = localDate();
-  let shown = 0;
-  let matches = [];
+  let renderedDate = list.dataset.date;
+  let renderedCountry = '';
 
   function element(tag, text, css) {
     const node = document.createElement(tag);
@@ -43,19 +41,15 @@
     item.append(place, element('h3', names[index]), footer);
     return item;
   }
-  function append(count) {
-    const rows = matches.slice(shown, shown + count);
-    list.append(...rows.map(card));
-    shown += rows.length;
-    more.hidden = shown >= matches.length;
-  }
-  function refresh(limit = batch) {
+  function refresh() {
     status.textContent = '';
     board.querySelector('[data-holiday-date]').textContent = display.format(Date.parse(today)) + ' · Your local date';
-    matches = days.filter(([date, code]) => date >= today && (!country.value || code === country.value));
-    list.replaceChildren();
-    shown = 0;
-    append(limit);
+    // Reuse the server-rendered calendar when the local date matches UTC.
+    if (today === renderedDate && country.value === renderedCountry) return;
+    const matches = days.filter(([date, code]) => date >= today && (!country.value || code === country.value));
+    list.replaceChildren(...matches.map(card));
+    renderedDate = today;
+    renderedCountry = country.value;
     board.querySelector('.holiday-empty').hidden = matches.length > 0;
   }
   function fromLink() {
@@ -67,7 +61,7 @@
     const next = localDate();
     if (next === today) return;
     today = next;
-    refresh(Math.max(shown, batch));
+    refresh();
   }
   function link() {
     return location.origin + location.pathname + (country.value ? '#country=' + country.value : '');
@@ -75,10 +69,6 @@
   country.addEventListener('change', () => {
     history.replaceState(history.state, '', link());
     refresh();
-  });
-  more.addEventListener('click', () => {
-    append(batch);
-    status.textContent = 'Showing ' + shown + ' of ' + matches.length + ' dates.';
   });
   share.addEventListener('click', async () => {
     const url = link();

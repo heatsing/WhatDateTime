@@ -8,9 +8,8 @@ namespace WhatDateTime;
        'contact-and-corrections'=>'Contact','privacy-policy'=>'Privacy','terms-of-use'=>'Terms'] as $to=>$name): ?>
    <a href="/<?=$to?>"><?=$name?></a>
    <?php endforeach; ?>
-   <a href="/#all-tools">All tools</a>
    <?php if (!empty($ampMenu)): ?><a href="<?=h($path)?>">Full version</a><?php endif; ?>
   </div>
-  <p>© <?=gmdate('Y')?> <a class="footer-brand" href="/">WhatDateTime<span>.com</span></a> <span class="footer-tagline">— Date calculators and world clocks</span></p>
+  <p>© <?=gmdate('Y')?> <a class="footer-brand" href="/">WhatDateTime<span>.com</span></a></p>
  </div>
 </footer>

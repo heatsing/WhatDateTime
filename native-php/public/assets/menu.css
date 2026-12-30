@@ -1,7 +1,7 @@
 /* Header dropdowns share one layout on the full site and AMP. */
-header .nav-group{position:relative;margin:0;border:0;padding:0}
+header .nav-group{position:relative;margin:0;border:0;padding:0;--nav-inset:12px}
 .nav-link,.nav-group summary{
-  display:flex;align-items:center;gap:.55rem;min-height:42px;padding:8px 12px;
+  display:flex;align-items:center;gap:.55rem;min-height:42px;padding:8px var(--nav-inset,12px);
   list-style:none;cursor:pointer;border-radius:7px;white-space:nowrap;
   font:inherit;font-weight:600;line-height:1.3;color:#173253
 }
@@ -10,33 +10,38 @@ header .nav-group{position:relative;margin:0;border:0;padding:0}
   content:"";width:7px;height:7px;border:solid currentColor;border-width:0 1.6px 1.6px 0;
   transform:translateY(-2px) rotate(45deg);opacity:.76
 }
-.nav-group[open] summary::after{transform:translateY(2px) rotate(225deg)}
-.nav-group[open] summary,.nav-group summary:hover,header .nav-link:hover{background:#eaf3ff;color:#0759af}
+.nav-group[open]>summary::after,.date-tools-menu[open]>summary::after{transform:translateY(2px) rotate(225deg)}
+.nav-group[open]>summary,.nav-group summary:hover,header .nav-link:hover{background:#eaf3ff;color:#0759af}
 .nav-group :is(summary,a):focus-visible{outline:2px solid #2175c8;outline-offset:-2px}
 .tool-dropdown{
   position:absolute;top:calc(100% + 7px);left:0;z-index:15;width:15.5rem;max-height:min(75vh,calc(100vh - 6rem));
-  overflow:auto;overscroll-behavior:contain;padding:6px;
+  overflow:auto;overscroll-behavior:contain;padding:6px 0;text-align:left;
   border:1px solid #dbe5ef;border-radius:11px;background:white;
   box-shadow:0 12px 32px #112f531f,0 2px 6px #112f530a;
   font-size:1rem;line-height:1.3;scroll-padding:6px
 }
 .tool-dropdown a{
-  display:flex;align-items:center;min-height:42px;padding:9px 12px;
+  display:flex;align-items:center;min-height:42px;padding:9px 12px 9px calc(var(--nav-inset) - 1px);
   border-radius:6px;color:#173253;font-weight:500;text-decoration:none;overflow-wrap:anywhere
 }
-.nav-group:nth-last-of-type(3) .tool-dropdown{width:13.5rem}
-.nav-group:nth-last-of-type(-n+2) .tool-dropdown{right:0;left:auto}
-.nav-group:last-of-type .tool-dropdown{width:21rem}
+.nav-group:nth-last-of-type(3) .tool-dropdown{width:15.5rem}
+.date-tools-menu{margin:0;border:0;border-top:1px solid #e6edf5;padding:0}
+.date-tools-menu summary{justify-content:space-between;color:#173253;font-size:.95rem;padding-left:calc(var(--nav-inset) - 1px)}
+.date-tools-menu a{color:#0759af}
+.date-tools-menu a[href="/analog-clock-widget"]{border-top:1px solid #e6edf5}
+.nav-group:last-of-type .tool-dropdown{width:calc(100% + 3.45rem + 2 * var(--nav-inset))}
 .tool-dropdown a:has(.zone-name){
-  display:grid;grid-template-columns:3.1rem minmax(0,1fr);gap:.35rem;
+  display:grid;grid-template-columns:minmax(0,1fr);gap:2px;
   color:#0759af;font-weight:650;font-size:.94rem
 }
-.zone-name{font-weight:400;color:#455d79}
+.zone-name{font-size:.89rem;line-height:1.25;font-weight:400;color:#455d79;text-wrap:balance}
 .tool-dropdown a:is(:hover,:focus-visible){background:#edf5ff;color:#0056ac;text-decoration:none}
 .tool-dropdown a:is(:hover,:focus-visible) .zone-name{color:inherit}
 @media(min-width:1025px) and (max-width:1200px){
-  .nav-link,.nav-group summary{font-size:.91rem;gap:.4rem;padding-inline:5px}
-  .nav-group:nth-last-of-type(3) .tool-dropdown{right:0;left:auto}
+  header .nav-group,header .nav-link{--nav-inset:5px}
+  .nav-group:nth-last-of-type(2) .tool-dropdown{width:14.8rem}
+  .nav-group:last-of-type .tool-dropdown{width:calc(100% + 3rem + 2 * var(--nav-inset))}
+  .nav-link,.nav-group summary{font-size:.91rem;gap:.4rem}
 }
 @media(max-width:1024px){
   .nav-group summary{justify-content:space-between;min-height:46px}
@@ -46,12 +51,30 @@ header .nav-group{position:relative;margin:0;border:0;padding:0}
     position:static;width:100%;max-height:none;overflow:visible;
     padding:3px 0 0;border:0;box-shadow:none
   }
-  .tool-dropdown a{min-height:44px;padding:9px 10px 9px 19px;font-size:.95rem}
-  .tool-dropdown a:has(.zone-name){grid-template-columns:minmax(0,1fr);gap:2px}
-  .zone-name{font-size:.89rem;line-height:1.25}
+  .date-tools-menu summary{padding-left:var(--nav-inset)}
+  .tool-dropdown a{min-height:44px;padding:9px var(--nav-inset);font-size:.95rem}
 }
 header .nav-link,header .nav-link:hover{text-decoration:none}
 .nav-group a[href="/time-zone-map"]{color:#0759af;font-weight:650;border-bottom:1px solid #dce6f0}
+
+/* Tool directory, inside the same content width as the rest of the page. */
+.home-directory{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:start;
+  gap:1.65rem clamp(1rem,1.7vw,2rem);margin:2rem 0 0;padding-top:1.6rem;
+  border-top:1px solid #cdd9e5;font-size:1rem;line-height:1.35
+}
+.home-directory>div{margin:0;min-width:0}
+.home-directory h2{margin:0 0 .65rem;font-size:1.07rem;line-height:1.2;letter-spacing:0;text-wrap:balance}
+.home-directory ul,.home-directory li{list-style:none;padding:0;margin:0}
+.home-directory a{display:block;padding:.22rem 0;color:#055eb4;text-decoration:none;overflow-wrap:anywhere}
+.home-directory a:hover{text-decoration:underline;text-underline-offset:.18em}
+@media(max-width:1320px){
+ .home-directory{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:800px){
+ .home-directory{grid-template-columns:minmax(0,1fr)}
+ .home-directory a{display:flex;align-items:center;min-height:44px}
+}
 
 /* Shared footer for the full site and AMP. */
 .site-footer{background:#10264b;color:#e0eaf7;text-align:center;padding:1.35rem 0 1.65rem;line-height:1.5}
@@ -67,6 +90,5 @@ header .nav-link,header .nav-link:hover{text-decoration:none}
 @media(max-width:800px){
  .footer-links{gap:0 1rem}
  .footer-links a{min-height:44px}
- .footer-tagline{display:block;margin-top:.2rem;text-wrap:balance}
  .site-footer p{margin-top:.85rem}
 }

@@ -90,13 +90,4 @@ $totals = [
   <input type="hidden" name="date" value="<?=$birth->format('Y-m-d')?>">
   <button class="age-button outline">View <?=$birth->format('M j, Y')?></button>
  </form>
- <?php
- // A live countdown always needs a future date, even when the user selected a past as-of date.
- $nextYear = max((int)$birth->format('Y')+1, $yearNow);
- if ($nextYear <= 9999) {
-     $target = Calculator::relative($birth, $nextYear-(int)$birth->format('Y'), 'year', 'future');
-     if ($target <= $today) $target = Calculator::relative($birth, $nextYear+1-(int)$birth->format('Y'), 'year', 'future');
-     $countdown('My birthday', $target->format('Y-m-d'), 'Create Birthday Countdown');
- }
- ?>
 </div>

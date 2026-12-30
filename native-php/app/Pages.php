@@ -16,7 +16,7 @@ function listLinks(array $links): string {
 function pageSchema(array $page, string $canonical, array $crumbs): array {
     $graph = [['@type'=>'WebSite','@id'=>Site::DOMAIN.'/#site','name'=>'WhatDateTime','url'=>Site::DOMAIN.'/']];
     $primary = ['@type'=>'WebPage','@id'=>$canonical.'#page','name'=>$page['title'],'url'=>$canonical,'description'=>$page['description'],'isPartOf'=>['@id'=>Site::DOMAIN.'/#site'],'inLanguage'=>'en'];
-    if ($page['kind']==='calculator') {
+    if ($page['kind']==='calculator' || $page['slug']==='online-timer' || isset($page['widget'])) {
         $primary['mainEntity']=['@type'=>'WebApplication','name'=>$page['h1'],'url'=>$canonical,'applicationCategory'=>'UtilitiesApplication','operatingSystem'=>'Any','offers'=>['@type'=>'Offer','price'=>'0','priceCurrency'=>'USD']];
     }
     if ($crumbs) {

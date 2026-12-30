@@ -26,9 +26,6 @@
 .age-button:hover{background:#084fa5;border-color:#084fa5}
 .age-button.outline{background:white;color:var(--blue);border-color:#8db8ee}
 .age-button.outline:hover,.age-years button:hover{background:#edf5ff;color:#064eac;border-color:var(--blue)}
-.age-countdown button,.age-entry>.age-button{width:100%}
-.age-side .age-countdown:first-of-type button{color:#a83544;border-color:#e0a8b0}
-.age-side .age-countdown:first-of-type button:hover{background:#fff2f2}
 .age-entry{display:grid;gap:16px;overflow:hidden;box-shadow:0 3px 9px #142f5610}
 .age-entry h2{
   margin:calc(-1 * var(--space)) calc(-1 * var(--space)) 2px;
@@ -38,7 +35,7 @@
 .age-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 .age-entry .age-asof{display:flex;gap:12px;align-items:center;justify-content:flex-start;flex-wrap:wrap}
 .age-entry .age-asof input{width:auto;flex:0 1 175px}
-.age-entry>.age-button{font-size:1.05rem;min-height:46px}
+.age-entry>.age-button{width:100%;font-size:1.05rem;min-height:46px}
 #birth-years p,.age-method{color:var(--muted);margin:.4rem 0 0;font-size:.92rem}
 .age-decade h3{font-size:.98rem;color:var(--muted);margin:1.1rem 0 .4rem}
 .age-years{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
@@ -121,10 +118,12 @@
 @container page (width < 600px){
   .age-layout{grid-template-columns:minmax(0,1fr)}
   .age-side{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+  .age-side .age-links{grid-column:1/-1}
+  .age-links>div{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @container page (max-width:480px){
   .age-pattern{display:none}
-  .age-fields,.age-highlights,.age-totals,.age-layout .age-side,.age-actions{display:grid;grid-template-columns:minmax(0,1fr)}
+  .age-fields,.age-highlights,.age-totals,.age-layout .age-side,.age-links>div,.age-actions{display:grid;grid-template-columns:minmax(0,1fr)}
   .age-entry .age-asof{display:grid;grid-template-columns:minmax(0,1fr);gap:5px}
   .age-entry .age-asof input,.age-actions .age-button{width:100%}
   .age-years{grid-template-columns:repeat(auto-fit,minmax(49px,1fr));gap:5px}

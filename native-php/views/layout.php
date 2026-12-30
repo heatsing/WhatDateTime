@@ -34,6 +34,13 @@ $isDirectory = $kind==='hub' && !isset($page['city']);
 <?php if ($slug==='time-zone-map'): ?>
 <link rel="stylesheet" href="/assets/time-zone-map.css">
 <script defer src="/assets/time-zone-map.js"></script>
+<?php elseif (isset($page['widget'])): ?>
+<link rel="stylesheet" href="/assets/clock-widgets.css">
+<link rel="stylesheet" href="/assets/widget-guide.css">
+<script defer src="/assets/clock-widgets.js"></script>
+<?php elseif ($slug==='online-timer'): ?>
+<link rel="stylesheet" href="/assets/online-timer.css">
+<script defer src="/assets/online-timer.js"></script>
 <?php elseif ($slug==='holidays'): ?>
 <link rel="stylesheet" href="/assets/holidays.css">
 <script defer src="/assets/holidays.js"></script>
@@ -79,9 +86,14 @@ if ($kind==='calculator') {
     $calendarToday = gmdate('Y-m-d');
     $calendarAmp = false;
     require __DIR__.'/month-grid.php';
+} elseif (isset($page['widget'])) {
+    echo '<div id="widget-builder">';
+    require __DIR__.'/clock-widgets.php';
+    echo '</div>';
 } elseif ($kind==='utility' || $isDirectory) {
     $isAmpView = false;
-    require __DIR__.'/'.($isDirectory ? 'countries' : $slug).'.php';
+    $viewName = $isDirectory ? 'countries' : $slug;
+    require __DIR__.'/'.$viewName.'.php';
 } elseif ($kind==='hub') {
     require __DIR__.'/city.php';
 } elseif ($kind==='error') {
@@ -97,7 +109,7 @@ if ($kind!=='calculator' && !empty($page['related'])): ?>
 <?php endforeach; ?>
 </section>
 <?php endif; ?>
-<?php if ($isHome) require __DIR__.'/home-directory.php'; ?>
+<?php require __DIR__.'/home-directory.php'; ?>
 </main>
 <?php require __DIR__.'/footer.php'; ?>
 </body>

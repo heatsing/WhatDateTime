@@ -11,6 +11,9 @@
  <h3>Find your exact age on a date that matters</h3>
  <p>How old were you when you started school? Give the <a href="/age-calculator">Age Calculator</a> your birth date and the first day of term. You’ll see the years, months and days you had completed by then. To plan a celebration, check which weekday your next birthday falls on in the <a href="/calendar">monthly calendar</a>.</p>
 
- <h3>Share a live countdown across time zones</h3>
- <p>For Christmas morning at home, choose December 25 and your local time zone in the <a href="/countdown">Countdown Timer</a>. For a wedding abroad, use the venue’s local date, time and city. Start the timer and copy the share link. Guests can follow the same countdown and use the <a href="/timezone-converter">Time Zone Converter</a> to check when the ceremony starts where they live.</p>
+ <h3>Choose a timer for a break or an event</h3>
+ <p>Start the <a href="/online-timer">Online Timer</a> for a five-minute break. For an event that starts at a fixed time, choose the <a href="/countdown-timer">Countdown Timer</a> and enter the date and time at the venue. Use an <a href="/analog-clock-widget">Analog Clock Widget</a> to display the venue’s local time on your website.</p>
+
+ <h3>Check the local time for an event abroad</h3>
+ <p>A wedding in New York starts at 4 PM on December 12. What time should a guest in London join the livestream? Enter the ceremony date and New York time in the <a href="/timezone-converter">Time Zone Converter</a>, then select London. Check the date beside the result, too. Guests in Tokyo will join the next morning.</p>
 </section>

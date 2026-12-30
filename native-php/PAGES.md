@@ -1,4 +1,4 @@
-# WhatDateTime 保留的 114 个页面
+# WhatDateTime 保留的 121 个页面
 
 只列出规范路径。AMP、表单结果和旧地址预填选项共用相应的页面。
 
@@ -9,7 +9,7 @@
 | 3 | 计算工具 | Business Days Calculator | /business-days |
 | 4 | 计算工具 | Days Between Dates | /time-difference |
 | 5 | 计算工具 | Age Calculator | /age-calculator |
-| 6 | 计算工具 | Countdown Timer | /countdown |
+| 6 | 计算工具 | Countdown Timer | /countdown-timer |
 | 7 | 计算工具 | Time Zone Converter | /timezone-converter |
 | 8 | 计算工具 | Days Until Date Calculator | /days-until |
 | 9 | 计算工具 | Day of the Week Calculator | /day-of-week |
@@ -118,3 +118,10 @@
 | 112 | 日历 | Calendar | /calendar |
 | 113 | 时区地图 | Time Zone Map | /time-zone-map |
 | 114 | 节假日 | Holidays | /holidays |
+| 115 | 计时工具 | Online Timer | /online-timer |
+| 116 | 小部件 | Analog Clock Widget | /analog-clock-widget |
+| 117 | 小部件 | Digital Clock Widget | /digital-clock-widget |
+| 118 | 小部件 | Text Clock Widget | /text-clock-widget |
+| 119 | 小部件 | Word Clock Widget | /word-clock-widget |
+| 120 | 小部件 | Countdown Timer Widget | /countdown-timer-widget |
+| 121 | 小部件 | Count Up Timer Widget | /count-up-timer-widget |

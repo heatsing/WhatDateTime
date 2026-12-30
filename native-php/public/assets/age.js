@@ -25,23 +25,6 @@
       }
     } catch { /* Keep the generation range when the browser lacks a Chinese calendar. */ }
   }
-  // A countdown always targets the next occurrence in the visitor's time zone.
-  function setCountdown(form, time) {
-    const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-    if (zone) form.elements.zone.value = zone;
-    const original = lunar && form.elements.name.value === 'My birthday' ? lunar.dataset.lunar : null;
-    const date = original || form.elements.target.value.slice(0, 10);
-    const month = Number(date.slice(5, 7)) - 1;
-    const day = Number(date.slice(8));
-    const onYear = year => new Date(year, month, Math.min(day, new Date(year, month + 1, 0).getDate()));
-    const year = Math.max(time.getFullYear(), original ? Number(original.slice(0, 4)) + 1 : 0);
-    const target = onYear(year);
-    form.elements.target.value = dateString(target > time ? target : onYear(year + 1)) + 'T00:00';
-  }
-  for (const form of document.querySelectorAll('.age-countdown')) {
-    setCountdown(form, now);
-    form.addEventListener('submit', () => setCountdown(form, new Date()));
-  }
 
   // Follow the local calendar only for today's result. Leave other dates fixed.
   const edit = document.querySelector('.age-update');

@@ -125,8 +125,8 @@ $toolPaths = array_filter($expected, static fn($url) => ($pages[explode('?', sub
 $regions = ['africa','asia','europe','north-america','south-america','oceania'];
 sort($paths);
 sort($expected);
-expect($paths === $expected && count(array_unique($paths)) === 114, 'Sitemap must list exactly the 114 canonical paths');
-expect(count($cities) === 82 && count($pages) === 29, 'Unexpected inventory');
+expect($paths === $expected && count(array_unique($paths)) === 121, 'Sitemap must list exactly the 121 canonical paths');
+expect(count($cities) === 82 && count($pages) === 36, 'Unexpected inventory');
 $assets = $ids = $fragments = $links = $graph = [];
 $anchorCount = 0;
 foreach ($expected as $path) {
@@ -138,22 +138,27 @@ foreach ($expected as $path) {
         if (!$amp && in_array($path, $toolPaths, true)) {
             checkSidebar($html);
         }
-        expect(str_contains($html,'class="footer-inner"') && str_contains($html,'href="/#all-tools">All tools</a>') &&
-            str_contains($html,'class="footer-brand"'), "$url shared footer");
+        expect(str_contains($html,'class="footer-inner"') && str_contains($html,'class="footer-brand"') &&
+            !str_contains($html,'>All tools</a>') && !str_contains($html,'Date calculators and world clocks'), "$url simplified footer");
+        expect(!str_contains($html,'/countdown"') && !str_contains($html,'Popular Countdowns'), "$url no retired countdown");
+        preg_match('~<main\b[^>]*>(.*)</main>\s*<footer class="site-footer">~s', $html, $matches);
+        $main = $matches[1] ?? '';
+        expect(substr_count($html,'class="home-directory"')===1 && substr_count($main,'id="all-tools"')===1, "$url one tool directory");
+        $directory = explode('class="home-directory"', $main, 2)[1] ?? '';
+        preg_match_all('~<h2>([^<]+)</h2>~', $directory, $sections);
+        expect($sections[1]===['Time Zones','Calculators','Time &amp; Date','Calendar'] &&
+            substr_count($directory,'<li>')===32 && !str_contains($directory,'class="wdt-faq"'), "$url four groups above footer");
+        foreach ($expected as $href) {
+            if (str_ends_with($href,'-widget') || in_array($href,$toolPaths,true) || in_array($href,['/calendar','/countries','/time-zone-map','/holidays','/online-timer'],true) || in_array(substr($href,1),$regions,true)) {
+                expect(substr_count($directory, 'href="'.$href.'"')===1, "$url one directory link for $href");
+            }
+        }
         if ($path === '/') {
-            preg_match('~<main\b[^>]*>(.*?)</main>~s', $html, $matches);
-            $main = $matches[1] ?? '';
             expect(str_contains($main, '<h1>Date and Time.</h1>') && str_contains($main, $pages['']['intro']), "$url home heading");
             expect(str_contains($main, $amp ? 'class="clock"' : 'data-home-clock'), "$url home clock");
             expect(substr_count($main, 'data-offset=')===36, "$url city, country and zone readings");
-            $directory = explode('class="home-directory"', $main, 2)[1] ?? '';
             expect(!str_contains($html,'half-birthday') && !str_contains($directory,'Age &amp; Anniversaries'), "$url no retired birthday group");
             expect(preg_match('~<h2>Calculators</h2>[^<]*<ul>.*?href="/age-calculator".*?href="/age-calculator[?]calc=anniversary".*?</ul>~s',$directory)===1, "$url age tools in Calculators");
-            foreach ($expected as $href) {
-                if (in_array($href,$toolPaths,true) || in_array($href,['/calendar','/countries','/time-zone-map','/holidays'],true) || in_array(substr($href,1),$regions,true)) {
-                    expect(substr_count($directory, 'href="'.$href.'"')===1, "$url one directory link for $href");
-                }
-            }
             expect(!preg_match('~home-quick-links|home-dashboard|home-tools|id="tools"~', $main), "$url no retired homepage panels");
             expect((bool)preg_match('~class="home-times".*class="home-guide".*class="wdt-faq".*class="home-directory"~s', $main),
                 "$url guide and FAQ before the tools directory");
@@ -173,6 +178,26 @@ foreach ($expected as $path) {
         if ($path==='/holidays') {
             expect(str_contains($html,'class="holiday-board"') && str_contains($html,'class="holiday-list"'), "$url holiday list");
             expect(str_contains($html,'id="holiday-country"')===!$amp, "$url holiday filter");
+            $days = json_decode(file_get_contents($dir.'/data/holidays.json'), true, 16, JSON_THROW_ON_ERROR)['days'];
+            $today = gmdate('Y-m-d');
+            $upcoming = array_filter($days, static fn($row) => $row[0] >= $today);
+            preg_match_all('~<li data-country="([A-Z]+)"[^>]*>.*?<time datetime="([0-9-]+)">~s', $html, $holidayList);
+            expect($holidayList[1]===array_column($upcoming,1) && $holidayList[2]===array_column($upcoming,0) &&
+                !str_contains($html,'data-holiday-more') && !str_contains($html,'Show more holidays'), "$url all upcoming holidays");
+        }
+        if (str_ends_with($path,'-widget')) {
+            $widget = $pages[substr($path,1)];
+            expect(str_contains($html,'id="widget-builder"') && str_contains($html,$widget['content']), "$url widget guide and builder");
+            expect($amp ? str_contains($html,'Customize your '.$widget['h1']) :
+                (str_contains($html,'data-kind="'.$widget['widget'].'"') && str_contains($html,'data-widget-code') &&
+                 str_contains($html,'data-widget-preview') && str_contains($html,'data-widget-copy')), "$url widget controls");
+            expectFaq($html, $widget['faq'], "$url widget questions");
+        }
+        if ($path==='/online-timer') {
+            expect(str_contains($html, '<h1>Online Timer</h1>') && str_contains($html, $pages['online-timer']['content']), "$url timer guide");
+            expect($amp ? substr_count($html, 'href="/online-timer#minutes=')===6 :
+                (str_contains($html, 'data-timer-display') && str_contains($html,'/assets/online-timer.js')), "$url timer controls");
+            expectFaq($html, $pages['online-timer']['faq'], "$url online timer");
         }
         if ($path === '/Calendar-Generator') {
             expect(str_contains($html,'<h1>Create calendar</h1>') && str_contains($html,'>Create calendar</button>'), "$url generator heading and action");
@@ -239,6 +264,8 @@ foreach ($expected as $path) {
 foreach ($fragments as [$from,$target,$fragment]) {
     expect(isset($ids[$target][$fragment]), "$from links to missing anchor $target#$fragment");
 }
+[, $frame] = request('/assets/time-widget.html');
+expect(str_contains($frame,'name="robots" content="noindex') && !str_contains($frame, 'googletagmanager.com'), 'Widget iframe metadata');
 $queue = ['/'];
 $seen = [];
 while ($queue) {
@@ -277,6 +304,9 @@ foreach (array_keys($assets) as $asset) {
     }
 }
 $redirects = [
+    '/countdown' => [301,'/countdown-timer'],
+    '/calculators/countdown' => [301,'/countdown-timer'],
+    '/countdown/?amp=1' => [301,'/countdown-timer?amp=1'],
     '/calculators/half-birthday' => [301,'/date-calculator#amount=6&unit=month&direction=future'],
     '/half-birthday' => [301,'/date-calculator#amount=6&unit=month&direction=future'],
     '/calculators/calendar' => [301,'/Calendar-Generator'],
@@ -299,7 +329,7 @@ $redirects = [
 ];
 foreach ($regions as $region) $redirects['/time/regions/'.$region] = [301,'/'.$region];
 foreach ($toolPaths as $path) {
-    if ($path==='/Calendar-Generator') continue;
+    if (in_array($path, ['/Calendar-Generator','/countdown-timer'], true)) continue;
     $redirects['/calculators'.$path]=[301,$path];
 }
 $redirects['/calculators/date-calculator?amp=1']=[301,'/date-calculator?amp=1'];
@@ -342,7 +372,8 @@ foreach (['/', '/?amp=1'] as $url) {
     $header = preg_replace('~<span class="zone-name">([^<]+)</span>~', '$1', $header);
     preg_match_all('~<summary>([^<]+)</summary>(.*?)</details>~s', $header, $menus);
     expect($menus[1] === ['Calculators','Time &amp; Date','Calendar','Time Zones'], "$url must have four tool menus");
-    $timeTools = ['/countries','/countdown'];
+    expect(str_contains($header,'<summary>Date Tools</summary>') && str_contains($menus[2][1],'/online-timer'), "$url Date Tools timer");
+    $timeTools = ['/countries', '/online-timer', '/countdown-timer', '/analog-clock-widget', '/digital-clock-widget', '/text-clock-widget', '/word-clock-widget', '/countdown-timer-widget', '/count-up-timer-widget'];
     $zones = array_map(static fn($code)=>'/timezone-converter#zone='.$code,
         ['EST','PST','GMT','CET','JST','AEST','IST','CST','UTC','MST','EET','SGT']);
     preg_match_all('~<a href="(/timezone-converter#zone=[A-Z]+)">([^<]+)</a>~', $menus[2][3], $menuZones);

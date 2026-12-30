@@ -28,6 +28,15 @@ final class Site
         return $paths;
     }
 
+    public const WIDGETS = [
+        '/analog-clock-widget'=>'Analog Clock Widget',
+        '/digital-clock-widget'=>'Digital Clock Widget',
+        '/text-clock-widget'=>'Text Clock Widget',
+        '/word-clock-widget'=>'Word Clock Widget',
+        '/countdown-timer-widget'=>'Countdown Timer Widget',
+        '/count-up-timer-widget'=>'Count Up Timer Widget',
+    ];
+
     public static function toolMenus(): array
     {
         return [
@@ -42,8 +51,9 @@ final class Site
             ],
             'Time & Date'=>[
                 '/countries'=>'World Clock',
-                '/countdown'=>'Countdown Timer',
-            ],
+                '/online-timer'=>'Online Timer',
+                '/countdown-timer'=>'Countdown Timer',
+            ] + self::WIDGETS,
             'Calendar'=>[
                 '/calendar'=>'Calendar',
                 '/Calendar-Generator'=>'Create calendar',

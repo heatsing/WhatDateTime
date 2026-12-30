@@ -1,6 +1,6 @@
 # WhatDateTime 原生 PHP V1.0
 
-2026-12-31 · 114 个规范页面。此目录单独运行，不依赖仓库原有的静态站构建。
+2026-12-31 · 121 个规范页面。此目录单独运行，不依赖仓库原有的静态站构建。
 
 ## 快速预览
 
@@ -24,14 +24,14 @@ php -S 127.0.0.1:8090 -t public router.php
 | /tokyo-to-new-york-time | 301 后自动选中东京与纽约 |
 | /30-days-ago | 301 后填入 30 天并选择减法 |
 | /days-between-january-2-2026-and-january-4-2026 | 301 后带入两个日期 |
-| /sitemap.xml | 114 个规范地址，含三个独立计算工具参数，不含自定义结果页 |
+| /sitemap.xml | 121 个规范地址，含三个独立计算工具参数，不含自定义结果页 |
 | /robots.txt | 默认禁止抓取 |
 
 站点默认开启预览保护，返回 noindex，关闭统计。正常页面的 canonical 使用正式域名，AMP 版本指回同一个规范页面。新站代码没有自动部署任务。WDT_ENV 未设置或值为 preview 时均保持预览模式。正式站设置 WDT_ENV=production。若主机未提供环境变量，请使用独立的正式版入口。
 
 ## 页面管理
 
-共 114 个规范页面，详见 [保留清单](PAGES.md)。首页 1 页、当月日历 1 页、时区地图 1 页、节假日 1 页、计算工具 15 页、世界时钟及地区目录 7 页、城市时钟 82 页、网站说明 6 页。城市列表和工具快捷选项不再产生独立的两地转换结果页。
+共 121 个规范页面，详见 [保留清单](PAGES.md)。首页 1 页、当月日历 1 页、时区地图 1 页、节假日 1 页、计算工具 15 页、时长计时器 1 页、时钟小部件 6 页、世界时钟及地区目录 7 页、城市时钟 82 页、网站说明 6 页。城市列表和工具快捷选项不再产生独立的两地转换结果页。
 
 - app/Site.php、data/pages.json 与 data/calculator-modes.json 管理主页面和站内搜索。
 - data/cities.json 管理城市时钟、地区和时区。新增城市会增加一个城市时钟页面。
@@ -42,7 +42,7 @@ php -S 127.0.0.1:8090 -t public router.php
 
 ## 旧链接
 
-app/Legacy.php 与 data/legacy.json 覆盖 10,154 个已核对的旧地址。按实际用途合并，目标页直接返回 200。原城市和日期通过 URL 的 # 片段带入，不生成新页面。自动填入需要浏览器启用 JavaScript。另保留两个旧时区入口的 301 和四条站内既有 308 别名。不存在的路径返回 404。
+app/Legacy.php 与 data/legacy.json 覆盖 10,154 个已核对的旧地址。按实际用途合并，目标页直接返回 200。原城市和日期通过 URL 的 # 片段带入，不生成新页面。自动填入需要浏览器启用 JavaScript。/countdown 和 /calculators/countdown 直接 301 到 /countdown-timer。不存在的路径返回 404。
 
 | 旧地址族 | 数量 | 301 目标 |
 | --- | ---: | --- |
@@ -78,9 +78,9 @@ PWA 的静态清单位于 public/manifest.webmanifest，Service Worker 只由正
 
 ## 计算器与时区导航
 
-顶部 Calculators 列出 7 个日期与年龄计算器，Time & Date 包含世界时钟和倒计时，Time Zones 与首页的 12 个时区共用一组链接，打开转换器即预选来源时区。首页底部年龄与纪念日工具归入 Calculators，工具目录保留时区转换器和六个地区入口。Calendar 包含当月日历、月历生成器、星期查询、每月天数、周次、每年周数和闰年查询。普通版与 AMP 共用 app/Site.php 中的菜单链接及 views/calculator-menu.php。
+顶部 Calculators 列出 7 个日期与年龄计算器，Time & Date 包含世界时钟和 Date Tools，Time Zones 与首页的 12 个时区共用一组链接，打开转换器即预选来源时区。所有普通版和 AMP 页面的正文下方、页尾上方共用一份工具目录，包含 4 组 32 个入口。年龄与纪念日工具归入 Calculators。页尾去掉 All tools 和品牌标语，原 #all-tools 书签仍可跳转。Calendar 包含当月日历、月历生成器、星期查询、每月天数、周次、每年周数和闰年查询。普通版与 AMP 共用 app/Site.php 中的菜单链接及 views/calculator-menu.php。
 
-15 个工具共用年龄计算器的布局和侧栏。普通版的 Other Date Tools 位于桌面右侧栏的 Popular Countdowns 下方，手机端随侧栏排到主工具下方。桌面与手机左右各留 20%，手机表单和结果卡片排成单列。日期输入和结果分别见 views/date-fields.php、views/date-result.php。普通版和 AMP 使用相同的英文正文与 FAQ。
+15 个工具共用年龄计算器的布局和侧栏。普通版的 Other Date Tools 位于桌面右侧栏，手机端随侧栏排到主工具下方。桌面与手机左右各留 20%，手机表单和结果卡片排成单列。日期输入和结果分别见 views/date-fields.php、views/date-result.php。普通版和 AMP 使用相同的英文正文与 FAQ。
 
 其中三个计算器通过现有地址的 calc 参数打开。下表的三个完整网址各有独立的规范链接、AMP 页面、正文和常见问题，均进入站点地图。提交表单后的结果页仍标记 noindex。
 
@@ -94,5 +94,7 @@ PWA 的静态清单位于 public/manifest.webmanifest，Service Worker 只由正
 
 - 计算器链接统一放在根目录，保留 3 个 calc 参数及 /Calendar-Generator 大小写。/time 指向 /countries，六个原 /time/regions/ 地址改为同名一级路径。原 GET 链接 301 保留查询参数，POST 使用 308 保留表单。旧的两地、日期与相对时间链接直达对应工具。
 - /countries 使用 data/countries.json 中的 247 个 IANA 参考时区条目。六个地区目录合计 246 项，南极洲只列入国家与地区总表。多时区国家显示代表城市。时间由服务器时区规则计算，普通页面定时刷新。
-- /holidays 使用 data/holidays.json 中 2026 到 2029 年的 64 个国家和地区公共假日。数据更新见 tools/build-holidays.py。未来计划可能变化，发布前需复查并定期重新生成。
+- /online-timer 按时长计时，/countdown-timer 按指定日期和时区倒计时，旧分享链接保留事件参数。
+- 六种小部件分别有独立配置页，共用 views/clock-widgets.php。嵌入代码使用 /assets/time-widget.html，该文件设为 noindex，不加入站点地图。
+- /holidays 使用 data/holidays.json 中 2026 到 2029 年的 64 个国家和地区公共假日。普通版和 AMP 均展示今天起的全部记录，按国家筛选时也不分页。数据更新见 tools/build-holidays.py。未来计划可能变化，发布前需复查并定期重新生成。
 - /time-zone-map 的城市点使用 IANA zone.tab 和城市中心坐标，选取 82 个现有城市。地图是概览，不能用于判定边界处时区。data/map-shapes.json 按 ODbL 1.0 提供，来源为 © OpenStreetMap contributors、Timezone Boundary Builder 2026f 的 timezones-now.geojson 和 Natural Earth 1:110m 陆地。tools/build-map.py 将边界裁剪至简化海岸线并转换为 1080 × 429 的 SVG 路径。应在时区边界变更时同步更新。偏移与夏令时根据 PHP 的时区数据库动态计算。

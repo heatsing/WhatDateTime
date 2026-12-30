@@ -3,9 +3,9 @@
     "title": "WhatDateTime — Date & Time Calculators",
     "slug": "",
     "kind": "home",
-    "description": "Check the current date and time, calculate future or past dates, compare time zones, find date differences, track ages, and create countdowns for free.",
+    "description": "Check the current date and time, compare time zones, calculate your age, and find the number of days between two dates or until your next event.",
     "h1": "Date and Time.",
-    "intro": "Calculate the exact time between any two dates instantly. Find out how long ago a past date was, or how long until a future event—from countdowns to Christmas to calculating your exact age.",
+    "intro": "Calculate the exact time between any two dates instantly. Find out how long ago a past date was, how many days are left until Christmas, or how old you are today.",
     "faq": [
       {
         "question": "How long ago was a date in days, weeks and months?",
@@ -28,8 +28,8 @@
         "answer": "It skips Saturdays and Sundays. A holiday on a weekday still counts. For a workplace deadline, check your organization’s holiday calendar and adjust for any closed days."
       },
       {
-        "question": "Will a shared countdown end at the same time in another country?",
-        "answer": "Yes. A share link keeps the target instant and the event’s time zone. Two people can see different dates on their local clocks and still reach zero together."
+        "question": "How do I check the time of an event in another country?",
+        "answer": "Enter the date, local start time and host city in the Time Zone Converter. Select your own city to see the local time and date. The converter uses the time zone rules in effect on the event date."
       }
     ],
     "content": "",
@@ -247,7 +247,6 @@
     "content": "<section class=\"wdt-content\" id=\"how-to-difference\">\n<h2>How many days are there between two dates?</h2>\n<p>A hotel stay is a useful way to think about the count. Check in on July 8 and check out on July 12. You stay <strong>four nights</strong>, even though your trip touches five dates. The calculator measures the gap between the dates, so the result is four days.</p>\n<p>For an event that runs all day on both the first and last dates, add one to the result. A festival open July 8 through July 12 has <strong>five event days</strong>. If it starts and ends on July 8, the gap is zero days and the inclusive count is one.</p>\n<h2>Converting the gap into weeks and days</h2>\n<p>From June 1 to June 20 there are 19 days. Two complete weeks account for 14 of them, leaving five days. The weeks can start on any weekday. You can use the same approach to compare two stretches of a project even if they start on different days of the week.</p>\n<h2>When to include the time</h2>\n<p>Turn on <strong>Include time</strong> for a shift that crosses midnight. From 10 PM on June 1 to 6 AM on June 2, one date changes but only eight hours pass. Enter both times in the same time zone.</p>\n<p>Even two noon readings on consecutive dates can be less than 24 hours apart. In New York, <strong>23 hours</strong> pass between noon on March 13, 2027, and noon on March 14 because the clocks move forward. For times recorded in different cities, first use the <a href=\"/timezone-converter\">Time Zone Converter</a> to put them in one zone.</p>\n</section>",
     "related": {
       "/date-calculator#amount=1&unit=hour&direction=future": "Hours From Now Calculations",
-      "/countdown": "Countdown Timer",
       "/timezone-converter": "Time Zone Converter",
       "/days-until": "Days Until Date Calculator"
     }
@@ -291,53 +290,10 @@
     ],
     "calculator": "age",
     "guide": "",
-    "content": "<section class=\"wdt-content\" id=\"how-to-calculate-age\">\n<h2>How old am I on a specific date?</h2>\n<p>Enter your date of birth, set <strong>Calculate age on</strong> to the date you have in mind, and select <strong>Calculate Age</strong>. Leave today’s date in place to see your current age. If a school or exam form asks for your age on a cutoff date, enter the date printed on the form.</p>\n<p>Take a cutoff date of September 1, 2026. If you were born on September 2, 2008, you’re <strong>17 years, 11 months, and 30 days old</strong>. You turn 18 the next day. Why would dividing the 6,573 days you’ve lived by 365 already give you 18? The shortcut ignores the four leap days between those dates.</p>\n<h2>How to calculate age in years, months, and days</h2>\n<p>Start with your last birthday, then count complete months and the days left over. Suppose you were born on <strong>March 15, 1990</strong> and want to work out your age on <strong>December 30, 2026</strong>.</p>\n<ol>\n<li><strong>Years.</strong> You turned 36 on March 15, 2026.</li>\n<li><strong>Months.</strong> From March 15 to December 15, nine full months passed.</li>\n<li><strong>Days.</strong> From December 15 to December 30, another 15 days passed.</li>\n</ol>\n<p>That gives you <strong>36 years, 9 months, and 15 days</strong>. The same interval is 13,439 days, or 1,919 weeks and 6 days. The <strong>Total Weeks</strong> card shows 1,919 because it counts only complete weeks.</p>\n<h3>What if you were born on the 31st?</h3>\n<p>For a baby born on January 31, 2025, the one-month mark falls on February 28, the last day of that month. March has a 31st, so the calculator goes back to the original day. On March 30, the baby is 1 month and 30 days old. On March 31, the baby is exactly 2 months old.</p>\n<p>The starting day matters. A baby born on February 28, 2025, turns one month old on March 28. By March 31, that baby is 1 month and 3 days old.</p>\n<h3>How old am I in hours, minutes, and seconds?</h3>\n<p>For today’s date, the counters start at midnight on your birth date and include the time that has passed today. If you know your birth time and want to use it, open <a href=\"/time-difference\">Days Between Dates</a>, select <strong>Include time</strong>, and enter both times in the same time zone.</p>\n<h2>When is my next birthday?</h2>\n<p>The birthday card counts from the date you selected. In the March 15 example, the next birthday is <strong>75 days</strong> after December 30, 2026. To count down from today, select <strong>Create Birthday Countdown</strong> on the results page. To find a date six months later, enter the birthday in the <a href=\"/date-calculator\">Date Calculator</a> and add six months.</p>\n</section>",
+    "content": "<section class=\"wdt-content\" id=\"how-to-calculate-age\">\n<h2>How old am I on a specific date?</h2>\n<p>Enter your date of birth, set <strong>Calculate age on</strong> to the date you have in mind, and select <strong>Calculate Age</strong>. Leave today’s date in place to see your current age. If a school or exam form asks for your age on a cutoff date, enter the date printed on the form.</p>\n<p>Take a cutoff date of September 1, 2026. If you were born on September 2, 2008, you’re <strong>17 years, 11 months, and 30 days old</strong>. You turn 18 the next day. Why would dividing the 6,573 days you’ve lived by 365 already give you 18? The shortcut ignores the four leap days between those dates.</p>\n<h2>How to calculate age in years, months, and days</h2>\n<p>Start with your last birthday, then count complete months and the days left over. Suppose you were born on <strong>March 15, 1990</strong> and want to work out your age on <strong>December 30, 2026</strong>.</p>\n<ol>\n<li><strong>Years.</strong> You turned 36 on March 15, 2026.</li>\n<li><strong>Months.</strong> From March 15 to December 15, nine full months passed.</li>\n<li><strong>Days.</strong> From December 15 to December 30, another 15 days passed.</li>\n</ol>\n<p>That gives you <strong>36 years, 9 months, and 15 days</strong>. The same interval is 13,439 days, or 1,919 weeks and 6 days. The <strong>Total Weeks</strong> card shows 1,919 because it counts only complete weeks.</p>\n<h3>What if you were born on the 31st?</h3>\n<p>For a baby born on January 31, 2025, the one-month mark falls on February 28, the last day of that month. March has a 31st, so the calculator goes back to the original day. On March 30, the baby is 1 month and 30 days old. On March 31, the baby is exactly 2 months old.</p>\n<p>The starting day matters. A baby born on February 28, 2025, turns one month old on March 28. By March 31, that baby is 1 month and 3 days old.</p>\n<h3>How old am I in hours, minutes, and seconds?</h3>\n<p>For today’s date, the counters start at midnight on your birth date and include the time that has passed today. If you know your birth time and want to use it, open <a href=\"/time-difference\">Days Between Dates</a>, select <strong>Include time</strong>, and enter both times in the same time zone.</p>\n<h2>When is my next birthday?</h2>\n<p>The birthday card counts from the date you selected. In the March 15 example, the next birthday is <strong>75 days</strong> after December 30, 2026. To find how many days remain from today, enter your next birthday in <a href=\"/days-until\">Days Until Date</a>. To find a date six months later, enter the birthday in the <a href=\"/date-calculator\">Date Calculator</a> and add six months.</p>\n</section>",
     "related": {
       "/date-calculator": "Date Calculator",
       "/day-of-week": "Day of the Week Calculator"
-    }
-  },
-  "countdown": {
-    "title": "Countdown Timer — Days, Hours & Seconds | WhatDateTime",
-    "slug": "countdown",
-    "kind": "calculator",
-    "description": "Create a named countdown in your chosen time zone. Save the target on this device or share a link that counts down to the same instant anywhere.",
-    "h1": "Countdown Timer",
-    "intro": "Name an event and choose its date, time and time zone. Start a live countdown, save it on this device or share it with someone in another city.",
-    "faq": [
-      {
-        "question": "Does the countdown keep going if I close the page?",
-        "answer": "The target stays fixed. Reopen a saved countdown or its share link and the timer works out the time left from your current clock."
-      },
-      {
-        "question": "How do I change an event I already saved?",
-        "answer": "Edit the event name or target time, start the countdown again and save the new target. The saved countdown in this browser will update."
-      },
-      {
-        "question": "Can I keep several countdowns?",
-        "answer": "This browser saves one active target at a time. To keep several, copy a share link for each event and bookmark the links separately."
-      },
-      {
-        "question": "What happens when the countdown reaches zero?",
-        "answer": "The timer stops at zero. It also shows no time remaining if you enter a date and time that have already passed."
-      },
-      {
-        "question": "Will the countdown change when I travel?",
-        "answer": "A saved or shared target represents one instant. The clock time for that instant may look different in another zone, but the amount of time left stays the same."
-      },
-      {
-        "question": "Can I count down to my next birthday?",
-        "answer": "Yes. Choose your next birthday’s month, day and year, then set the time you want to celebrate. Use midnight for the start of the birthday."
-      }
-    ],
-    "calculator": "countdown",
-    "guide": "",
-    "content": "<section class=\"wdt-content\" id=\"how-to-countdown\">\n<h2>How to set a countdown for an event</h2>\n<p>Start with the place where the event happens. For a concert in London, select London as the time zone, then enter the date and time on the ticket. Give the countdown a name you’ll recognize, then choose <strong>Start Countdown</strong>. Everyone using the same target will reach zero together.</p>\n<p>Midnight marks the beginning of a date. To count down to the New Year, choose <strong>January 1 at 12:00 AM</strong>. Choosing December 31 at 12:00 AM would stop the timer a full calendar day early. For a party that begins at 8 PM on New Year’s Eve, choose December 31 at 8 PM instead.</p>\n<h2>How the timer counts down</h2>\n<p>The timer measures the time left between now and your target. Each full day on the display represents 24 hours. At 6 PM on Friday, a Saturday event at noon is 18 hours away if the clocks stay the same. The display can therefore show zero full days even when the event is tomorrow.</p>\n<p>If you’re counting the dates left on a calendar, try <a href=\"/days-until\">Days Until Date</a>. For an event announced in another time zone, you can check the local start with the <a href=\"/timezone-converter\">Time Zone Converter</a>.</p>\n<h2>Saving and sharing a countdown</h2>\n<p>On the interactive timer, use <strong>Save on this device</strong> to reopen the event in this browser. <strong>Copy share link</strong> creates a link with the event name, time zone and target instant. Anyone with the link can read those details, so choose a name you’re comfortable sharing. If the start time changes, start the revised countdown and send a new link.</p>\n</section>",
-    "related": {
-      "/date-calculator#amount=1&unit=hour&direction=future": "Hours From Now Calculations",
-      "/time-difference": "Time Difference Calculator",
-      "/timezone-converter": "Time Zone Converter",
-      "/days-until": "Days Until Date Calculator"
     }
   },
   "timezone-converter": {
@@ -412,7 +368,7 @@
     ],
     "calculator": "days-until",
     "guide": "",
-    "content": "<section class=\"wdt-content\" id=\"how-to-days-until\">\n<h2>How many days are left until my event?</h2>\n<p>Choose the date you’re counting from and the date you’re waiting for. The first date is day zero. If it’s December 31 and your event is on January 1, you have <strong>one calendar day</strong> to go, even if it’s already late in the evening.</p>\n<p>For an annual event, check the year as well as the month and day. From December 30, 2026, the next January 15 is in 2027. There’s one day left in December after the 30th, then 15 more days in January. That gives <strong>16 days</strong>, or two weeks and two days.</p>\n<h2>Planning around the days you have left</h2>\n<p>Suppose a race starts on June 20 and you check the countdown on June 1. The result is 19 days. If you want to use only the full dates between today and race day, you have June 2 through June 19, or <strong>18 full preparation days</strong>. If you can start today, June 1 through June 19 gives you all 19.</p>\n<h2>Calendar days and hours remaining</h2>\n<p>The hours in this calculator run from local midnight on the first date to local midnight on the target date. Changing the time zone can affect that total when the clocks change. The number of calendar days between the same two written dates stays the same.</p>\n<p>For a live display that counts the hours, minutes and seconds until a particular start time, set the date and time in the <a href=\"/countdown\">Countdown Timer</a>.</p>\n</section>",
+    "content": "<section class=\"wdt-content\" id=\"how-to-days-until\">\n<h2>How many days are left until my event?</h2>\n<p>Choose the date you’re counting from and the date you’re waiting for. The first date is day zero. If it’s December 31 and your event is on January 1, you have <strong>one calendar day</strong> to go, even if it’s already late in the evening.</p>\n<p>For an annual event, check the year as well as the month and day. From December 30, 2026, the next January 15 is in 2027. There’s one day left in December after the 30th, then 15 more days in January. That gives <strong>16 days</strong>, or two weeks and two days.</p>\n<h2>Planning around the days you have left</h2>\n<p>Suppose a race starts on June 20 and you check on June 1. The result is 19 days. If you want to use only the full dates between today and race day, you have June 2 through June 19, or <strong>18 full preparation days</strong>. If you can start today, June 1 through June 19 gives you all 19.</p>\n<h2>Calendar days and hours remaining</h2>\n<p>The hours in this calculator run from local midnight on the first date to local midnight on the target date. Changing the time zone can affect that total when the clocks change. The number of calendar days between the same two written dates stays the same.</p>\n<p>If the event starts at a specific hour, enter both dates and times in <a href=\"/time-difference\">Days Between Dates</a>.</p>\n</section>",
     "related": {
       "/date-calculator": "Date Calculator",
       "/business-days": "Business Days Calculator",
@@ -689,9 +645,9 @@
     "kind": "trust",
     "description": "Read how WhatDateTime handles calculator inputs, browser-based date calculations, basic analytics, and links to external services.",
     "h1": "Privacy Policy",
-    "intro": "WhatDateTime calculators use PHP without requiring a visitor account or storing calculator inputs as a calculation history. Countdown targets can be saved in the visitor's browser.",
+    "intro": "WhatDateTime calculators use PHP without requiring a visitor account or storing calculator inputs as a calculation history.",
     "faq": [],
-    "content": "<div class=\"wdt-content\"><h2>Calculator inputs</h2><p>Dates, times, amounts, and selected zones are sent to this website's PHP calculator endpoint to produce the requested result. When you submit an AMP form, your browser includes its fields in the results URL. These can appear in your browsing history and server logs. The site does not provide account registration and does not maintain a database of calculator histories.</p><p>Avoid entering confidential information into any public website input, even when the field is intended for a simple calculation.</p><h2>Analytics and infrastructure</h2><p>The site uses Google Analytics to understand aggregate usage and Hostinger to serve the website. Those providers may process technical information such as IP address, browser type, referring page, and request timing under their own policies.</p><p>Browser controls, consent mechanisms where applicable, and network privacy tools can limit analytics storage.</p><h2>Fonts and offline access</h2><p>Google Fonts supplies the typefaces used on this site. Your browser may send Google your IP address and request headers when it loads these fonts. Local copies are available if the font service is unavailable.</p><p>For offline access, the app stores a fallback page and static files on your device. Its service worker does not cache your calculation requests or results. Clearing this site’s data in your browser removes the offline files and your saved settings.</p><h2>Saved and shared countdowns</h2><p>Save target stores the event name, target instant and time zone in this browser's local storage. Clear and reset removes that saved target. A share link includes those values in its URL fragment. Anyone receiving it can read them, so leave out private event details.</p><p>Successful calculation, copy, save and share actions may send a tool event to the existing analytics system. These events contain only a tool identifier, not dates, names or entered amounts. Automatic clock refreshes do not send usage events.</p><h2>External links</h2><p>Links to third-party websites are provided for reference or issue reporting. WhatDateTime does not control the privacy practices of those services.</p></div>",
+    "content": "<div class=\"wdt-content\"><h2>Calculator inputs</h2><p>Dates, times, amounts, and selected zones are sent to this website's PHP calculator endpoint to produce the requested result. When you submit an AMP form, your browser includes its fields in the results URL. These can appear in your browsing history and server logs. The site does not provide account registration and does not maintain a database of calculator histories.</p><p>Avoid entering confidential information into any public website input, even when the field is intended for a simple calculation.</p><h2>Analytics and infrastructure</h2><p>The site uses Google Analytics to understand aggregate usage and Hostinger to serve the website. Those providers may process technical information such as IP address, browser type, referring page, and request timing under their own policies.</p><p>Browser controls, consent mechanisms where applicable, and network privacy tools can limit analytics storage.</p><h2>Fonts and offline access</h2><p>Google Fonts supplies the typefaces used on this site. Your browser may send Google your IP address and request headers when it loads these fonts. Local copies are available if the font service is unavailable.</p><p>For offline access, the app stores a fallback page and static files on your device. Its service worker does not cache your calculation requests or results. Clearing this site’s data in your browser removes the offline files and your saved settings.</p><h2>Timer settings</h2><p>The online timer uses session storage in this tab to restore your timer after a refresh.</p><h2>Saved and shared countdowns</h2><p>Save target stores the event name, target instant and time zone in this browser's local storage. Clear and reset removes that saved target. A share link includes those values in its URL fragment. Anyone receiving it can read them, so leave out private event details.</p><p>Successful calculation, copy, save and share actions may send a tool event to the existing analytics system. These events contain only a tool identifier, not dates, names or entered amounts. Automatic clock refreshes do not send usage events.</p><h2>Embedded clocks</h2><p>Each widget loads from WhatDateTime. Its settings, including any title you add, are visible in the embed code. Use public labels and leave out private event details. If you add a background image from another host, the preview and embedded timer request that image from the host you select.</p><h2>External links</h2><p>Links to third-party websites are provided for reference or issue reporting. WhatDateTime does not control the privacy practices of those services.</p></div>",
     "related": {}
   },
   "terms-of-use": {
@@ -718,7 +674,7 @@
     "related": {
       "/timezone-converter": "Time Zone Converter",
       "/time-difference": "Time Difference Calculator",
-      "/countdown": "Countdown Timer"
+      "/days-until": "Days Until Date"
     }
   },
   "north-america": {
@@ -735,7 +691,7 @@
       "/timezone-converter": "Time Zone Converter",
       "/countries": "Current Time by Country",
       "/time-difference": "Time Difference Calculator",
-      "/countdown": "Countdown Timer"
+      "/days-until": "Days Until Date"
     }
   },
   "europe": {
@@ -752,7 +708,7 @@
       "/timezone-converter": "Time Zone Converter",
       "/countries": "Current Time by Country",
       "/time-difference": "Time Difference Calculator",
-      "/countdown": "Countdown Timer"
+      "/days-until": "Days Until Date"
     }
   },
   "asia": {
@@ -769,7 +725,7 @@
       "/timezone-converter": "Time Zone Converter",
       "/countries": "Current Time by Country",
       "/time-difference": "Time Difference Calculator",
-      "/countdown": "Countdown Timer"
+      "/days-until": "Days Until Date"
     }
   },
   "oceania": {
@@ -786,7 +742,7 @@
       "/timezone-converter": "Time Zone Converter",
       "/countries": "Current Time by Country",
       "/time-difference": "Time Difference Calculator",
-      "/countdown": "Countdown Timer"
+      "/days-until": "Days Until Date"
     }
   },
   "south-america": {
@@ -803,7 +759,7 @@
       "/timezone-converter": "Time Zone Converter",
       "/countries": "Current Time by Country",
       "/time-difference": "Time Difference Calculator",
-      "/countdown": "Countdown Timer"
+      "/days-until": "Days Until Date"
     }
   },
   "africa": {
@@ -820,7 +776,256 @@
       "/timezone-converter": "Time Zone Converter",
       "/countries": "Current Time by Country",
       "/time-difference": "Time Difference Calculator",
-      "/countdown": "Countdown Timer"
+      "/days-until": "Days Until Date"
     }
+  },
+  "online-timer": {
+    "slug": "online-timer",
+    "kind": "utility",
+    "h1": "Online Timer",
+    "title": "Online Timer – Set Hours, Minutes and Seconds | WhatDateTime",
+    "description": "Set a free online timer for hours, minutes and seconds. Pick a quick preset or enter a custom duration, then start, pause, resume or reset the timer.",
+    "intro": "Choose a preset or enter a duration in hours, minutes and seconds. Press Start when you’re ready.",
+    "content": "<section class=\"wdt-content timer-guide\">\n<h2>How to set a timer</h2>\n<p>For a five-minute break, choose <strong>5 min</strong> and press <strong>Start</strong>. For a more precise interval, such as three minutes and thirty seconds, enter 3 in Minutes and 30 in Seconds. Leave Hours at zero.</p>\n<p>Use <strong>Pause</strong> to take a break without losing the time left. <strong>Resume</strong> continues from that point. If you want to repeat the full interval or enter a new one, use <strong>Reset</strong>.</p>\n<h2>When should I use an online timer?</h2>\n<p>A timer works well when the length of an activity matters. For a study session, try 25 minutes of reading followed by a five-minute break. For a presentation, set a ten-minute timer and practice finishing before the alert.</p>\n<p>If you know the exact start time of a concert or meeting, set a <a href=\"/countdown-timer\">Countdown Timer</a> for that moment. For a deadline several days away, use <a href=\"/days-until\">Days Until Date</a> to count calendar days. To find the date and time eight hours from now, add eight hours in the <a href=\"/date-calculator\">Date Calculator</a>.</p>\n</section>",
+    "related": {},
+    "faq": [
+      {
+        "question": "How do I set a 90-minute timer?",
+        "answer": "Enter 1 hour, 30 minutes and 0 seconds, then press Start. Each minute and second field accepts values from 0 through 59."
+      },
+      {
+        "question": "How long can the timer run?",
+        "answer": "You can set an interval from one second up to 99 hours, 59 minutes and 59 seconds."
+      },
+      {
+        "question": "Can I use the timer without sound?",
+        "answer": "Yes. Turn off Sound on finish before you start. The display still shows when time is up."
+      },
+      {
+        "question": "Will the timer work in another tab?",
+        "answer": "The timer uses a finish time to work out how much time remains. When you return, the display catches up. Keep the tab open and your device awake if you need to hear the alert. A sleeping device or a suspended browser tab can delay the sound."
+      },
+      {
+        "question": "What happens if I refresh the page?",
+        "answer": "When browser storage is available, reloading the same tab restores your timer. Closing the tab can clear the session."
+      }
+    ]
+  },
+  "countdown-timer": {
+    "title": "Countdown Timer — Days, Hours & Seconds | WhatDateTime",
+    "slug": "countdown-timer",
+    "kind": "calculator",
+    "description": "Create a named countdown in your chosen time zone. Save the target on this device or share a link that counts down to the same instant anywhere.",
+    "h1": "Countdown Timer",
+    "intro": "Name an event and choose its date, time and time zone. Start a live countdown, save it on this device or share it with someone in another city.",
+    "faq": [
+      {
+        "question": "Does the countdown keep going if I close the page?",
+        "answer": "The target stays fixed. Reopen a saved countdown or its share link and the timer works out the time left from your current clock."
+      },
+      {
+        "question": "How do I change an event I already saved?",
+        "answer": "Edit the event name or target time, start the countdown again and save the new target. The saved countdown in this browser will update."
+      },
+      {
+        "question": "Can I keep several countdowns?",
+        "answer": "This browser saves one active target at a time. To keep several, copy a share link for each event and bookmark the links separately."
+      },
+      {
+        "question": "What happens when the countdown reaches zero?",
+        "answer": "The timer stops at zero. It also shows no time remaining if you enter a date and time that have already passed."
+      },
+      {
+        "question": "Will the countdown change when I travel?",
+        "answer": "A saved or shared target represents one instant. The clock time for that instant may look different in another zone, but the amount of time left stays the same."
+      },
+      {
+        "question": "Can I count down to my next birthday?",
+        "answer": "Yes. Choose your next birthday’s month, day and year, then set the time you want to celebrate. Use midnight for the start of the birthday."
+      }
+    ],
+    "calculator": "countdown",
+    "guide": "",
+    "content": "<section class=\"wdt-content\" id=\"how-to-countdown\">\n<h2>How to set a countdown for an event</h2>\n<p>For a fixed date and time, start with the place where the event happens. For a concert in London, select London as the time zone, then enter the date and time on the ticket. Give the countdown a name you’ll recognize, then choose <strong>Start Countdown</strong>. Everyone using the same target will reach zero together.</p>\n<p>Midnight marks the beginning of a date. To count down to the New Year, choose <strong>January 1 at 12:00 AM</strong>. Choosing December 31 at 12:00 AM would stop the timer a full calendar day early. For a party that begins at 8 PM on New Year’s Eve, choose December 31 at 8 PM instead.</p>\n<p>For a ten-minute break or a one-hour study session, use the <a href=\"/online-timer\">Online Timer</a>. You can pause it and pick up where you left off. An event countdown keeps its original finish time.</p>\n<h2>How the timer counts down</h2>\n<p>The timer measures the time left between now and your target. Each full day on the display represents 24 hours. At 6 PM on Friday, a Saturday event at noon is 18 hours away if the clocks stay the same. The display can therefore show zero full days even when the event is tomorrow.</p>\n<p>If you’re counting the dates left on a calendar, try <a href=\"/days-until\">Days Until Date</a>. For an event announced in another time zone, you can check the local start with the <a href=\"/timezone-converter\">Time Zone Converter</a>.</p>\n<h2>Saving and sharing a countdown</h2>\n<p>On the interactive timer, use <strong>Save on this device</strong> to reopen the event in this browser. <strong>Copy share link</strong> creates a link with the event name, time zone and target instant. Anyone with the link can read those details, so choose a name you’re comfortable sharing. If the start time changes, start the revised countdown and send a new link.</p>\n<p>To display a timer on your own website, create a <a href=\"/countdown-timer-widget\">Countdown Timer Widget</a>.</p>\n</section>",
+    "related": {
+      "/date-calculator#amount=1&unit=hour&direction=future": "Hours From Now Calculations",
+      "/time-difference": "Time Difference Calculator",
+      "/timezone-converter": "Time Zone Converter",
+      "/days-until": "Days Until Date Calculator"
+    }
+  },
+  "analog-clock-widget": {
+    "slug": "analog-clock-widget",
+    "h1": "Analog Clock Widget",
+    "kind": "utility",
+    "widget": "analog",
+    "title": "Free Analog Clock Widget for Your Website | WhatDateTime",
+    "description": "Create a free analog clock widget for your website. Choose a city, dial style and hand colors, preview the clock, then copy the HTML embed code.",
+    "intro": "Add a live clock face to your website. Choose a time zone, style the dial and copy the embed code.",
+    "content": "<section class=\"widget-guide\">\n<h2>Which time should your clock show?</h2>\n<p>If a café closes at 5 PM in Paris, its clock should show Paris time even for a visitor in New York. Choose the café’s time zone and give the clock a clear title, such as “Time in Paris”. For a personal dashboard, let the clock follow each visitor’s device.</p>\n<div class=\"wg-columns\"><div><h3>Choose a dial</h3><p>Use familiar hour numbers, try Roman numerals or hide the numbers for a simpler face.</p></div><div><h3>Make the hands easy to see</h3><p>Choose a strong contrast between the dial and the hands. A separate accent color helps the second hand stand out.</p></div><div><h3>Fit a narrow space</h3><p>Check the preview at the width of your sidebar. On a small dial, removing the second hand can make the hour and minute easier to read.</p></div></div>\n<h2>Where to use this widget</h2>\n<div class=\"wg-columns\"><div><h3>Contact pages</h3><p>Place a clock next to the hours when someone can answer a call.</p></div><div><h3>Travel guides</h3><p>Show the time at the destination beside a check-in time or train schedule.</p></div><div><h3>Team dashboards</h3><p>Set up separate clocks for each office. Label them by city so teammates can tell them apart.</p></div></div>\n<h2>How to embed your analog clock widget</h2>\n<div class=\"wg-columns\"><div><h3>1. Customize</h3><p>Select a location, choose a dial and check the title in the preview.</p></div><div><h3>2. Copy the HTML</h3><p>Select <strong>Copy embed code</strong>. Keep the entire iframe, including the settings in its address.</p></div><div><h3>3. Preview and publish</h3><p>Paste the code into a custom HTML block. Preview it at phone and desktop widths before publishing.</p></div></div>\n<p class=\"wg-action\"><a href=\"#widget-builder\">Customize your analog clock widget</a></p>\n</section>",
+    "faq": [
+      {
+        "question": "Can I show London time to visitors in other countries?",
+        "answer": "Yes. Select Europe/London. Everyone sees London’s local time, including seasonal clock changes."
+      },
+      {
+        "question": "Can I hide the numbers on the dial?",
+        "answer": "Yes. Turn off the numbers to leave a simpler clock face. You can also hide the second hand."
+      },
+      {
+        "question": "Does the clock show the time when the page loaded?",
+        "answer": "The hands keep moving while the widget runs. The clock uses the visitor’s device for the current instant and displays it in the time zone you selected."
+      },
+      {
+        "question": "Can I embed more than one clock?",
+        "answer": "Yes. Generate a separate snippet for each location, then place each one in its own HTML block."
+      }
+    ],
+    "related": {}
+  },
+  "digital-clock-widget": {
+    "slug": "digital-clock-widget",
+    "h1": "Digital Clock Widget",
+    "kind": "utility",
+    "widget": "digital",
+    "title": "Free Digital Clock Widget for Your Website | WhatDateTime",
+    "description": "Make a digital clock widget with seconds, a date and a 12-hour or 24-hour display. Choose a time zone and copy free HTML for your site.",
+    "intro": "Show the exact time in a large, easy-to-read display. Choose a city, a time format and the details to include.",
+    "content": "<section class=\"widget-guide\">\n<h2>Choose a format your visitors recognize</h2>\n<p>A 24-hour display makes an evening departure unambiguous. For example, 19:30 means 7:30 PM. If your audience uses a 12-hour clock, enable AM and PM. Include the date when visitors might be a day ahead or behind.</p>\n<div class=\"wg-columns\"><div><h3>Seconds when needed</h3><p>Show seconds on a broadcast dashboard. Hide them on a contact page where visitors usually just need the hour.</p></div><div><h3>A date beside the time</h3><p>Include the local date so people checking an overseas office can see whether its workday has started.</p></div><div><h3>A clear location</h3><p>Use a short title such as “Tokyo studio” to distinguish the displayed time from the viewer’s own clock.</p></div></div>\n<h2>Where to use this widget</h2>\n<div class=\"wg-columns\"><div><h3>Live broadcasts</h3><p>Keep the studio clock beside the schedule for a live program.</p></div><div><h3>Support desks</h3><p>Display the time in the office that handles calls, close to the opening hours.</p></div><div><h3>Conference pages</h3><p>Use the venue’s city as the reference for a schedule that lists several sessions.</p></div></div>\n<h2>How to embed your digital clock widget</h2>\n<div class=\"wg-columns\"><div><h3>1. Customize</h3><p>Pick a time zone and decide whether to display seconds, the date and AM or PM.</p></div><div><h3>2. Copy the HTML</h3><p>Select <strong>Copy embed code</strong>. Keep the entire iframe, including the settings in its address.</p></div><div><h3>3. Preview and publish</h3><p>Paste the code into a custom HTML block. Preview it at phone and desktop widths before publishing.</p></div></div>\n<p class=\"wg-action\"><a href=\"#widget-builder\">Customize your digital clock widget</a></p>\n</section>",
+    "faq": [
+      {
+        "question": "How do I switch from 24-hour time to AM and PM?",
+        "answer": "Enable 12-hour time. The preview changes immediately so you can check the format before copying the code."
+      },
+      {
+        "question": "Which date appears at midnight?",
+        "answer": "The date changes at midnight in the selected time zone. It may differ from the date on the visitor’s device."
+      },
+      {
+        "question": "Can I show a clock without seconds?",
+        "answer": "Yes. Turn off seconds for an hours-and-minutes display."
+      },
+      {
+        "question": "Will a city clock adjust for daylight saving time?",
+        "answer": "Yes. The browser uses its time zone data for the selected city. Keep the browser and operating system up to date for recent rule changes."
+      }
+    ],
+    "related": {}
+  },
+  "text-clock-widget": {
+    "slug": "text-clock-widget",
+    "h1": "Text Clock Widget",
+    "kind": "utility",
+    "widget": "text",
+    "title": "Free Text Clock Widget for Your Website | WhatDateTime",
+    "description": "Generate a simple text clock for your site. Add a label, choose a font and set which parts of the current date and time appear in the HTML widget.",
+    "intro": "Display a short line of live time or date text. Add a prefix, set the font and match the colors to your page.",
+    "content": "<section class=\"widget-guide\">\n<h2>Turn a time into a useful sentence</h2>\n<p>A label gives a small clock context. Try “Local time at our office” next to a telephone number, or “Today in Sydney” above an event schedule. Keep the prefix short enough for the narrowest place the clock will appear.</p>\n<div class=\"wg-columns\"><div><h3>Write a prefix</h3><p>Add a location or phrase before the time. Leave the field empty if a heading already identifies the city.</p></div><div><h3>Match nearby text</h3><p>Choose a font and size close to your site’s body text. Compare the preview with the surrounding paragraph.</p></div><div><h3>Choose the details</h3><p>Show a weekday and date for a daily schedule, or just hours and minutes for a compact header.</p></div></div>\n<h2>Where to use this widget</h2>\n<div class=\"wg-columns\"><div><h3>Contact information</h3><p>Place the local office time on a line below your phone number.</p></div><div><h3>Class schedules</h3><p>Put the school’s weekday and date just above the timetable.</p></div><div><h3>Website footers</h3><p>Use a short line of text to show the current time at your headquarters.</p></div></div>\n<h2>How to embed your text clock widget</h2>\n<div class=\"wg-columns\"><div><h3>1. Customize</h3><p>Enter a short prefix, select the date and time fields, then check the line length.</p></div><div><h3>2. Copy the HTML</h3><p>Select <strong>Copy embed code</strong>. Keep the entire iframe, including the settings in its address.</p></div><div><h3>3. Preview and publish</h3><p>Paste the code into a custom HTML block. Preview it at phone and desktop widths before publishing.</p></div></div>\n<p class=\"wg-action\"><a href=\"#widget-builder\">Customize your text clock widget</a></p>\n</section>",
+    "faq": [
+      {
+        "question": "What is the difference between a text clock and a word clock?",
+        "answer": "A text clock shows numbers and a label such as “Berlin 14:30”. A word clock highlights a phrase such as “half past two”."
+      },
+      {
+        "question": "Can I display only the date?",
+        "answer": "Yes. Enable the date and turn off the time. Select a date format that suits your readers."
+      },
+      {
+        "question": "Will the text inherit my website’s font?",
+        "answer": "The clock runs inside its own frame. Choose its font, size and colors in the settings to match your page."
+      },
+      {
+        "question": "How can I stop the label from wrapping?",
+        "answer": "Shorten the prefix, reduce the font size or increase the width. Check the result on the smallest screen you expect visitors to use."
+      }
+    ],
+    "related": {}
+  },
+  "word-clock-widget": {
+    "slug": "word-clock-widget",
+    "h1": "Word Clock Widget",
+    "kind": "utility",
+    "widget": "word",
+    "title": "Free Word Clock Widget for Your Website | WhatDateTime",
+    "description": "Create a free word clock widget that tells time in English. Choose a city, change the highlighted words and background colors, and copy the HTML code.",
+    "intro": "Show the time in English words. Choose a time zone and customize the highlighted words, background and font.",
+    "content": "<section class=\"widget-guide\">\n<h2>How to read the word clock</h2>\n<p>Read the highlighted words from top to bottom. At 3:15 they spell out “It is a quarter past three”. At 3:45 the clock points ahead to the next hour and reads “It is a quarter to four”.</p>\n<div class=\"wg-columns\"><div><h3>Five-minute phrases</h3><p>The main phrase stays in place for five minutes. The display changes from “past” to “to” after half past the hour.</p></div><div><h3>Dots for extra minutes</h3><p>Each lit dot adds one minute to the phrase. At 3:17 you will see a quarter past three and two dots.</p></div><div><h3>Colors that guide the eye</h3><p>Give the active words the strongest contrast. Keep the rest of the grid quiet enough for the phrase to stand out.</p></div></div>\n<h2>Where to use this widget</h2>\n<div class=\"wg-columns\"><div><h3>Study spaces</h3><p>Add a calm time display that changes without a ticking second hand.</p></div><div><h3>Language lessons</h3><p>Show how English speakers use “past”, “to” and “half” when telling the time.</p></div><div><h3>Personal dashboards</h3><p>Choose a city and match the highlighted words to the accent color of your page.</p></div></div>\n<h2>How to embed your word clock widget</h2>\n<div class=\"wg-columns\"><div><h3>1. Customize</h3><p>Choose a city and compare the active words with the rest of the grid in the preview.</p></div><div><h3>2. Copy the HTML</h3><p>Select <strong>Copy embed code</strong>. Keep the entire iframe, including the settings in its address.</p></div><div><h3>3. Preview and publish</h3><p>Paste the code into a custom HTML block. Preview it at phone and desktop widths before publishing.</p></div></div>\n<p class=\"wg-action\"><a href=\"#widget-builder\">Customize your word clock widget</a></p>\n</section>",
+    "faq": [
+      {
+        "question": "Why are some words dim?",
+        "answer": "Only the highlighted words form the current time. The remaining words stay in place until they are needed."
+      },
+      {
+        "question": "What happens at the top of the hour?",
+        "answer": "The hour changes, the phrase ends in “o’clock” and all four minute dots turn off."
+      },
+      {
+        "question": "Can I display the exact number of seconds?",
+        "answer": "The word clock shows hours and minutes. Use the Digital Clock Widget if you want a numerical seconds display."
+      },
+      {
+        "question": "Can I display the time in another country?",
+        "answer": "Yes. Pick the time zone of a city in that country. The time changes to that location and the words stay in English."
+      }
+    ],
+    "related": {}
+  },
+  "countdown-timer-widget": {
+    "slug": "countdown-timer-widget",
+    "h1": "Countdown Timer Widget",
+    "kind": "utility",
+    "widget": "countdown",
+    "title": "Free Countdown Timer Widget for Your Website | WhatDateTime",
+    "description": "Build a countdown widget for a launch, wedding or livestream. Set the date, time and time zone, customize the display and copy the HTML for your website.",
+    "intro": "Count down to an event on your website. Set the finish time, preview the remaining days, hours, minutes and seconds, then copy the code.",
+    "content": "<section class=\"widget-guide\">\n<h2>Set one finish time for every visitor</h2>\n<p>Suppose tickets go on sale at 9 AM in New York. Select the date, enter 09:00 and choose New York as the time zone. A visitor in London and a visitor in Tokyo will see the same amount of time left. For midnight on New Year’s Day in each visitor’s own location, use local time instead.</p>\n<div class=\"wg-columns\"><div><h3>Choose the right midnight</h3><p>Midnight starts a date. For the final moment of December 31, set the timer to 00:00 on January 1.</p></div><div><h3>Name the event</h3><p>A label like “Registration closes” tells visitors what happens at zero. Use only details you are comfortable making public.</p></div><div><h3>Check the last second</h3><p>Preview the finish message with a test date a minute or two away. Switch back to the real date before copying the code.</p></div></div>\n<h2>Where to use this widget</h2>\n<div class=\"wg-columns\"><div><h3>Ticket releases</h3><p>Place the countdown next to the button that will open ticket sales.</p></div><div><h3>Wedding websites</h3><p>Set the ceremony time in the venue’s city so guests abroad can follow along.</p></div><div><h3>Livestreams</h3><p>Show the time until the broadcast begins and list the scheduled start beside the player.</p></div></div>\n<h2>How to embed your countdown timer widget</h2>\n<div class=\"wg-columns\"><div><h3>1. Customize</h3><p>Set the event date, check the time zone and choose what visitors should see at zero.</p></div><div><h3>2. Copy the HTML</h3><p>Select <strong>Copy embed code</strong>. Keep the entire iframe, including the settings in its address.</p></div><div><h3>3. Preview and publish</h3><p>Paste the code into a custom HTML block. Preview it at phone and desktop widths before publishing.</p></div></div>\n<p class=\"wg-action\"><a href=\"#widget-builder\">Customize your countdown timer widget</a></p>\n</section>",
+    "faq": [
+      {
+        "question": "Do I need a different timer for each country?",
+        "answer": "No. Choose one fixed time zone for a worldwide event. The local option is useful only if you want the event to happen at a different instant in each zone."
+      },
+      {
+        "question": "Why does the timer show zero days when the event is tomorrow?",
+        "answer": "A day on this display means 24 hours. If the event starts in 18 hours, there are no complete days remaining."
+      },
+      {
+        "question": "What happens after the event starts?",
+        "answer": "The countdown stops at zero and shows its completion state. Use a Count Up Timer Widget to show elapsed time after the event."
+      },
+      {
+        "question": "How do I change a published deadline?",
+        "answer": "Set the revised target here, copy the new code and replace the old embed on your website. Test the updated page after publishing."
+      }
+    ],
+    "related": {}
+  },
+  "count-up-timer-widget": {
+    "slug": "count-up-timer-widget",
+    "h1": "Count Up Timer Widget",
+    "kind": "utility",
+    "widget": "count-up",
+    "title": "Free Count Up Timer Widget for Your Website | WhatDateTime",
+    "description": "Embed a live count up timer showing the time since a launch, anniversary or milestone. Choose total days or years and days, then copy the HTML widget.",
+    "intro": "Show how much time has passed since a date you choose. Count in total days or include completed years alongside days, hours, minutes and seconds.",
+    "content": "<section class=\"widget-guide\">\n<h2>Choose the starting moment</h2>\n<p>If your shop opened at 10 AM in Chicago, select Chicago and enter the opening date and time. A counter set to midnight would add ten hours to the result. If only the date matters, midnight is a convenient starting point.</p>\n<div class=\"wg-columns\"><div><h3>Total days</h3><p>Use the total-day display for a project streak or a running challenge. Each day represents 24 elapsed hours.</p></div><div><h3>Completed years</h3><p>Show years for a long-running milestone. The counter follows calendar anniversaries, including leap years.</p></div><div><h3>A fixed start</h3><p>A fixed time zone keeps the start instant consistent for visitors in different countries. Include the location in the title when it matters.</p></div></div>\n<h2>Where to use this widget</h2>\n<div class=\"wg-columns\"><div><h3>Business milestones</h3><p>Show how long your shop has served customers since opening day.</p></div><div><h3>Project pages</h3><p>Count the days since the first public release of an app or publication.</p></div><div><h3>Personal anniversaries</h3><p>Mark the time since a wedding, a move or the start of a long trip.</p></div></div>\n<h2>How to embed your count up timer widget</h2>\n<div class=\"wg-columns\"><div><h3>1. Customize</h3><p>Choose the start date, set the location and decide whether to show completed years.</p></div><div><h3>2. Copy the HTML</h3><p>Select <strong>Copy embed code</strong>. Keep the entire iframe, including the settings in its address.</p></div><div><h3>3. Preview and publish</h3><p>Paste the code into a custom HTML block. Preview it at phone and desktop widths before publishing.</p></div></div>\n<p class=\"wg-action\"><a href=\"#widget-builder\">Customize your count up timer widget</a></p>\n</section>",
+    "faq": [
+      {
+        "question": "What happens if I choose a future start date?",
+        "answer": "The counter waits for the start time. It begins counting up when that moment arrives."
+      },
+      {
+        "question": "Can I show total days instead of years?",
+        "answer": "Yes. Turn off Show years to keep the complete elapsed days together."
+      },
+      {
+        "question": "Does refreshing restart the counter?",
+        "answer": "No. The embed stores the original starting date in its settings. The widget calculates the time since that date whenever it loads."
+      },
+      {
+        "question": "Which timer should I choose for an upcoming event?",
+        "answer": "Use the Countdown Timer Widget to show the time remaining. Use this counter to show how much time has passed since an event began."
+      }
+    ],
+    "related": {}
   }
 }

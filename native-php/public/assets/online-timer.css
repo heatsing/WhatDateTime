@@ -1,0 +1,63 @@
+.online-timer{
+  --ot-blue:#0861c1;--ot-edge:#c6d6ea;--ot-gap:clamp(10px,3cqi,26px);
+  border:1px solid #d1dfef;border-radius:12px;background:#fff;margin:1.5rem 0 2rem;
+  box-shadow:0 3px 12px #10264b08;text-align:center;overflow-wrap:anywhere
+}
+.online-timer *{min-width:0}
+.ot-face{
+  border-radius:11px 11px 0 0;border-bottom:1px solid #dce8f6;
+  background:linear-gradient(175deg,#f4f9ff,#e8f2ff);padding:var(--ot-gap)
+}
+.ot-face p{margin:0;color:#115da7;font-weight:600;font-size:1.08rem}
+.online-timer[data-state="finished"] .ot-face{background:#e6f8f0;border-color:#cdeade}
+.online-timer[data-state="finished"] .ot-face p{color:#096342}
+.online-timer[data-state="paused"] .ot-face p{color:#775212}
+.online-timer [role="timer"]{
+  font:600 clamp(1.8rem,18cqi,6.5rem)/1.13 var(--font-family--sans);
+  font-variant-numeric:tabular-nums;letter-spacing:.015em;white-space:nowrap;margin:.2rem auto .85rem
+}
+.ot-face progress{
+  display:block;width:min(100%,32rem);height:8px;appearance:none;
+  background:#ccdef3;border:none;border-radius:6px;overflow:hidden;margin:auto;color:var(--ot-blue)
+}
+.ot-face progress::-webkit-progress-bar{background:#ccdef3}
+.ot-face progress::-webkit-progress-value{background:var(--ot-blue)}
+.ot-face progress::-moz-progress-bar{background:var(--ot-blue)}
+.ot-controls{max-width:36rem;margin:auto;padding:var(--ot-gap)}
+.online-timer fieldset{margin:0;border:0;padding:0}
+.online-timer legend{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+.ot-duration,.ot-presets,.ot-actions{display:grid;gap:clamp(5px,1.6cqi,12px)}
+.ot-duration{grid-template-columns:repeat(3,minmax(0,1fr))}
+.ot-duration label{font-weight:600;display:grid;gap:4px}
+.ot-duration input{
+  width:100%;border:1px solid #adbed5;color:inherit;font:inherit;font-size:1.24rem;text-align:center;
+  border-radius:6px;min-height:46px;margin:0;padding:.2rem 0;font-variant-numeric:tabular-nums;appearance:textfield
+}
+.ot-duration input::-webkit-inner-spin-button,.ot-duration input::-webkit-outer-spin-button{appearance:none;margin:0}
+.ot-duration input:disabled{background:#f4f7fa;opacity:1;color:#4e6380}
+.ot-duration input[aria-invalid="true"]{border-color:#b42318}
+.ot-presets{grid-template-columns:repeat(6,minmax(0,1fr));margin-top:.85rem}
+.online-timer button{
+  background:#fff;min-height:44px;padding:.4rem .2rem;color:#075caf;font:inherit;font-weight:600;
+  line-height:1.2;border:1px solid var(--ot-edge);border-radius:7px
+}
+.ot-presets button[aria-pressed="true"],.online-timer button:enabled:hover{background:#eaf4ff;border-color:#5095e0}
+.ot-presets button:disabled{opacity:1;color:#566982}
+.ot-sound{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;margin:.45rem 0;cursor:pointer;min-height:44px}
+.ot-sound input{accent-color:var(--ot-blue);cursor:pointer;height:18px;width:18px;min-height:0;margin:0}
+.ot-controls p{margin:.35rem 0 .65rem;color:#a51f17}
+.ot-controls p:empty{margin:0}
+.ot-actions{grid-template-columns:2fr 1fr}
+.ot-actions button{font-size:1.1rem;min-height:48px}
+.online-timer [data-timer-main]{background:var(--ot-blue);border-color:var(--ot-blue);color:#fff}
+.online-timer [data-timer-main]:enabled:hover{background:#064f9f;border-color:#064f9f}
+@container page (max-width:480px){
+  .ot-presets{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .ot-actions{grid-template-columns:minmax(0,1fr)}
+}
+@container page (max-width:300px){
+  .ot-duration{grid-template-columns:minmax(0,1fr)}
+  .ot-duration label{display:flex;align-items:center;justify-content:space-between}
+  .ot-duration input{width:45%}
+  .ot-presets button,.ot-sound{font-size:.92rem}
+}

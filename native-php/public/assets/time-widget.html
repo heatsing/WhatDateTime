@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Clock and timer widget | WhatDateTime</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden}
+body{
+  display:grid;place-items:center;grid-template:100% / 100%;text-align:center;
+  font:500 16px/1.25 system-ui,sans-serif;font-variant-numeric:tabular-nums;
+  color:var(--fg)
+}
+body::before{content:"";position:absolute;inset:0;background:var(--bg);border-radius:var(--radius)}
+main{position:relative;width:92%;display:flex;flex-direction:column;align-items:center;gap:clamp(4px,2.5vmin,13px)}
+.caption{font-weight:600;font-size:clamp(13px,6.2vmin,23px);overflow-wrap:anywhere;max-width:100%;text-wrap:balance}
+.stamp{font-size:clamp(12px,5.4vmin,20px);opacity:.85}
+svg{display:block;width:min(95vw,95vh);flex:none}
+.digits{display:flex;align-items:baseline;font-size:17.5vw;font-weight:650;line-height:1.08;white-space:nowrap}
+.digits b{color:var(--accent);font:inherit;margin:0 .015em;transform:translateY(-.05em)}
+.digits.panel span{padding:.06em .1em;border-radius:.13em;background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.digits.compact{font-weight:500;letter-spacing:-.05em}
+.digits.compact b{font-size:.8em;align-self:center}
+.digits small{color:var(--accent);font-size:.34em;font-weight:700;margin-left:.36em}
+.line{overflow-wrap:anywhere;width:100%;text-wrap:balance}
+.line time,.line span{white-space:nowrap}
+.words{font-size:min(9vw,8.4vh);line-height:1.19;letter-spacing:.014em;width:100%;font-weight:700}
+.words div{display:flex;justify-content:space-between;gap:.27em;white-space:nowrap}
+.words span{opacity:.36}
+.words .lit{color:var(--accent);opacity:1}
+.words.compact .lit{text-decoration:underline;text-underline-offset:.08em;text-decoration-thickness:.06em}
+.words.panel .lit{text-shadow:0 0 .34em color-mix(in srgb,var(--accent) 55%,transparent)}
+.dots{display:flex;gap:.48em;justify-content:center}
+.dots span{background:currentColor;opacity:.25;width:2vmin;height:2vmin;border-radius:50%}
+.dots .lit{background:var(--accent);opacity:1}
+.units{display:flex;width:100%;justify-content:center;gap:1.35vw}
+.units div{
+  border-radius:min(2.5vw,var(--radius));background:var(--box);
+  flex:1;padding:2.5vw .7vw;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:1.5vw
+}
+.units strong{font-size:calc(10vw * var(--scale));font-weight:650;line-height:1.1;white-space:nowrap}
+.units small{font-size:clamp(9px,3.4vw,20px);color:var(--accent);font-weight:600}
+.units.plain div{background:none}
+.units.plain div+div{border-radius:0;box-shadow:-1px 0 color-mix(in srgb,var(--fg) 20%,transparent)}
+.units.stacked{flex-wrap:wrap;gap:1.5vmin}
+.units.stacked div{flex:1 1 44%;padding:1vmin;gap:.3vmin}
+.units.stacked.five div{flex-basis:30%}
+.units.stacked strong{font-size:calc(17vmin * var(--scale))}
+.units.stacked small{font-size:clamp(9px,6.5vmin,18px)}
+.units.five strong{font-size:calc(8vw * var(--scale))}
+.units.five small{font-size:clamp(8px,2.7vw,18px)}
+.backdrop{position:absolute;inset:0;object-fit:cover;width:100%;height:100%;border-radius:var(--radius);opacity:.6;pointer-events:none}
+.regular *{font-weight:400}
+.message{font-size:clamp(12px,4.5vw,22px);overflow-wrap:anywhere;margin:0}
+@media(max-width:245px) and (min-height:132px){
+ .units{flex-wrap:wrap;gap:4px}
+ .units div{flex:1 1 44%;padding:3px;gap:0}
+ .units.five div{flex:1 1 30%}
+ .units small,.units.five small{font-size:10px}
+ .units strong,.units.five strong{font-size:calc(clamp(17px,10vw,23px) * var(--scale))}
+}
+</style>
+</head>
+<body>
+<main aria-label="Time widget"></main>
+<noscript>Enable JavaScript to display this widget.</noscript>
+<script>
+'use strict';
+const main = document.querySelector('main');
+const pad = n => String(n).padStart(2,'0');
+const HOUR = 3600000, DAY = HOUR*24;
+let tick, timer, frame;
+
+function node(parent, tag, value, style) {
+  const el = document.createElement(tag);
+  if (value) el.textContent = value;
+  if (style) el.className = style;
+  parent.append(el);
+  return el;
+}
+function fit() {
+  cancelAnimationFrame(frame);
+  frame = requestAnimationFrame(() => {
+    const w = document.documentElement.clientWidth, h = document.documentElement.clientHeight;
+    if (!w || !h) return;
+    const span = Math.max(main.offsetWidth, 2*main.scrollWidth-main.offsetWidth);
+    const scale = Math.min(1, .94*w/span, .92*h/main.offsetHeight);
+    main.style.transform = 'scale('+scale+')';
+  });
+}
+function makeCalendar(zone) {
+  const fmt = new Intl.DateTimeFormat('en-US',{
+    timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit',
+    hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'
+  });
+  // UTC getters on this object read the chosen zone's calendar fields.
+  const wall = ms => {
+    const p = {};
+    for (const {type,value} of fmt.formatToParts(ms)) p[type] = value;
+    const d = new Date(0);
+    d.setUTCFullYear(+p.year,+p.month-1,+p.day);
+    d.setUTCHours(+p.hour%24,+p.minute,+p.second);
+    return d;
+  };
+  // Try offsets on both sides of a clock change. A gap has no exact match.
+  const resolve = (local, anniversary=false) => {
+    const offsets = new Set([-DAY,0,DAY].map(delta => +wall(local+delta)-(local+delta)));
+    const instants = [...offsets].map(offset => local-offset).sort((a,b)=>a-b);
+    const exact = instants.find(ms => +wall(ms) === local);
+    if (exact !== undefined) return exact;
+    if (anniversary) return instants[instants.length-1];
+    throw new Error('This time is skipped by a clock change. Choose another time.');
+  };
+  return {wall,resolve};
+}
+
+function analog(showNumbers,seconds,style) {
+  const ns = 'http://www.w3.org/2000/svg';
+  const dial = document.createElementNS(ns,'svg');
+  const roman = ['XII','I','II','III','IV','V','VI','VII','VIII','IX','X','XI'];
+  dial.setAttribute('viewBox','-112 -112 224 224');
+  dial.setAttribute('role','img');
+  main.append(dial);
+  const shape = (tag, attrs) => {
+    const el = document.createElementNS(ns,tag);
+    for (const [key,value] of Object.entries(attrs)) el.setAttribute(key,value);
+    dial.append(el);
+    return el;
+  };
+  shape('circle',{r:109, fill:'currentColor','fill-opacity':'.035',stroke:'currentColor','stroke-opacity':'.16'});
+  for (let i=0;i<60;i++) {
+    const major = !(i%5);
+    if (style==='minimal' && !major) continue;
+    shape('line',{x1:0,y1:-101,x2:0,y2:major?-93:-98,
+      stroke:'currentColor','stroke-width':major?2.2:1.1,'stroke-linecap':'round',
+      opacity:major ? .88 : .44, transform:'rotate('+i*6+')'});
+    if (major && showNumbers && (style!=='minimal'||i%15===0)) {
+      const a=i*Math.PI/30;
+      shape('text',{x:78*Math.sin(a),y:5.5-78*Math.cos(a),'text-anchor':'middle',
+        'font-size':style==='roman'?14:16,'font-weight':600,fill:'currentColor'}).textContent=style==='roman'?roman[i/5]:String(i/5 || 12);
+    }
+  }
+  const hand = (length,width,color,tail) => shape('line',{
+    x1:0,x2:0,y1:tail,y2:-length,stroke:color,'stroke-width':width,'stroke-linecap':'round'
+  });
+  const short = hand(48,6.5,'currentColor',8), long = hand(70,4.2,'currentColor',11);
+  const second = seconds && hand(88,1.9,'var(--accent)',19);
+  shape('circle',{r:5,fill:'var(--accent)'});
+  shape('circle',{r:2,fill:'var(--bg)'});
+  return (h,m,s) => {
+    short.setAttribute('transform','rotate('+(30*(h%12)+m/2+s/120)+')');
+    long.setAttribute('transform','rotate('+(6*m+s/10)+')');
+    if (second) second.setAttribute('transform','rotate('+6*s+')');
+    dial.setAttribute('aria-label',pad(h)+':'+pad(m)+(seconds?':'+pad(s):''));
+  };
+}
+
+function wordClock(style) {
+  const lines = ['IT IS A TEN HALF','TWENTY FIVE','QUARTER TO','PAST ONE TWO',
+    'THREE FOUR','FIVE SIX SEVEN','EIGHT NINE','TEN ELEVEN','TWELVE O’CLOCK'];
+  const matrix = node(main,'div','','words '+style);
+  matrix.setAttribute('role','img');
+  const words = [];
+  for (const line of lines) {
+    const row = node(matrix,'div');
+    for (const word of line.split(' ')) words.push(node(row,'span',word));
+  }
+  const dots = node(main,'div','','dots');
+  dots.setAttribute('aria-hidden','true');
+  for (let i=0;i<4;i++) node(dots,'span');
+  const minuteWords = [[],[6],[3],[2,7],[5],[5,6],[4]];
+  let previous;
+  return (h,m) => {
+    if (previous === h*60+m) return;
+    previous = h*60+m;
+    const block=Math.floor(m/5), to=block>6;
+    const hour=((h+Number(to))%12 || 12);
+    const lit=new Set([0,1,...minuteWords[to?12-block:block],9+hour]);
+    lit.add(block===0?22:to?8:9);
+    words.forEach((el,i) => el.classList.toggle('lit',lit.has(i)));
+    [...dots.children].forEach((el,i) => el.classList.toggle('lit',i<m%5));
+    matrix.setAttribute('aria-label',pad(h)+':'+pad(m));
+  };
+}
+
+function clocks(type,zone,calendar,title,flag,size,style,format) {
+  const seconds=flag('seconds',true), h12=flag('h12'), date=flag('date');
+  let update, stamp;
+  const weekday=type==='text' && flag('weekday');
+  const showTime=flag('showTime',true);
+  if (type === 'analog') update=analog(flag('numerals',true),seconds,style);
+  if (type === 'word') update=wordClock(style);
+  if (type === 'text') {
+    const line=node(main,'div',title?title+' ':'','line');
+    line.style.fontSize=size+'px';
+    if (!showTime && !date && !weekday) throw new Error('Choose at least one item to display.');
+    const time=showTime && node(line,'time');
+    update=(h,m,s) => {
+      if (time) time.textContent=pad(h12?h%12||12:h)+':'+pad(m)+(seconds?':'+pad(s):'')+(h12?h>=12?' PM':' AM':'');
+    };
+    if (date||weekday) {
+      if (showTime) line.append(' · ');
+      stamp=node(line,'span');
+    }
+  }
+  if (type === 'digital') {
+    const display=node(main,'div','','digits '+style);
+    display.setAttribute('role','timer');
+    display.style.fontSize=((seconds?17.5:23)*(h12 ? .89 : 1)*(style==='panel' ? .88 : 1))+'vw';
+    const digits=[];
+    for (let i=0;i<(seconds?3:2);i++) {
+      if (i) node(display,'b',':');
+      digits.push(node(display,'span'));
+    }
+    const period=h12 && node(display,'small');
+    update=(h,m,s) => {
+      digits[0].textContent=pad(h12?h%12||12:h);
+      digits[1].textContent=pad(m);
+      if (seconds) digits[2].textContent=pad(s);
+      if (period) period.textContent=h>=12?'PM':'AM';
+    };
+  }
+  if (date && ['analog','digital'].includes(type)) stamp=node(main,'div','','stamp');
+  const dayName = (weekday || type!=='text') && new Intl.DateTimeFormat('en-US',{timeZone:zone,weekday:type==='text'?'long':'short'});
+  const fullDate = stamp && date && new Intl.DateTimeFormat('en-US',{timeZone:zone,month:format==='long'?'long':'short',day:'numeric',year:'numeric'});
+  let minute;
+  return now => {
+    const d=calendar.wall(now);
+    update(d.getUTCHours(),d.getUTCMinutes(),d.getUTCSeconds());
+    if (minute!==Math.floor(now/60000)) {
+      minute=Math.floor(now/60000);
+      if (stamp) {
+        const year=String(d.getUTCFullYear()).padStart(4,'0'), month=pad(d.getUTCMonth()+1), day=pad(d.getUTCDate());
+        const parts=[];
+        if (dayName) parts.push(dayName.format(now));
+        if (fullDate) {
+          if (format==='iso') parts.push([year,month,day].join('-'));
+          else if (format==='us') parts.push([month,day,year].join('/'));
+          else if (format==='uk') parts.push([day,month,year].join('/'));
+          else parts.push(fullDate.format(now));
+        }
+        stamp.textContent=parts.join(', ');
+      }
+      fit();
+    }
+  };
+}
+
+function counter(up,at,calendar,years,secondsOn,layout,finishedMessage) {
+  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(at) || at.startsWith('0000')) throw new Error('Enter a valid date and time.');
+  const start = new Date(at+':00Z');
+  if (!Number.isFinite(+start) || start.toISOString().slice(0,16)!==at) throw new Error('Enter a valid date and time.');
+  const target=calendar.resolve(+start);
+  const row=node(main,'div','','units '+layout+(years && secondsOn?' five':''));
+  row.setAttribute('role','timer');
+  const names=['Days','Hours','Mins','Secs'];
+  if (years) names.unshift('Years');
+  if (!secondsOn) names.pop();
+  const values=names.map(name=>{
+    const unit=node(row,'div'), value=node(unit,'strong');
+    node(unit,'small',name);
+    return value;
+  });
+  const status=node(main,'p','','message');
+  status.setAttribute('role','status');
+  let year, thisYear, lastYear, width;
+  // Count whole calendar anniversaries, using February 28 in common years.
+  const anniversary = y => {
+    const a=new Date(+start);
+    a.setUTCFullYear(y);
+    if (a.getUTCMonth()!==start.getUTCMonth()) a.setUTCDate(0);
+    return calendar.resolve(+a,true);
+  };
+  return now => {
+    const before=up && now<target, finished=!up && now>=target;
+    let since=target, wholeYears=0;
+    if (years && !before) {
+      const current=calendar.wall(now).getUTCFullYear();
+      if (current!==year) {
+        year=current;
+        thisYear=anniversary(year);
+        lastYear=year>start.getUTCFullYear()?anniversary(year-1):target;
+      }
+      since=now<thisYear?lastYear:thisYear;
+      wholeYears=year-start.getUTCFullYear()-Number(now<thisYear);
+    }
+    // With seconds hidden, show one minute until the final minute has elapsed.
+    const step=secondsOn?1:60;
+    const seconds=Math.max(0,up?Math.floor((now-since)/1000):step*Math.ceil((target-now)/(1000*step)));
+    const parts=[Math.floor(seconds/86400),Math.floor(seconds/3600)%24,Math.floor(seconds/60)%60,seconds%60];
+    if (years) parts.unshift(wholeYears);
+    if (!secondsOn) parts.pop();
+    parts.forEach((value,i)=>{
+      const s=pad(value);
+      if (values[i].textContent===s) return;
+      values[i].textContent=s;
+      if (s.length>2) values[i].style.fontSize='calc('+(years?20:26)/s.length+'vw * var(--scale))';
+      else values[i].style.removeProperty('font-size');
+    });
+    const message=before?'Not started yet':finished?finishedMessage:'';
+    if (status.textContent!==message || width!==String(parts[0]).length) {
+      width=String(parts[0]).length;
+      status.textContent=message;
+      status.hidden=!message;
+      fit();
+    }
+  };
+}
+
+function schedule() {
+  clearTimeout(timer);
+  if (!tick || document.hidden) return;
+  const now=Date.now();
+  tick(now);
+  timer=setTimeout(schedule,1000-(now%1000)+10);
+}
+function render() {
+  const q=new URLSearchParams(location.hash.slice(1));
+  const color=(key,fallback)=>/^#[\da-f]{6}$/i.test(q.get(key))?q.get(key):fallback;
+  const number=(key,min,max,fallback)=>{
+    const n=Number(q.get(key));
+    return q.has(key) && Number.isInteger(n) && n>=min && n<=max?n:fallback;
+  };
+  const flag=(key,defaultOn=false)=>q.has(key)?q.get(key)==='1':defaultOn;
+  const type=['analog','digital','text','word','countdown','count-up'].includes(q.get('type'))?q.get('type'):'digital';
+  const title=Array.from((q.get('title')||'').trim()).slice(0,60).join('');
+  const zone=q.get('zone') && q.get('zone')!=='local'?q.get('zone'):undefined;
+  const choice=(key,list,fallback)=>list.includes(q.get(key))?q.get(key):fallback;
+  const theme=choice('style',['roman','minimal','compact','panel'],'classic');
+  const layout=choice('layout',['plain','stacked'],'cards');
+  const format=choice('format',['long','iso','us','uk'],'short');
+  const finishedMessage=Array.from((q.get('finish')||'').trim()).slice(0,60).join('') || 'Time’s up!';
+  const style=document.body.style;
+  const isCounter=type==='countdown'||type==='count-up';
+  style.setProperty('--box',color('box','#e3edfa'));
+  main.style.fontStyle=isCounter && flag('italic')?'italic':'normal';
+  main.classList.toggle('regular',isCounter && !flag('bold',true));
+  main.style.setProperty('--scale', isCounter?number('scale',50,150,100)/100:1);
+  style.setProperty('--bg',color('bg','#f4f8ff'));
+  style.setProperty('--fg',color('fg','#10264b'));
+  style.setProperty('--accent',color('accent','#0966c8'));
+  style.setProperty('--radius',number('radius',0,40,14)+'px');
+  style.fontFamily=q.get('font')==='serif'?'Georgia,serif':q.get('font')==='mono'?'ui-monospace,monospace':'Arial,sans-serif';
+  clearTimeout(timer);
+  tick=null;
+  document.querySelector('.backdrop')?.remove();
+  main.replaceChildren();
+  if (title && type!=='text') node(main,'div',title,'caption').dir='auto';
+  let error='';
+  try {
+    if (isCounter && q.get('image')) {
+      const input=q.get('image');
+      const problem='Choose an HTTPS image URL without credentials.';
+      if (input.length>2048 || !/^https:\/\//i.test(input)) throw new Error(problem);
+      let url;
+      try { url=new URL(input); } catch { throw new Error(problem); }
+      if (url.protocol!=='https:' || url.username || url.password) throw new Error(problem);
+      const img=new Image();
+      img.className='backdrop';
+      img.alt='';
+      img.referrerPolicy='no-referrer';
+      img.onerror=()=>img.remove();
+      img.src=url.href;
+      main.before(img);
+    }
+    const calendar=makeCalendar(zone);
+    tick=isCounter
+      ?counter(type==='count-up',q.get('at')||'',calendar,type==='count-up' && flag('years'),flag('seconds',true),layout,finishedMessage)
+      :clocks(type,zone,calendar,title,flag,number('size',10,40,16),theme,format);
+    schedule();
+  } catch (e) {
+    tick=null;
+    error=e instanceof RangeError?'Choose a valid time zone.':e.message;
+    node(main,'p',error,'message').setAttribute('role','alert');
+  }
+  fit();
+  // Only the same-origin widget editor needs validation feedback.
+  try {
+    if (window.parent!==window && location.origin===parent.location.origin) {
+      parent.postMessage({type:'wdt-widget',error,hash:location.hash},location.origin);
+    }
+  } catch { /* A cross-origin embed runs independently. */ }
+}
+window.addEventListener('hashchange',render);
+window.addEventListener('resize',fit);
+window.addEventListener('pageshow',schedule);
+document.addEventListener('visibilitychange',schedule);
+render();
+</script>
+</body>
+</html>

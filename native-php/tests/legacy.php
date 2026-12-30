@@ -78,13 +78,15 @@ require_once __DIR__ . '/../app/Legacy.php';
         $check('time/regions/'.$region, '/'.$region);
         $check($region, null);
     }
-    foreach (['date-calculator','business-days','time-difference','age-calculator','countdown','days-until',
+    foreach (['date-calculator','business-days','time-difference','age-calculator','days-until',
               'day-of-week','days-in-month','weeks-in-year','weeks-and-days-ago'] as $tool) {
         $check('calculators/'.$tool, '/'.$tool);
         $check($tool, null);
     }
     $check('time-difference-calculator', '/time-difference', 308);
-    $check('countdown-timer', '/countdown', 308);
+    $check('countdown', '/countdown-timer');
+    $check('calculators/countdown', '/countdown-timer');
+    $check('countdown-timer', null);
     $check('time-zone-converter', '/timezone-converter');
     $check('calculators/timezone-converter', '/timezone-converter');
     foreach (['', '0-days-ago', '1-days-ago', '01-hour-ago', '2-day-from-today',

@@ -21,9 +21,8 @@
 .holiday-list li>div{margin-top:auto;padding-top:.6rem;border-top:1px solid #e2eaf3;gap:.35rem}
 .holiday-count{border-radius:1rem;background:#e6f1ff;padding:.2rem .55rem;color:#0857a5;font-size:.86rem;font-weight:600;line-height:1.3}
 .holiday-today .holiday-count{color:#fff;background:#085eb5}
-.holiday-board [data-holiday-more]{display:block;margin:1.15rem auto .7rem;color:#0759ac;background:white;border-color:#98bde4}
-.holiday-board [data-holiday-more]:hover{background:#ebf5ff}
-.holiday-board [data-holiday-more][hidden]{display:none}
+/* Keep every holiday searchable while deferring offscreen card layout. */
+.holiday-list li{content-visibility:auto;contain-intrinsic-block-size:auto 11rem}
 .holiday-source{margin-top:1rem;line-height:1.5}
 @media(max-width:1350px){
  .holiday-list{grid-template-columns:repeat(2,minmax(0,1fr))}

@@ -9,12 +9,12 @@ final class Legacy
 {
     private const ALIASES = [
         'time-difference-calculator' => ['/time-difference', 308],
-        'countdown-timer' => ['/countdown', 308],
+        'countdown' => ['/countdown-timer', 301],
         'calculators/date-calculator' => ['/date-calculator', 301],
         'calculators/business-days' => ['/business-days', 301],
         'calculators/time-difference' => ['/time-difference', 301],
         'calculators/age-calculator' => ['/age-calculator', 301],
-        'calculators/countdown' => ['/countdown', 301],
+        'calculators/countdown' => ['/countdown-timer', 301],
         'calculators/days-until' => ['/days-until', 301],
         'calculators/day-of-week' => ['/day-of-week', 301],
         'calculators/days-in-month' => ['/days-in-month', 301],
