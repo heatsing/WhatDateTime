@@ -135,7 +135,6 @@
     field('fromZone').value = defaultFrom;
     field('toZone').value = defaultTo;
     field('occurrence').value = 'earlier';
-    details.open = false;
     syncPair();
     convert('live');
   });
@@ -177,7 +176,10 @@
     cancel();
     copyButton.disabled = true;
     if (field('time').validity.valid) delay = setTimeout(() => convert('custom'),350);
-    else status.textContent = 'Enter a complete time.';
+    else {
+      output.hidden = details.hidden = true;
+      status.textContent = 'Enter a complete time.';
+    }
   });
   calendar.parentElement.hidden = false;
   calendar.addEventListener('click', () => {

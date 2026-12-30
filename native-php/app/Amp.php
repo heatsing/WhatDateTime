@@ -87,15 +87,14 @@ nav,main,footer{width:60%;margin-inline:auto}
 nav,footer{display:flex;align-items:center;gap:.65rem 1.25rem;flex-wrap:wrap;font-size:16px}
 nav{min-height:68px;position:relative}
 nav a{text-decoration:none}
-nav details{padding:0;border:0}
+nav details{position:relative;padding:0;border:0}
 nav summary{font-weight:700;line-height:44px;color:#10294a}
 nav summary{list-style:none}
 nav summary::after{content:"";display:inline-block;margin-left:6px;vertical-align:middle;border:4px solid transparent;border-bottom:0;border-top-color:currentColor}
 nav details[open] summary::after{transform:rotate(180deg)}
-nav .tool-dropdown{left:0;right:0}
-.tool-dropdown{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;position:absolute;top:100%;z-index:15;max-height:72vh;overflow:auto;padding:10px;background:#fff;border:1px solid #d3e1f1;border-radius:9px;box-shadow:0 10px 28px #10264b1c;font-size:15px;line-height:1.35;overflow-wrap:anywhere}
-.tool-dropdown strong{display:block;padding:9px 8px;font-size:14px;color:#075bb4;background:#eff6fe;border-radius:5px}
-.tool-dropdown a{display:flex;align-items:center;min-height:44px;padding:8px;border-radius:5px;color:#10294a}
+.tool-dropdown{position:absolute;top:100%;left:0;width:15rem;z-index:15;max-height:72vh;overflow:auto;padding:6px;background:#fff;border:1px solid #d3e1f1;border-radius:9px;box-shadow:0 10px 28px #10264b1c;font-size:15px;line-height:1.35;overflow-wrap:anywhere}
+.tool-dropdown a{display:flex;align-items:center;min-height:44px;padding:9px 12px;border-radius:5px;color:#10294a}
+nav details:not(:first-of-type) .tool-dropdown{left:auto;right:0}
 .tool-dropdown a:hover,.tool-dropdown a:focus-visible{background:#eef6fd;color:#075bb4}
 .brand{font-size:18px;font-weight:700;color:#10294a;margin-right:auto;letter-spacing:-.025em}
 main{padding-block:30px}
@@ -159,21 +158,17 @@ details{border-bottom:1px solid #d3e1f1;padding:14px 0}
 summary{cursor:pointer;font-weight:600}
 table{border-collapse:collapse;width:100%;font-size:16px;table-layout:fixed}
 td,th{padding:8px;text-align:left;border-bottom:1px solid #d3e1f1}
-/* AMP allows several panels to stay open. Give each one its own space. */
+/* Native AMP details can be open together. Stack their lists in document order. */
 @media(min-width:901px){
- nav:has(details[open]~details[open]) .tool-dropdown{grid-template-columns:minmax(0,1fr)}
- nav details[open]:has(~details[open]) .tool-dropdown{right:50%}
- nav details[open]~details[open] .tool-dropdown{left:50%}
- nav:has(details[open]+details[open]+details[open]) details:first-of-type .tool-dropdown{right:66.6667%}
- nav:has(details[open]+details[open]+details[open]) details:nth-of-type(2) .tool-dropdown{left:33.3333%;right:33.3333%}
- nav:has(details[open]+details[open]+details[open]) details:last-of-type .tool-dropdown{left:66.6667%}
+ nav:has(details[open]~details[open]){display:grid;grid-template-columns:minmax(0,1fr);gap:0;padding-block:6px}
+ nav:has(details[open]~details[open]) .tool-dropdown{position:static;width:100%;max-height:none;border:0;box-shadow:none}
 }
 @media(max-width:900px){
  .cities{grid-template-columns:minmax(0,1fr)}
  nav{display:grid;grid-template-columns:minmax(0,1fr);gap:0;padding-block:6px;font-size:15px}
  nav summary{display:flex;align-items:center;justify-content:space-between}
  nav .brand{line-height:38px}
- nav .tool-dropdown{position:static;grid-template-columns:minmax(0,1fr);padding:5px;border:0;box-shadow:none;max-height:none}
+ nav .tool-dropdown{position:static;width:100%;padding:0;border:0;box-shadow:none;max-height:none}
 }
 @media(max-width:640px){
  .grid,.tzc-cities,.tzc-shortcuts{grid-template-columns:minmax(0,1fr)}

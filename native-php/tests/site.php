@@ -263,6 +263,7 @@ foreach (['/', '/?amp=1'] as $url) {
     expect(count($calculators)===8, "$url calculator count");
     foreach ([$calculators,$timeTools,$calendarTools] as $i=>$targets) {
         preg_match_all('~<a href="([^"]+)">([^<]+)</a>~', $menus[2][$i], $entries);
+        expect(!str_contains($menus[2][$i],'<strong>') && substr_count($menus[2][$i],'<div')===1, "$url flat menu for ".$menus[1][$i]);
         sort($entries[1]);
         sort($targets);
         expect($entries[1]===$targets, "$url incorrect targets under ".$menus[1][$i]);
@@ -346,9 +347,22 @@ foreach (['POST','GET'] as $method) {
     expect(str_contains($html, 'data-answer>'.$businessAnswer.'<'), "$method business result");
 }
 
+$checkSidebar = static function(string $html): void {
+    preg_match('~<aside class="age-side"[^>]*>(.*?)</aside>~s', $html, $sidebar);
+    expect(substr_count($html, 'Other Date Tools')===1 && str_contains($sidebar[1] ?? '', 'Other Date Tools'),
+        'Related tools belong in the sidebar exactly once');
+    expect(substr_count($sidebar[1] ?? '', '<a href="/calculators/')===4, 'Four related tools in the sidebar');
+};
+[, $converter] = request('/timezone-converter?calculate=1&year=2026&month=12&day=28&time=15%3A00&fromZone=America%2FNew_York&toZone=Europe%2FLondon');
+$checkSidebar($converter);
+expect((bool)preg_match('~<section class="tzc-details"[^>]*>(.*?)</section>~s',$converter,$hourly)
+    && !str_contains($hourly[0],'hidden') && !str_contains($hourly[1],'<summary>')
+    && str_contains($hourly[1],'24-hour conversion table') && substr_count($hourly[1],'<tr>')===25,
+    'Hourly table is visible without a click and includes 24 rows on an ordinary day');
 $agePath = '/calculators/age-calculator';
 $today = gmdate('Y-m-d');
 [$headers, $form] = request($agePath, production: true);
+$checkSidebar($form);
 expect(!str_contains($headers['x-robots-tag'] ?? '', 'noindex') && str_contains($form, 'name="robots" content="index,'),
     'The main age calculator must remain indexable');
 expect((bool)preg_match('~<form[^>]*id="age-form"[^>]*method="post"[^>]*action="'.$agePath.'"~', $form), 'Age form POST');
@@ -384,6 +398,7 @@ $submitAge = static function (array $input, string $method = 'POST') use ($agePa
 $example = ['birthYear'=>1990, 'birthMonth'=>3, 'birthDay'=>15, 'asof'=>'2026-12-30'];
 $handoff = ['calculate'=>1, 'wdt_action'=>'calculate', 'tool'=>'age', 'mode'=>'custom'] + $example;
 foreach (['POST'=>$submitAge($example), 'AMP'=>$submitAge($handoff, 'GET')] as $variant => $result) {
+    $checkSidebar($result);
     preg_match('~<main\b[^>]*>(.*?)</main>~s', $result, $main);
     $text = preg_replace('~(?:<[^>]+>|\s)+~', ' ', $main[1] ?? '');
     foreach (['Born March 15, 1990', '36 years 9 months 15 days', 'Total Days 13,439', '75 Days Until Birthday',

@@ -133,3 +133,18 @@
   .age-questions summary,.age-questions p{padding:10px 8px}
   .age-layout .age-card{box-shadow:none}
 }
+
+/* Age and time zone pages place related tools after the sidebar shortcuts. */
+.age-side .age-links{padding-top:4px}
+.age-side .age-links>div{grid-template-columns:minmax(0,1fr);margin-top:10px;gap:8px}
+.age-side .age-links a{grid-template-columns:24px minmax(0,1fr);gap:3px 9px;text-align:left;padding:12px 10px}
+.age-side .age-links svg{grid-row:span 2;width:23px;height:23px;margin:0}
+.age-side .age-links strong{color:var(--blue);font-size:.98rem}
+.age-side .age-links small{font-size:.88rem;padding:0}
+.age-side .age-links a:is(:hover,:focus-visible){background:#edf5ff;border-color:var(--blue)}
+@container page (min-width:600px) and (max-width:750px){
+  .age-layout[data-tools-side]{grid-template-columns:minmax(0,1fr) 184px}
+  .age-layout[data-tools-side] .age-side{grid-template-columns:minmax(0,1fr)}
+  .age-layout[data-tools-side] .age-totals{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .age-layout[data-tools-side] .age-totals .age-card{grid-column:auto}
+}

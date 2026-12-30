@@ -32,36 +32,26 @@ final class Site
     {
         return [
             'Calculators'=>[
-                'Date Intervals'=>[
-                    '/calculators/date-calculator'=>'Date Calculator',
-                    '/calculators/time-difference'=>'Days Between Dates',
-                    '/calculators/business-days'=>'Business Days Calculator',
-                    '/calculators/weeks-and-days-ago'=>'Weeks and Days Ago',
-                ],
-                'Age & Events'=>[
-                    '/calculators/age-calculator'=>'Age Calculator',
-                    self::modePath('anniversary')=>self::MODES['anniversary']['h1'],
-                    '/calculators/half-birthday'=>'Half Birthday Calculator',
-                    '/calculators/days-until'=>'Days Until Date',
-                ],
+                '/calculators/date-calculator'=>'Date Calculator',
+                '/calculators/time-difference'=>'Days Between Dates',
+                '/calculators/business-days'=>'Business Days Calculator',
+                '/calculators/weeks-and-days-ago'=>'Weeks and Days Ago',
+                '/calculators/age-calculator'=>'Age Calculator',
+                self::modePath('anniversary')=>self::MODES['anniversary']['h1'],
+                '/calculators/half-birthday'=>'Half Birthday Calculator',
+                '/calculators/days-until'=>'Days Until Date',
             ],
             'Time & Date'=>[
-                ''=>[
-                    '/timezone-converter'=>'Time Zone Converter',
-                    '/calculators/countdown'=>'Countdown Timer',
-                ],
+                '/timezone-converter'=>'Time Zone Converter',
+                '/calculators/countdown'=>'Countdown Timer',
             ],
             'Calendar'=>[
-                'Dates & Months'=>[
-                    '/calculators/calendar'=>'Monthly Calendar',
-                    '/calculators/day-of-week'=>'Day of the Week',
-                    '/calculators/days-in-month'=>'Days in a Month',
-                ],
-                'Weeks & Years'=>[
-                    self::modePath('week-number')=>self::MODES['week-number']['h1'],
-                    '/calculators/weeks-in-year'=>'Weeks in a Year',
-                    self::modePath('leap-year')=>self::MODES['leap-year']['h1'],
-                ],
+                '/calculators/calendar'=>'Monthly Calendar',
+                '/calculators/day-of-week'=>'Day of the Week',
+                '/calculators/days-in-month'=>'Days in a Month',
+                self::modePath('week-number')=>self::MODES['week-number']['h1'],
+                '/calculators/weeks-in-year'=>'Weeks in a Year',
+                self::modePath('leap-year')=>self::MODES['leap-year']['h1'],
             ],
         ];
     }

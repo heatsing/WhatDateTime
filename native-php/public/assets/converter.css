@@ -35,9 +35,10 @@
 .tzc-face small{margin-top:4px}
 .tzc-arrow{font:1.8rem/1 Arial,sans-serif;align-self:center}
 .tzc-extras [role=status]{flex-basis:100%;text-align:center;color:var(--muted);font-size:.93rem}
-.tzc .tzc-details{border-block:1px solid var(--line);padding:10px 0}
-.tzc .tzc-details summary{min-height:24px}
-.tzc-details table{font-size:.96rem;margin-top:.65rem}
+.tzc-details .table-scroll{margin-top:.75rem;border:1px solid var(--line);border-radius:7px;background:white}
+.tzc-details table{width:100%;margin:0;font-size:.96rem;font-variant-numeric:tabular-nums}
+.tzc-details tbody tr:nth-child(even){background:#f6f9fe}
+.tzc-details tbody tr:last-child td{border-bottom:0}
 .tzc-details th,.tzc-details td{padding:.6em .75em;text-align:left}
 .tzc-details th{background:#edf5ff}
 @container zones (max-width:560px){
@@ -57,7 +58,7 @@
  .tzc .tzc-actions select{width:100%;text-align:center}
  .tzc .tzc-details table,.tzc .tzc-details tbody,.tzc .tzc-details tr,.tzc .tzc-details td{display:block}
  .tzc .tzc-details thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
- .tzc .tzc-details tr{border-bottom:1px solid var(--line);padding:6px 0}
+ .tzc .tzc-details tr{border-bottom:1px solid var(--line);padding:6px 10px}
  .tzc .tzc-details tr:last-child{border:none}
  .tzc .tzc-details td{padding:.24rem 0;white-space:normal;overflow-wrap:anywhere;border:none}
  .tzc .tzc-details td::before{content:"From ";color:var(--muted);font-weight:600}

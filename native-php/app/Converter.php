@@ -293,10 +293,10 @@ final class Converter
             </form>
             <span role="status"></span>
           </div>
-          <details class="tzc-details" <?= $error !== '' ? 'hidden' : '' ?>>
-            <summary>24-hour conversion table</summary>
+          <section class="tzc-details" aria-labelledby="tzc-hourly-title" <?= $error !== '' ? 'hidden' : '' ?>>
+            <h2 id="tzc-hourly-title">24-hour conversion table</h2>
             <?= View::table($state['table'], ['From', 'To']) ?>
-          </details>
+          </section>
           <script type="application/json" data-tzc-start><?= json_encode(['names'=>$zones,'cityIds'=>$cityIds,'aliasZones'=>$aliasZones,'copy'=>$state['copyText'],'defaultFrom'=>$defaults['fromZone'],'defaultTo'=>$defaults['toZone']], JSON_HEX_TAG | JSON_HEX_AMP | JSON_THROW_ON_ERROR) ?></script>
         </section>
         <?php
