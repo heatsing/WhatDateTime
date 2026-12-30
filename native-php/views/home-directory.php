@@ -13,7 +13,7 @@ $directory = [
         '/oceania'=>'Oceania',
     ],
     'Calculators'=>$menus['Calculators'],
-    'Time & Date'=>$menus['Time & Date'],
+    'Date Tools'=>$menus['Date Tools'],
     'Calendar'=>$menus['Calendar'] + ['/holidays'=>'Holidays'],
 ];
 ?>

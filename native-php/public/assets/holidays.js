@@ -7,6 +7,9 @@
   const list = board.querySelector('.holiday-list');
   const status = board.querySelector('.holiday-status');
   const share = board.querySelector('[data-holiday-share]');
+  const monthDisplay = new Intl.DateTimeFormat('en-US', {
+    month:'long', year:'numeric', timeZone:'UTC'
+  });
   const display = new Intl.DateTimeFormat('en-US', {
     weekday:'short', month:'short', day:'numeric', year:'numeric', timeZone:'UTC'
   });
@@ -36,7 +39,8 @@
     const footer = element('div');
     const time = element('time', display.format(Date.parse(date)));
     time.dateTime = date;
-    const countdown = gap === 0 ? 'Today' : 'in ' + gap + (gap === 1 ? ' day' : ' days');
+    const duration = Math.abs(gap) + (Math.abs(gap) === 1 ? ' day' : ' days');
+    const countdown = gap === 0 ? 'Today' : gap < 0 ? duration + ' ago' : 'in ' + duration;
     footer.append(time, element('span', countdown, 'holiday-count'));
     item.append(place, element('h3', names[index]), footer);
     return item;
@@ -46,8 +50,12 @@
     board.querySelector('[data-holiday-date]').textContent = display.format(Date.parse(today)) + ' · Your local date';
     // Reuse the server-rendered calendar when the local date matches UTC.
     if (today === renderedDate && country.value === renderedCountry) return;
-    const matches = days.filter(([date, code]) => date >= today && (!country.value || code === country.value));
+    const month = today.slice(0, 7);
+    board.querySelector('#holiday-heading').textContent = monthDisplay.format(Date.parse(today));
+    const matches = days.filter(([date, code]) =>
+      date.slice(0, 7) === month && (!country.value || code === country.value));
     list.replaceChildren(...matches.map(card));
+    list.dataset.date = today;
     renderedDate = today;
     renderedCountry = country.value;
     board.querySelector('.holiday-empty').hidden = matches.length > 0;
@@ -57,7 +65,12 @@
     country.value = Object.hasOwn(countries, code) ? code : '';
     refresh();
   }
+  let midnight;
   function updateDate() {
+    clearTimeout(midnight);
+    const now = new Date();
+    const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+    midnight = setTimeout(updateDate, tomorrow - now);
     const next = localDate();
     if (next === today) return;
     today = next;
@@ -84,5 +97,5 @@
   window.addEventListener('hashchange', fromLink);
   window.addEventListener('pageshow', updateDate);
   document.addEventListener('visibilitychange', updateDate);
-  setInterval(updateDate, 30000);
+  updateDate();
 })();

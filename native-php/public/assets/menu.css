@@ -10,7 +10,7 @@ header .nav-group{position:relative;margin:0;border:0;padding:0;--nav-inset:12px
   content:"";width:7px;height:7px;border:solid currentColor;border-width:0 1.6px 1.6px 0;
   transform:translateY(-2px) rotate(45deg);opacity:.76
 }
-.nav-group[open]>summary::after,.date-tools-menu[open]>summary::after{transform:translateY(2px) rotate(225deg)}
+.nav-group[open]>summary::after{transform:translateY(2px) rotate(225deg)}
 .nav-group[open]>summary,.nav-group summary:hover,header .nav-link:hover{background:#eaf3ff;color:#0759af}
 .nav-group :is(summary,a):focus-visible{outline:2px solid #2175c8;outline-offset:-2px}
 .tool-dropdown{
@@ -24,11 +24,7 @@ header .nav-group{position:relative;margin:0;border:0;padding:0;--nav-inset:12px
   display:flex;align-items:center;min-height:42px;padding:9px 12px 9px calc(var(--nav-inset) - 1px);
   border-radius:6px;color:#173253;font-weight:500;text-decoration:none;overflow-wrap:anywhere
 }
-.nav-group:nth-last-of-type(3) .tool-dropdown{width:15.5rem}
-.date-tools-menu{margin:0;border:0;border-top:1px solid #e6edf5;padding:0}
-.date-tools-menu summary{justify-content:space-between;color:#173253;font-size:.95rem;padding-left:calc(var(--nav-inset) - 1px)}
-.date-tools-menu a{color:#0759af}
-.date-tools-menu a[href="/analog-clock-widget"]{border-top:1px solid #e6edf5}
+.tool-dropdown a[href="/analog-clock-widget"]{border-top:1px solid #e6edf5}
 .nav-group:last-of-type .tool-dropdown{width:calc(100% + 3.45rem + 2 * var(--nav-inset))}
 .tool-dropdown a:has(.zone-name){
   display:grid;grid-template-columns:minmax(0,1fr);gap:2px;
@@ -37,11 +33,23 @@ header .nav-group{position:relative;margin:0;border:0;padding:0;--nav-inset:12px
 .zone-name{font-size:.89rem;line-height:1.25;font-weight:400;color:#455d79;text-wrap:balance}
 .tool-dropdown a:is(:hover,:focus-visible){background:#edf5ff;color:#0056ac;text-decoration:none}
 .tool-dropdown a:is(:hover,:focus-visible) .zone-name{color:inherit}
+@media(min-width:1025px){
+  /* Equal space on both sides centers the links independently of the wordmark. */
+  header .topbar,header>nav{
+    display:grid;grid-template-columns:minmax(max-content,1fr) max-content minmax(0,1fr);column-gap:4px
+  }
+  header .topbar .wordmark,header .brand{
+    justify-self:start;margin-inline:0;white-space:nowrap;font-size:clamp(1.04rem,1.45vw,1.3rem)
+  }
+  header #main-menu,.amp-menu{
+    display:flex;align-items:center;margin-inline:0;gap:clamp(0px,2vw - 24px,4px)
+  }
+  header .nav-group,header .nav-link{--nav-inset:clamp(3px,2.4vw - 22px,12px)}
+  .nav-link,.nav-group summary{font-size:clamp(.875rem,1.18vw,1rem);gap:clamp(.32rem,1vw - 5px,.55rem)}
+}
 @media(min-width:1025px) and (max-width:1200px){
-  header .nav-group,header .nav-link{--nav-inset:5px}
   .nav-group:nth-last-of-type(2) .tool-dropdown{width:14.8rem}
   .nav-group:last-of-type .tool-dropdown{width:calc(100% + 3rem + 2 * var(--nav-inset))}
-  .nav-link,.nav-group summary{font-size:.91rem;gap:.4rem}
 }
 @media(max-width:1024px){
   .nav-group summary{justify-content:space-between;min-height:46px}
@@ -51,7 +59,6 @@ header .nav-group{position:relative;margin:0;border:0;padding:0;--nav-inset:12px
     position:static;width:100%;max-height:none;overflow:visible;
     padding:3px 0 0;border:0;box-shadow:none
   }
-  .date-tools-menu summary{padding-left:var(--nav-inset)}
   .tool-dropdown a{min-height:44px;padding:9px var(--nav-inset);font-size:.95rem}
 }
 header .nav-link,header .nav-link:hover{text-decoration:none}

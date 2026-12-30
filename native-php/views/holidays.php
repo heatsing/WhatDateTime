@@ -5,8 +5,8 @@ namespace WhatDateTime;
     $data = json_decode(file_get_contents(__DIR__.'/../data/holidays.json'), true, 16, JSON_THROW_ON_ERROR);
     $today = new \DateTimeImmutable('today', new \DateTimeZone('UTC'));
     $iso = $today->format('Y-m-d');
-    $lastYear = $data['years'][1];
-    $upcoming = array_filter($data['days'], static fn(array $row): bool => $row[0] >= $iso);
+    $month = $today->format('Y-m-');
+    $holidays = array_filter($data['days'], static fn(array $row): bool => str_starts_with($row[0], $month));
 ?>
 <section class="holiday-board" aria-labelledby="holiday-heading">
  <?php if (!$amp): ?>
@@ -24,23 +24,25 @@ namespace WhatDateTime;
  <p class="holiday-status" role="status"></p>
  <?php endif; ?>
  <div class="holiday-heading">
-  <h2 id="holiday-heading">Today and upcoming</h2>
+  <h2 id="holiday-heading"><?=$today->format('F Y')?></h2>
   <p data-holiday-date><?=$today->format('D, M j, Y')?> · UTC</p>
  </div>
  <ol class="holiday-list" data-date="<?=$iso?>">
- <?php foreach ($upcoming as [$day,$code,$index]):
+ <?php foreach ($holidays as [$day,$code,$index]):
     $date = Calculator::calendar($day);
-    $days = (int)$today->diff($date)->days;
+    $days = (int)$today->diff($date)->format('%r%a');
+    $duration = abs($days).(abs($days)===1?' day':' days');
+    $label = $days===0 ? 'Today' : ($days<0 ? $duration.' ago' : 'in '.$duration);
  ?>
   <li data-country="<?=$code?>"<?=$days===0?' class="holiday-today"':''?>>
    <p class="holiday-country"><span aria-hidden="true">&#<?=127397+ord($code[0])?>;&#<?=127397+ord($code[1])?>;</span><?=h($data['countries'][$code])?></p>
    <h3><?=h($data['names'][$index])?></h3>
    <div><time datetime="<?=$day?>"><?=$date->format('D, M j, Y')?></time>
-    <span class="holiday-count"><?=$days===0?'Today':('in '.$days.($days===1?' day':' days'))?></span></div>
+    <span class="holiday-count"><?=$label?></span></div>
   </li>
  <?php endforeach; ?>
  </ol>
- <p class="holiday-empty"<?=$upcoming?' hidden':''?>>No more public holidays are listed through December <?=$lastYear?>.</p>
+ <p class="holiday-empty" role="status"<?=$holidays?' hidden':''?>>No public holidays are listed for this month.</p>
  <?php if (!$amp): ?>
  <script type="application/json" data-holidays><?=jsonForPage($data)?></script>
  <?php else: ?>

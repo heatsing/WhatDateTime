@@ -153,15 +153,14 @@ summary{cursor:pointer;font-weight:600}
 table{border-collapse:collapse;width:100%;font-size:16px;table-layout:fixed}
 td,th{padding:8px;text-align:left;border-bottom:1px solid #d3e1f1}
 /* Native AMP details can be open together. Stack their lists in document order. */
-@media(min-width:1025px) and (max-width:1200px){
- nav{gap:0;font-size:15px}
-}
 @media(min-width:1025px){
  nav:has(details[open]~details[open]){display:grid;grid-template-columns:minmax(0,1fr);gap:0;padding-block:6px}
+ nav:has(details[open]~details[open]) .amp-menu{display:contents}
  nav:has(details[open]~details[open]) .tool-dropdown{position:static;width:100%;max-height:none;border:0;box-shadow:none}
- nav:has(details[open]~details[open]) .tool-dropdown :is(a,.date-tools-menu summary){padding-left:var(--nav-inset)}
+ nav:has(details[open]~details[open]) .tool-dropdown a{padding-left:var(--nav-inset)}
 }
 @media(max-width:1024px){
+ .amp-menu{display:contents}
  .cities{grid-template-columns:minmax(0,1fr)}
  nav{display:grid;grid-template-columns:minmax(0,1fr);gap:0;padding-block:6px;font-size:15px}
  nav summary{display:flex;align-items:center;justify-content:space-between}
@@ -194,7 +193,9 @@ td,th{padding:8px;text-align:left;border-bottom:1px solid #d3e1f1}
 <body>
 <header><nav aria-label="Main navigation">
 <a href="/?amp=1" class="brand">WhatDateTime</a>
+<div class="amp-menu">
 <?php $ampMenu = true; require __DIR__.'/../views/calculator-menu.php'; ?>
+</div>
 </nav></header>
 <main>
 <h1><?= self::e($page['h1']) ?></h1>

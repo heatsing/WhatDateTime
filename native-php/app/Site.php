@@ -49,7 +49,7 @@ final class Site
                 self::modePath('anniversary')=>self::MODES['anniversary']['h1'],
                 '/days-until'=>'Days Until Date',
             ],
-            'Time & Date'=>[
+            'Date Tools'=>[
                 '/countries'=>'World Clock',
                 '/online-timer'=>'Online Timer',
                 '/countdown-timer'=>'Countdown Timer',

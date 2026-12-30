@@ -146,7 +146,7 @@ foreach ($expected as $path) {
         expect(substr_count($html,'class="home-directory"')===1 && substr_count($main,'id="all-tools"')===1, "$url one tool directory");
         $directory = explode('class="home-directory"', $main, 2)[1] ?? '';
         preg_match_all('~<h2>([^<]+)</h2>~', $directory, $sections);
-        expect($sections[1]===['Time Zones','Calculators','Time &amp; Date','Calendar'] &&
+        expect($sections[1]===['Time Zones','Calculators','Date Tools','Calendar'] &&
             substr_count($directory,'<li>')===32 && !str_contains($directory,'class="wdt-faq"'), "$url four groups above footer");
         foreach ($expected as $href) {
             if (str_ends_with($href,'-widget') || in_array($href,$toolPaths,true) || in_array($href,['/calendar','/countries','/time-zone-map','/holidays','/online-timer'],true) || in_array(substr($href,1),$regions,true)) {
@@ -180,10 +180,12 @@ foreach ($expected as $path) {
             expect(str_contains($html,'id="holiday-country"')===!$amp, "$url holiday filter");
             $days = json_decode(file_get_contents($dir.'/data/holidays.json'), true, 16, JSON_THROW_ON_ERROR)['days'];
             $today = gmdate('Y-m-d');
-            $upcoming = array_filter($days, static fn($row) => $row[0] >= $today);
+            $month = substr($today,0,7);
+            $monthly = array_filter($days, static fn($row) => substr($row[0],0,7)===$month);
             preg_match_all('~<li data-country="([A-Z]+)"[^>]*>.*?<time datetime="([0-9-]+)">~s', $html, $holidayList);
-            expect($holidayList[1]===array_column($upcoming,1) && $holidayList[2]===array_column($upcoming,0) &&
-                !str_contains($html,'data-holiday-more') && !str_contains($html,'Show more holidays'), "$url all upcoming holidays");
+            expect($holidayList[1]===array_column($monthly,1) && $holidayList[2]===array_column($monthly,0) &&
+                str_contains($html,'id="holiday-heading">'.gmdate('F Y').'</h2>') &&
+                !str_contains($html,'data-holiday-more') && !str_contains($html,'Show more holidays'), "$url current month only");
         }
         if (str_ends_with($path,'-widget')) {
             $widget = $pages[substr($path,1)];
@@ -371,8 +373,9 @@ foreach (['/', '/?amp=1'] as $url) {
     expect(!preg_match('~<summary>(World Clock|Calendars)</summary>~i', $header), "$url shows a retired navigation item");
     $header = preg_replace('~<span class="zone-name">([^<]+)</span>~', '$1', $header);
     preg_match_all('~<summary>([^<]+)</summary>(.*?)</details>~s', $header, $menus);
-    expect($menus[1] === ['Calculators','Time &amp; Date','Calendar','Time Zones'], "$url must have four tool menus");
-    expect(str_contains($header,'<summary>Date Tools</summary>') && str_contains($menus[2][1],'/online-timer'), "$url Date Tools timer");
+    expect($menus[1] === ['Calculators','Date Tools','Calendar','Time Zones'], "$url must have four tool menus");
+    expect(substr_count($header,'<summary>Date Tools</summary>')===1 && substr_count($header,'<details')===4 &&
+        !str_contains($menus[2][1],'<details'), "$url one flat Date Tools menu");
     $timeTools = ['/countries', '/online-timer', '/countdown-timer', '/analog-clock-widget', '/digital-clock-widget', '/text-clock-widget', '/word-clock-widget', '/countdown-timer-widget', '/count-up-timer-widget'];
     $zones = array_map(static fn($code)=>'/timezone-converter#zone='.$code,
         ['EST','PST','GMT','CET','JST','AEST','IST','CST','UTC','MST','EET','SGT']);
