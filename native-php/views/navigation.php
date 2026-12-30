@@ -9,7 +9,7 @@ namespace WhatDateTime;
  <nav id="main-menu" aria-label="Main navigation" :class="{'open':expanded}">
  <details class="nav-group">
  <summary>Calculators</summary>
- <ul><?php foreach (Site::calculatorLinks() as $path=>$name): ?><li><a href="<?=h($path)?>"><?=h($name)?></a></li><?php endforeach; ?></ul>
+ <?php require __DIR__.'/calculator-menu.php'; ?>
  </details>
  <a class="nav-link" href="/timezone-converter"<?= $slug==='timezone-converter' ? ' aria-current="page"' : '' ?>>Time Zones</a>
  </nav>

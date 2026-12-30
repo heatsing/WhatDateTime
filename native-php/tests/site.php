@@ -257,8 +257,13 @@ foreach (['/', '/?amp=1'] as $url) {
     expect((bool)preg_match('~<a [^>]*href="/timezone-converter"[^>]*>Time Zones</a>~', $header), "$url missing Time Zones");
     preg_match('~<summary>Calculators</summary>(.*?)</details>~s', $header, $menu);
     preg_match_all('~<a href="([^"]+)">([^<]+)</a>~', $menu[1] ?? '', $entries);
-    expect($entries[2] === ['Age Calculator','Business Days Calculator',...array_column($modes,1)], "$url calculator menu");
-    expect(array_slice($entries[1],0,2) === ['/calculators/age-calculator','/calculators/business-days'], "$url calculator links");
+    $targets = array_values(array_filter($paths, static fn($path)=>str_starts_with($path,'/calculators/')));
+    sort($entries[1]);
+    expect(count($targets)===15 && $entries[1]===$targets, "$url must link to every calculator exactly once");
+    expect(count(array_unique($entries[2]))===15 && substr_count($menu[1],'<strong>')===3, "$url grouped calculator menu");
+    foreach (['Age Calculator','Business Days Calculator','Days Between Dates','Day of the Week'] as $title) {
+        expect(in_array($title,$entries[2],true), "$url missing $title");
+    }
     foreach ($modes as $mode=>[$slug,$label]) {
         expect(str_contains($menu[1] ?? '', 'href="/calculators/'.$slug.'?calc='.$mode.'">'.$label.'</a>'), "$url link to $mode");
     }

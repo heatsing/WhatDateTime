@@ -28,16 +28,35 @@ final class Site
         return $paths;
     }
 
+    public static function calculatorGroups(): array
+    {
+        return [
+            'Date Calculations'=>[
+                '/calculators/date-calculator'=>'Date Calculator',
+                '/calculators/time-difference'=>'Days Between Dates',
+                '/calculators/business-days'=>'Business Days Calculator',
+                '/calculators/day-of-week'=>'Day of the Week',
+                '/calculators/weeks-and-days-ago'=>'Weeks and Days Ago',
+            ],
+            'Birthdays & Events'=>[
+                '/calculators/age-calculator'=>'Age Calculator',
+                self::modePath('anniversary')=>self::MODES['anniversary']['h1'],
+                '/calculators/half-birthday'=>'Half Birthday Calculator',
+                '/calculators/days-until'=>'Days Until Date',
+                '/calculators/countdown'=>'Countdown Timer',
+            ],
+            'Calendar & Weeks'=>[
+                '/calculators/calendar'=>'Monthly Calendar',
+                '/calculators/days-in-month'=>'Days in a Month',
+                '/calculators/weeks-in-year'=>'Weeks in a Year',
+                self::modePath('week-number')=>self::MODES['week-number']['h1'],
+                self::modePath('leap-year')=>self::MODES['leap-year']['h1'],
+            ],
+        ];
+    }
     public static function calculatorLinks(): array
     {
-        $links = [
-            '/calculators/age-calculator'=>'Age Calculator',
-            '/calculators/business-days'=>'Business Days Calculator',
-        ];
-        foreach (self::MODES as $tool=>$mode) {
-            $links[self::modePath($tool)] = $mode['h1'];
-        }
-        return $links;
+        return array_merge(...array_values(self::calculatorGroups()));
     }
     public static function calculatorMode(array $page, string $tool): array
     {
