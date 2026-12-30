@@ -6,12 +6,14 @@ namespace WhatDateTime;
  <summary><?=htmlspecialchars($menuTitle)?></summary>
  <div class="tool-dropdown">
   <?php foreach ($sections as $heading=>$links): ?>
+  <?php if ($heading!==''): ?>
   <div>
    <strong><?=htmlspecialchars($heading)?></strong>
+  <?php endif; ?>
    <?php foreach ($links as $target=>$label): ?>
    <a href="<?=htmlspecialchars($target)?>"><?=htmlspecialchars($label)?></a>
    <?php endforeach; ?>
-  </div>
+  <?php if ($heading!==''): ?></div><?php endif; ?>
   <?php endforeach; ?>
  </div>
 </details>

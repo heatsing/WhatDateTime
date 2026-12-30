@@ -255,12 +255,13 @@ foreach (['/', '/?amp=1'] as $url) {
     $header = explode('</header>', $html, 2)[0];
     expect(!preg_match('~>(World Clock|Calendars)<~i', $header), "$url shows a retired navigation item");
     preg_match_all('~<summary>([^<]+)</summary>(.*?)</details>~s', $header, $menus);
-    expect($menus[1] === ['Calculators','Time &amp; Date'], "$url must have two tool menus");
-    $timeTools = ['/timezone-converter','/calculators/countdown','/calculators/day-of-week',
-        '/calculators/calendar','/calculators/days-in-month','/calculators/weeks-in-year'];
-    $calculators = array_diff(array_filter($paths, static fn($path)=>str_starts_with($path,'/calculators/')), $timeTools);
-    expect(count($calculators)===10, "$url calculator count");
-    foreach ([$calculators,$timeTools] as $i=>$targets) {
+    expect($menus[1] === ['Calculators','Time &amp; Date','Calendar'], "$url must have three tool menus");
+    $timeTools = ['/timezone-converter','/calculators/countdown'];
+    $calendarTools = ['/calculators/calendar','/calculators/day-of-week','/calculators/days-in-month',
+        '/calculators/day-of-week?calc=week-number','/calculators/weeks-in-year','/calculators/weeks-in-year?calc=leap-year'];
+    $calculators = array_diff(array_filter($paths, static fn($path)=>str_starts_with($path,'/calculators/')), $timeTools, $calendarTools);
+    expect(count($calculators)===8, "$url calculator count");
+    foreach ([$calculators,$timeTools,$calendarTools] as $i=>$targets) {
         preg_match_all('~<a href="([^"]+)">([^<]+)</a>~', $menus[2][$i], $entries);
         sort($entries[1]);
         sort($targets);
@@ -268,7 +269,8 @@ foreach (['/', '/?amp=1'] as $url) {
         expect(count(array_unique($entries[2]))===count($targets), "$url duplicate menu label");
     }
     foreach ($modes as $mode=>[$slug,$label]) {
-        expect(str_contains($menus[2][0], 'href="/calculators/'.$slug.'?calc='.$mode.'">'.$label.'</a>'), "$url link to $mode");
+        $group = $mode==='anniversary' ? 0 : 2;
+        expect(str_contains($menus[2][$group], 'href="/calculators/'.$slug.'?calc='.$mode.'">'.$label.'</a>'), "$url link to $mode");
     }
 }
 $guides = json_decode(file_get_contents($dir.'/data/calculator-modes.json'),true,64,JSON_THROW_ON_ERROR);

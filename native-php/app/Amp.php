@@ -159,11 +159,14 @@ details{border-bottom:1px solid #d3e1f1;padding:14px 0}
 summary{cursor:pointer;font-weight:600}
 table{border-collapse:collapse;width:100%;font-size:16px;table-layout:fixed}
 td,th{padding:8px;text-align:left;border-bottom:1px solid #d3e1f1}
-/* AMP disallows the name attribute on details. Leave room for both open panels. */
+/* AMP allows several panels to stay open. Give each one its own space. */
 @media(min-width:901px){
- nav:has(details[open]+details[open]) .tool-dropdown{grid-template-columns:minmax(0,1fr)}
- nav details[open]:has(+details[open]) .tool-dropdown{right:50%}
- nav details[open]+details[open] .tool-dropdown{left:50%}
+ nav:has(details[open]~details[open]) .tool-dropdown{grid-template-columns:minmax(0,1fr)}
+ nav details[open]:has(~details[open]) .tool-dropdown{right:50%}
+ nav details[open]~details[open] .tool-dropdown{left:50%}
+ nav:has(details[open]+details[open]+details[open]) details:first-of-type .tool-dropdown{right:66.6667%}
+ nav:has(details[open]+details[open]+details[open]) details:nth-of-type(2) .tool-dropdown{left:33.3333%;right:33.3333%}
+ nav:has(details[open]+details[open]+details[open]) details:last-of-type .tool-dropdown{left:66.6667%}
 }
 @media(max-width:900px){
  .cities{grid-template-columns:minmax(0,1fr)}

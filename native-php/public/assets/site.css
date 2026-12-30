@@ -656,6 +656,10 @@ body {margin:0;color:var(--color--text);background:var(--color--background);font
 .nav-group summary::-webkit-details-marker{display:none}
 .nav-group summary::after{content:"";border-inline:.25rem solid transparent;border-top:.32rem solid currentColor}
 #main-menu .nav-group summary{font-weight:700}
+@media(min-width:801px) and (max-width:960px){
+ .topbar,#main-menu{gap:.8rem}
+ .topbar .wordmark{font-size:1.125rem}
+}
 .nav-group{position:static}
 .nav-group .tool-dropdown{left:var(--gutter);right:var(--gutter)}
 .tool-dropdown{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;position:absolute;top:100%;z-index:15;max-height:72vh;overflow:auto;padding:10px;background:#fff;border:1px solid #d3e1f1;border-radius:9px;box-shadow:0 10px 28px #10264b1c;font-size:15px;line-height:1.35;overflow-wrap:anywhere}
