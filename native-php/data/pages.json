@@ -1,0 +1,663 @@
+{
+  "": {
+    "title": "WhatDateTime — Date & Time Calculators",
+    "slug": "",
+    "kind": "home",
+    "description": "Check the current date and time, calculate future or past dates, compare time zones, find date differences, track ages, and create countdowns for free.",
+    "h1": "Current Date and Time",
+    "intro": "Check your local time, plan dates, and compare time zones.",
+    "faq": [
+      {
+        "question": "Which time zone is used for today?",
+        "answer": "The homepage starts with your device’s time zone after loading. If you choose a location, the clock, date facts, quick answers, and live relative-date tools use that time zone in this browser. Before synchronization, the reference time zone is shown."
+      },
+      {
+        "question": "Does 30 days from today count today?",
+        "answer": "No. Today is day zero. Count tomorrow as day one and include every calendar day, including weekends and holidays."
+      },
+      {
+        "question": "Which dates are excluded from a business-day calculation?",
+        "answer": "Business-day offsets exclude Saturdays and Sundays, but do not exclude public holidays. The starting date is day zero."
+      }
+    ],
+    "quick": "<ul class=\"home-quick-links\"><li><a href=\"/calculators/date-calculator\"><strong>Date Calculator</strong><span class=\"tool-description\">Add or subtract days</span></a></li>\n<li><a href=\"/calculators/time-difference\"><strong>Days Between Dates</strong><span class=\"tool-description\">Count days between two dates</span></a></li>\n<li><a href=\"/timezone-converter\"><strong>Time Zone Converter</strong><span class=\"tool-description\">Compare local times</span></a></li>\n<li><a href=\"/calculators/business-days\"><strong>Business Days Calculator</strong><span class=\"tool-description\">Count working days</span></a></li></ul>",
+    "tools": "<div class=\"home-tools\">\n<h2>All Date &amp; Time Tools</h2>\n<div class=\"home-directory-grid\">\n<details class=\"home-tool-group\" open=\"\"><summary>Date Calculators</summary>\n<ul class=\"tool-menu\"><li><a href=\"/calculators/date-calculator\"><strong>Date Calculator</strong><span class=\"tool-description\">Add or subtract days</span></a></li>\n<li><a href=\"/calculators/time-difference\"><strong>Days Between Dates</strong><span class=\"tool-description\">Count days between two dates</span></a></li>\n<li><a href=\"/calculators/days-until\"><strong>Days Until Date</strong><span class=\"tool-description\">Count down to a date</span></a></li>\n<li><a href=\"/calculators/business-days\"><strong>Business Days Calculator</strong><span class=\"tool-description\">Count working days</span></a></li>\n<li><a href=\"/calculators/weeks-and-days-ago\"><strong>Weeks and Days Ago</strong><span class=\"tool-description\">Find a past date</span></a></li></ul>\n<h3>Browse Date Answers</h3>\n<ul class=\"home-family-links\"><li><a href=\"/calculators/date-calculator#amount=1&amp;unit=day&amp;direction=future\">Days from today</a></li>\n<li><a href=\"/calculators/date-calculator#amount=1&amp;unit=day&amp;direction=past\">Days ago</a></li>\n<li><a href=\"/calculators/date-calculator#amount=1&amp;unit=week&amp;direction=future\">Weeks from today</a></li>\n<li><a href=\"/calculators/date-calculator#amount=1&amp;unit=month&amp;direction=future\">Months from today</a></li>\n<li><a href=\"/calculators/date-calculator#amount=1&amp;unit=year&amp;direction=future\">Years from today</a></li>\n<li><a href=\"/calculators/business-days#amount=1&amp;unit=business-day&amp;direction=future\">Business days from today</a></li></ul>\n</details>\n<details class=\"home-tool-group\" open=\"\"><summary>Time &amp; Time Zones</summary>\n<ul class=\"tool-menu\"><li><a href=\"/calculators/countdown\"><strong>Countdown Timer</strong><span class=\"tool-description\">Track time until an event</span></a></li>\n<li><a href=\"/calculators/date-calculator#amount=1&amp;unit=hour&amp;direction=future\"><strong>Hours From Now</strong><span class=\"tool-description\">Add hours to a time</span></a></li>\n<li><a href=\"/calculators/date-calculator#amount=1&amp;unit=hour&amp;direction=past\"><strong>Hours Ago</strong><span class=\"tool-description\">Subtract hours from a time</span></a></li>\n<li><a href=\"/timezone-converter\"><strong>Time Zone Converter</strong><span class=\"tool-description\">Compare local times</span></a></li>\n<li><a href=\"/time\"><strong>World Clock</strong><span class=\"tool-description\">Check local times around the world</span></a></li></ul>\n</details>\n<details class=\"home-tool-group\" open=\"\"><summary>Calendars &amp; Age</summary>\n<ul class=\"tool-menu\"><li><a href=\"/calculators/day-of-week\"><strong>Day of the Week</strong><span class=\"tool-description\">Find the weekday for a date</span></a></li>\n<li><a href=\"/calculators/calendar\"><strong>Calendar by Month and Year</strong><span class=\"tool-description\">View a monthly calendar</span></a></li>\n<li><a href=\"/calculators/days-in-month\"><strong>Days in a Month</strong><span class=\"tool-description\">Check a month’s length</span></a></li>\n<li><a href=\"/calculators/age-calculator\"><strong>Age Calculator</strong><span class=\"tool-description\">Find age from a birth date</span></a></li>\n<li><a href=\"/calculators/half-birthday\"><strong>Half Birthday</strong><span class=\"tool-description\">Find the date six months later</span></a></li>\n<li><a href=\"/calculators/weeks-in-year\"><strong>Weeks in a Year</strong><span class=\"tool-description\">Check a year’s ISO weeks</span></a></li></ul>\n</details>\n</div>\n</div>",
+    "content": "",
+    "related": {}
+  },
+  "calculators/date-calculator": {
+    "title": "Date Calculator — Add or Subtract Dates | WhatDateTime",
+    "slug": "calculators/date-calculator",
+    "kind": "calculator",
+    "description": "Add or subtract days, weeks, months, or years from any date. Get an exact result with calendar-aware month lengths and leap-year calculations.",
+    "h1": "Date Calculator",
+    "intro": "Move forward or backward from any date in a few quick taps. Calendar quirks are handled for you.",
+    "faq": [
+      {
+        "question": "How do I add days to a date?",
+        "answer": "Choose your starting date, select Add, enter the number of days, and calculate. The result automatically crosses month and year boundaries."
+      },
+      {
+        "question": "Does the calculator account for leap years?",
+        "answer": "Yes. It uses real calendar arithmetic, including February 29 in leap years and the correct length of every month."
+      },
+      {
+        "question": "Can I subtract months or years?",
+        "answer": "Yes. Select Subtract and choose months or years. If the destination month is shorter, the result uses the nearest valid calendar date."
+      },
+      {
+        "question": "Is my date information stored?",
+        "answer": "No. Calculations are processed by PHP. Calculator inputs are not stored as a calculation history."
+      }
+    ],
+    "calculator": "date",
+    "guide": "<section class=\"wdt-tool-guide\"><h2>Date calculator inputs</h2><p>This tool moves a starting time forward or backward. The unit decides whether it counts elapsed time or dates on the calendar.</p><div class=\"table-scroll\" tabindex=\"0\"><table><thead><tr><th scope=\"col\">Input or rule</th><th scope=\"col\">What it means</th></tr></thead><tbody><tr><td>Starting date and time</td><td>Enter the moment you want to count from. The selected time zone interprets that clock time.</td></tr><tr><td>Amount and operation</td><td>Enter the amount, then choose Add or Subtract. Use whole numbers for calendar units. Hours accept fractions that equal whole minutes.</td></tr><tr><td>Unit</td><td>Hours use elapsed time. Days, weeks, months, and years follow the calendar. Business days skip Saturday and Sunday only.</td></tr></tbody></table></div></section>",
+    "content": "<div class=\"wdt-content\"><h3>Choose a date</h3><p>Pick any starting date from the calendar.</p><h3>Set the offset</h3><p>Choose add or subtract, then enter a number and unit.</p><h3>Get your date</h3><p>See the weekday and full calendar date instantly.</p><h2>How Date Addition and Subtraction Works</h2><p>The calculator starts with the date you enter and moves by the selected calendar unit. Days and weeks use fixed day counts, while months and years follow actual calendar boundaries rather than an estimated number of days.</p><p>When a destination month is shorter than the starting month, the result is adjusted to a valid date. Leap years, February 29, and year changes are handled as part of the Gregorian calendar calculation.</p><aside class=\"note\"><h3>Month-end dates</h3><p>Adding one month to a late-month date may land on the final valid day of the destination month. Always use the displayed calendar result instead of assuming every month has 30 days.</p></aside></div><div class=\"wdt-content\"><h2>Common uses</h2><ul><li>Set project and contract deadlines</li><li>Calculate renewal and expiration dates</li><li>Plan travel and event dates</li><li>Add terms to invoices or payment schedules</li><li>Check school and training milestones</li><li>Verify future or historical anniversaries</li></ul></div>",
+    "related": {
+      "/calculators/business-days": "Business Days Calculator",
+      "/calculators/time-difference": "Time Difference Calculator",
+      "/calculators/days-until": "Days Until Date Calculator",
+      "/calculators/calendar": "Monthly Calendar Generator"
+    }
+  },
+  "calculators/business-days": {
+    "title": "Business Days Calculator | WhatDateTime",
+    "slug": "calculators/business-days",
+    "kind": "calculator",
+    "description": "Add or subtract business days from a date you choose. Count Monday through Friday without counting the start date. Public holidays still count.",
+    "h1": "Business Days Calculator",
+    "intro": "Choose a start date and add or subtract working days. The calculator skips Saturday and Sunday, does not count the start date, and does not exclude public holidays.",
+    "faq": [
+      {
+        "question": "How do I find the date three business days before a deadline?",
+        "answer": "Set the deadline as the starting date, enter 3, and choose Subtract. For example, from Monday, July 13, 2026, count back through Friday and Thursday to Wednesday, July 8."
+      },
+      {
+        "question": "Does this use my employer's or country's holiday calendar?",
+        "answer": "No. The tool counts every Monday through Friday, even on a public holiday or office closure. Check the applicable calendar before relying on the result for a formal deadline."
+      },
+      {
+        "question": "What happens if I enter zero business days on a weekend?",
+        "answer": "The date stays where it is. The calculator only skips weekend dates when it moves forward or backward to count one or more business days."
+      }
+    ],
+    "calculator": "business-days",
+    "guide": "<section class=\"wdt-tool-guide\"><h2>How business days are counted</h2><p>Here a business day is any Monday through Friday. The calculation skips weekends, but it does not check public holidays.</p><div class=\"table-scroll\" tabindex=\"0\"><table><thead><tr><th scope=\"col\">Input or rule</th><th scope=\"col\">What it means</th></tr></thead><tbody><tr><td>Starting date</td><td>The count begins after the start date when adding, or before it when subtracting. Zero keeps the start date.</td></tr><tr><td>Amount</td><td>Use a whole number. A Friday plus one business day is Monday, even when Monday is a public holiday.</td></tr></tbody></table></div></section>",
+    "content": "<div class=\"wdt-content\"><h3>Choose a start</h3><p>Enter the starting date and time.</p><h3>Choose an interval</h3><p>Enter working days and choose add or subtract.</p><h3>Review the date</h3><p>The starting day is excluded; only Monday–Friday count.</p><h2>How business days are counted</h2><p>Move forward or backward one date at a time, counting only Monday through Friday. The starting date does not count. Zero days leaves it unchanged.</p><p>Weekends are excluded. Public holidays are not excluded. Check the applicable holiday calendar before using this as an official deadline.</p><aside class=\"note\"><h3>Example: a Friday start</h3><p>One business day after Friday is Monday; one business day before Monday is Friday. This is not a legal deadline calculator.</p></aside></div><div class=\"wdt-content\"><h2>Common uses</h2><ul><li>Estimate a weekday turnaround</li><li>Plan a project milestone</li><li>Compare delivery windows</li></ul></div><div class=\"wdt-content\"><h2>Related calculations</h2><ul class=\"tool-links\"><li><a href=\"/calculators/business-days#amount=30&amp;unit=business-day&amp;direction=future\">What Date Is 30 Business Days From Today?</a></li><li><a href=\"/calculators/business-days#amount=35&amp;unit=business-day&amp;direction=future\">What Date Is 35 Business Days From Today?</a></li><li><a href=\"/calculators/business-days#amount=1&amp;unit=business-day&amp;direction=future\">Business Days From Today Calculations</a></li></ul></div>",
+    "related": {
+      "/calculators/date-calculator": "Date Calculator",
+      "/calculators/time-difference": "Time Difference Calculator",
+      "/calculators/days-until": "Days Until Date Calculator",
+      "/calculators/calendar": "Monthly Calendar Generator"
+    }
+  },
+  "calculators/time-difference": {
+    "title": "Days Between Dates Calculator | WhatDateTime",
+    "slug": "calculators/time-difference",
+    "kind": "calculator",
+    "description": "Count calendar days between two dates and see the result in weeks and days. Turn on Include time to compare elapsed hours in a selected time zone.",
+    "h1": "Days Between Dates",
+    "intro": "Count calendar days between two dates without including the starting day. Turn on Include time if you need the elapsed hours between two local times in a selected time zone.",
+    "faq": [
+      {
+        "question": "Are both dates counted?",
+        "answer": "No. This is a difference between dates, not an inclusive count of both endpoints. Matching dates give zero days; consecutive dates give one day. Enter the dates in either order."
+      },
+      {
+        "question": "Does the difference include February 29?",
+        "answer": "Yes. From February 28 to March 1, 2028 there are two calendar days because the interval crosses February 29. In a non-leap year, February 28 to March 1 is one day."
+      },
+      {
+        "question": "When should I turn on Include time?",
+        "answer": "Use it when both clock times matter, such as for an overnight stay. Calendar-day counts are based on date boundaries; elapsed hours reflect clock changes in the zone you select."
+      }
+    ],
+    "calculator": "difference",
+    "guide": "<section class=\"wdt-tool-guide\"><h2>Calendar days vs. elapsed time</h2><p>Calendar days are the difference between two date labels. Elapsed time is the duration between two moments.</p><div class=\"table-scroll\" tabindex=\"0\"><table><thead><tr><th scope=\"col\">Input or rule</th><th scope=\"col\">What it means</th></tr></thead><tbody><tr><td>Start date and end date</td><td>Enter both dates. Identical dates give zero; reversing the dates does not change the total.</td></tr><tr><td>Include time</td><td>Add two clock times and a time zone to measure elapsed time. Around a clock change, two local midnights may be 23 or 25 hours apart.</td></tr></tbody></table></div></section>",
+    "content": "<div class=\"wdt-content\"><h3>Enter two dates</h3><p>Select the start and end dates. Matching dates give zero days.</p><h3>Include times only if needed</h3><p>Turn on Include time to enter two clock times and the time zone they use.</p><h3>Read the difference</h3><p>Read the calendar-day count, or check the elapsed hours when comparing exact times.</p><h2>How the difference between dates is calculated</h2><p>Date-only mode counts the days between the two calendar dates. The start date is not counted. Each full week contains seven of those days, with leftover days shown separately.</p><p>With Include time enabled, the calculator resolves both local timestamps in the selected zone and subtracts the earlier instant from the later one. Across a clock change, one calendar day can span 23 or 25 elapsed hours.</p><aside class=\"note\"><h3>Time zone applies to exact times</h3><p>The time zone determines which instant each clock time represents. It does not change the date-only count between two dates you enter.</p></aside></div><div class=\"wdt-content\"><h2>Common uses</h2><ul><li>Count the days until a deadline</li><li>Measure the length of a trip in calendar days</li><li>Compare elapsed hours between two events with recorded start and end times</li></ul></div>",
+    "related": {
+      "/calculators/date-calculator#amount=1&unit=hour&direction=future": "Hours From Now Calculations",
+      "/calculators/countdown": "Countdown Timer",
+      "/timezone-converter": "Time Zone Converter",
+      "/calculators/days-until": "Days Until Date Calculator"
+    }
+  },
+  "calculators/age-calculator": {
+    "title": "Age Calculator — Exact Age in Years & Days | WhatDateTime",
+    "slug": "calculators/age-calculator",
+    "kind": "calculator",
+    "description": "Calculate age from a birth date to today or any selected date. See exact years, months, days, and total calendar days with a clear breakdown.",
+    "h1": "Age Calculator",
+    "intro": "Find an exact age in years, months, and days—or see how many calendar days have passed.",
+    "faq": [
+      {
+        "question": "How does the age calculator work?",
+        "answer": "It measures the calendar interval from the birth date to the selected date, preserving full years, months, and remaining days."
+      },
+      {
+        "question": "Can I calculate my age on a future or past date?",
+        "answer": "Yes. Change the 'calculate age on' field to any date after the birth date."
+      },
+      {
+        "question": "Are leap-day birthdays handled?",
+        "answer": "Yes. Calendar arithmetic correctly handles February 29 and non-leap years."
+      },
+      {
+        "question": "Why can total days vary between people of the same age?",
+        "answer": "Month lengths and leap years change the number of elapsed days, even when two ages look similar in years and months."
+      }
+    ],
+    "calculator": "age",
+    "guide": "<section class=\"wdt-tool-guide\"><h2>Age calculator inputs</h2><p>Age is the calendar interval from the birth date to the date you choose.</p><div class=\"table-scroll\" tabindex=\"0\"><table><thead><tr><th scope=\"col\">Input or rule</th><th scope=\"col\">What it means</th></tr></thead><tbody><tr><td>Birth date</td><td>Enter the date of birth. It cannot be after the date used to calculate age.</td></tr><tr><td>Calculate age on</td><td>Use today for current age, or enter the date on which you want to know the age.</td></tr><tr><td>Result</td><td>Years, months, and days describe the calendar interval. The total calendar-day count is listed separately.</td></tr></tbody></table></div></section>",
+    "content": "<div class=\"wdt-content\"><h3>Enter a birthday</h3><p>Choose the date of birth you want to measure from.</p><h3>Pick an as-of date</h3><p>Use today or calculate age on another date.</p><h3>See the breakdown</h3><p>Get complete years, months, days, and total days.</p><h2>How Exact Age Is Calculated</h2><p>Exact age is measured in completed calendar years first, followed by completed months and remaining days. This avoids treating a year as a fixed 365-day period or a month as a fixed 30-day period.</p><p>The selected as-of date controls the answer, so the tool can calculate a current age or an age on a past or future date. Leap days and different month lengths are included automatically.</p><aside class=\"note\"><h3>Birthday boundaries</h3><p>A new year of age is completed on the calendar anniversary of the birth date. February 29 birthdays require the valid-date convention shown by the calculator in non-leap years.</p></aside></div><div class=\"wdt-content\"><h2>Common uses</h2><ul><li>Check age on an application date</li><li>Plan birthday milestones</li><li>Confirm age-based eligibility</li><li>Calculate a child's exact age</li><li>Compare age on a historical date</li><li>Find total elapsed calendar days</li></ul></div>",
+    "related": {
+      "/calculators/half-birthday": "Half Birthday Calculator",
+      "/calculators/date-calculator": "Date Calculator",
+      "/calculators/day-of-week": "Day of the Week Calculator"
+    }
+  },
+  "calculators/countdown": {
+    "title": "Countdown Timer — Days, Hours & Seconds | WhatDateTime",
+    "slug": "calculators/countdown",
+    "kind": "calculator",
+    "description": "Create a named countdown in your chosen time zone. Save the target on this device or share a link that counts down to the same instant anywhere.",
+    "h1": "Countdown Timer",
+    "intro": "Turn any upcoming date into a simple, live countdown you can check at a glance.",
+    "faq": [
+      {
+        "question": "How do I start a countdown?",
+        "answer": "Choose a future date and time, then select Start countdown. The display updates once per second."
+      },
+      {
+        "question": "What time zone does the countdown use?",
+        "answer": "It defaults to your device's time zone. Changing the display zone converts the clock reading without moving the target instant. To schedule a different moment, edit the target date and time and choose Start countdown. Shared links preserve the exact UTC instant."
+      },
+      {
+        "question": "Will the countdown keep running if I close the page?",
+        "answer": "Choose Save target to store the started countdown on this device. It is restored on your next visit, with remaining time recalculated from the current clock. A share link restores the same target on another device."
+      },
+      {
+        "question": "How do I remove a saved countdown?",
+        "answer": "Choose Clear and reset. This removes the saved target from this browser and starts a new seven-day countdown. Share links already sent to others are not revoked."
+      },
+      {
+        "question": "What happens when the timer reaches zero?",
+        "answer": "All units stop at zero and the timer displays a clear 'Time's up' message."
+      }
+    ],
+    "calculator": "countdown",
+    "guide": "<section class=\"wdt-tool-guide\"><h2>Countdown timer inputs</h2><p>A countdown reports the time remaining until a target moment. It reaches zero once that moment passes.</p><div class=\"table-scroll\" tabindex=\"0\"><table><thead><tr><th scope=\"col\">Input or rule</th><th scope=\"col\">What it means</th></tr></thead><tbody><tr><td>Event name</td><td>A label for identifying the countdown. It does not affect the target.</td></tr><tr><td>Target date and time</td><td>Enter the intended local date and time, then select the time zone where that clock reading applies.</td></tr><tr><td>Saved or shared target</td><td>The countdown keeps the same moment even when opened in a different time zone.</td></tr></tbody></table></div></section>",
+    "content": "<div class=\"wdt-content\"><h3>Choose the moment</h3><p>Set the future local date and time.</p><h3>Start the timer</h3><p>Launch a live countdown with one click.</p><h3>Watch it tick</h3><p>Track remaining days through seconds in real time.</p><h2>How the Live Countdown Works</h2><p>The target date and time are interpreted in the named time zone and stored as a UTC instant. A time skipped by a clock change is rejected. For a repeated target hour, choose its earlier or later occurrence. Remaining time is recalculated every second in complete 24-hour days, hours, minutes, and seconds.</p><p>The countdown reaches zero at the exact local timestamp you selected. It does not remove weekends or business closures because it measures continuous elapsed time.</p><aside class=\"note\"><h3>Save or share the exact target</h3><p>Start the countdown before saving or sharing. Save target uses this browser's local storage; Copy share link includes the event name, UTC instant and zone in a URL fragment. Anyone with the link can read those details. No visitor account is required. Saved countdown targets stay in this browser.</p></aside></div><div class=\"wdt-content\"><h2>Common uses</h2><ul><li>Track an event or launch</li><li>Count down to a trip</li><li>Monitor an assignment deadline</li><li>Prepare for a meeting start</li><li>Follow a birthday or anniversary</li><li>Time a personal milestone</li></ul></div>",
+    "related": {
+      "/calculators/date-calculator#amount=1&unit=hour&direction=future": "Hours From Now Calculations",
+      "/calculators/time-difference": "Time Difference Calculator",
+      "/timezone-converter": "Time Zone Converter",
+      "/calculators/days-until": "Days Until Date Calculator"
+    }
+  },
+  "timezone-converter": {
+    "title": "Time Zone Converter — World Time | WhatDateTime",
+    "slug": "timezone-converter",
+    "kind": "calculator",
+    "description": "Convert a date and time between major world time zones. Compare local times, UTC offsets, date changes, and daylight-saving rules instantly.",
+    "h1": "Time Zone Converter",
+    "intro": "Choose two cities or time zone abbreviations to compare the same moment on both clocks.",
+    "faq": [
+      {
+        "question": "What time is it in London when it’s 3:00 PM in Los Angeles?",
+        "answer": "For most of the year, 3:00 PM in Los Angeles is 11:00 PM in London on the same day. During the short periods when the US is on daylight saving time and the UK is on GMT, it’s 10:00 PM in London."
+      },
+      {
+        "question": "Does this converter account for daylight saving time?",
+        "answer": "Yes. Choose a city or a regional time zone such as ET, CT or PT, and the converter uses the offset for your date. A specific abbreviation such as PST keeps its fixed offset of UTC−8 all year."
+      },
+      {
+        "question": "Why does the time difference between two places change during the year?",
+        "answer": "One place may observe daylight saving time while the other keeps the same offset all year. Even when both places change their clocks, they may switch on different dates."
+      },
+      {
+        "question": "What is the time difference between India and the USA?",
+        "answer": "India is 9 hours 30 minutes ahead of New York during US daylight saving time and 10 hours 30 minutes ahead during standard time. For California, the gap is 12 hours 30 minutes during daylight saving time and 13 hours 30 minutes during standard time."
+      },
+      {
+        "question": "Does India have daylight saving time?",
+        "answer": "No. India uses India Standard Time (UTC+5:30) throughout the year. Mumbai, Delhi and Bengaluru all show the same local time."
+      }
+    ],
+    "calculator": "timezone",
+    "content": "",
+    "related": {}
+  },
+  "calculators/days-until": {
+    "title": "Days Until Date Calculator | WhatDateTime",
+    "slug": "calculators/days-until",
+    "kind": "calculator",
+    "description": "Calculate how many days are left until any date. See the result in total days plus complete weeks and remaining days using your local calendar date.",
+    "h1": "Days Until Date Calculator",
+    "intro": "Count the exact number of calendar days between today—or any starting date—and a target date.",
+    "faq": [
+      {
+        "question": "How do I calculate the days until a date?",
+        "answer": "Select a starting date and a target date. The calculator compares their calendar dates and reports the exact number of days between them."
+      },
+      {
+        "question": "Does the days-until result include today?",
+        "answer": "No. It measures the number of date boundaries from the starting date to the target date. Tomorrow is one day away."
+      },
+      {
+        "question": "Are weekends included?",
+        "answer": "Yes. This calculator counts calendar days, so Saturdays, Sundays, and holidays are included."
+      },
+      {
+        "question": "Can I calculate a date that has already passed?",
+        "answer": "Yes. A past target is labeled as days ago while the absolute elapsed-day total remains easy to read."
+      }
+    ],
+    "calculator": "days-until",
+    "guide": "<section class=\"wdt-tool-guide\"><h2>How days until a date are counted</h2><p>The calculator measures the change in calendar dates, not the number of 24-hour intervals.</p><div class=\"table-scroll\" tabindex=\"0\"><table><thead><tr><th scope=\"col\">Input or rule</th><th scope=\"col\">What it means</th></tr></thead><tbody><tr><td>Start and end</td><td>Start is the reference date. End is the date you are counting toward.</td></tr><tr><td>Same or earlier date</td><td>The same start and end date gives zero. An earlier end date is reported as a number of calendar days ago.</td></tr></tbody></table></div></section>",
+    "content": "<div class=\"wdt-content\"><h3>Choose the start</h3><p>Keep today's local date or select another starting date.</p><h3>Set the target</h3><p>Pick the event, deadline, or date you are counting toward.</p><h3>Read the interval</h3><p>See total calendar days and the equivalent weeks and days.</p><h2>How Days Until a Date Are Counted</h2><p>The calculator compares the starting calendar date with the target calendar date and counts the date boundaries between them. Tomorrow is one day from today because one midnight boundary separates the two dates.</p><p>The total is also expressed as complete seven-day weeks plus remaining days. Weekends and holidays remain in the count because this tool measures calendar days, not business days.</p><aside class=\"note\"><h3>Exclusive starting date</h3><p>The starting date is treated as day zero. If a rule calls the starting date day one, apply that separate inclusive-count convention to the displayed interval.</p></aside></div><div class=\"wdt-content\"><h2>Common uses</h2><ul><li>Count down to a deadline</li><li>Plan a vacation or event</li><li>Track an exam or application date</li><li>Measure days until a birthday</li><li>Check a delivery window</li><li>Compare future calendar milestones</li></ul></div>",
+    "related": {
+      "/calculators/date-calculator": "Date Calculator",
+      "/calculators/business-days": "Business Days Calculator",
+      "/calculators/time-difference": "Time Difference Calculator",
+      "/calculators/calendar": "Monthly Calendar Generator"
+    }
+  },
+  "calculators/day-of-week": {
+    "title": "Day of the Week Calculator | WhatDateTime",
+    "slug": "calculators/day-of-week",
+    "kind": "calculator",
+    "description": "Find what day of the week any date falls on. Get the weekday name, day-of-year number, and ISO week number for past or future dates.",
+    "h1": "Day of the Week Calculator",
+    "intro": "Choose a past or future date and instantly find its weekday, day of the year, and ISO week number.",
+    "faq": [
+      {
+        "question": "How can I find the weekday for a date?",
+        "answer": "Enter the full calendar date and calculate. The result names the weekday and adds its day-of-year and ISO week positions."
+      },
+      {
+        "question": "Can this check historical dates?",
+        "answer": "Yes. You can select supported past dates as well as future dates."
+      },
+      {
+        "question": "What is an ISO week number?",
+        "answer": "ISO weeks begin on Monday. Week 1 is the week containing the year's first Thursday, which keeps week numbering consistent across years."
+      },
+      {
+        "question": "Does a leap year change the weekday calculation?",
+        "answer": "Leap years add February 29, and the calculator automatically applies that extra calendar day."
+      }
+    ],
+    "calculator": "day-of-week",
+    "guide": "<section class=\"wdt-tool-guide\"><h2>How the weekday is found</h2><p>The weekday is the day name, such as Monday, for a date in the Gregorian calendar.</p><div class=\"table-scroll\" tabindex=\"0\"><table><thead><tr><th scope=\"col\">Input or rule</th><th scope=\"col\">What it means</th></tr></thead><tbody><tr><td>Date</td><td>Enter a date with the year. The same month and day can fall on different weekdays in different years.</td></tr><tr><td>Day of year</td><td>Counts January 1 as day 1. In a leap year, February 29 adds one to the count after February.</td></tr><tr><td>ISO week</td><td>Weeks start on Monday. The ISO week-year can differ from the calendar year near January 1.</td></tr></tbody></table></div></section>",
+    "content": "<div class=\"wdt-content\"><h3>Enter a date</h3><p>Pick the month, day, and year you want to identify.</p><h3>Run the check</h3><p>Calculate using the real Gregorian calendar.</p><h3>Use the details</h3><p>Read the weekday, ordinal day, and ISO week together.</p><h2>How a Date's Weekday Is Determined</h2><p>The entered date is placed on the Gregorian calendar and matched to its weekday. The same calculation also identifies its ordinal position within the year and its ISO week number.</p><p>ISO weeks start on Monday, and ISO week 1 is the week containing the year's first Thursday. This means the first or last few calendar dates of a year can belong to a neighboring ISO week-year.</p><aside class=\"note\"><h3>Calendar system</h3><p>Results use the proleptic Gregorian calendar for supported dates. Historical locations that adopted the Gregorian calendar later may have used a different civil calendar at the time.</p></aside></div><div class=\"wdt-content\"><h2>Common uses</h2><ul><li>Verify the weekday of an event</li><li>Check a historical calendar date</li><li>Plan an anniversary</li><li>Identify an ISO reporting week</li><li>Confirm a future appointment day</li><li>Find a date's day-of-year number</li></ul></div>",
+    "related": {
+      "/calculators/date-calculator": "Date Calculator",
+      "/calculators/business-days": "Business Days Calculator",
+      "/calculators/time-difference": "Time Difference Calculator",
+      "/calculators/days-until": "Days Until Date Calculator",
+      "/calculators/calendar": "Monthly Calendar Generator"
+    }
+  },
+  "calculators/days-in-month": {
+    "title": "Days in a Month Calculator | WhatDateTime",
+    "slug": "calculators/days-in-month",
+    "kind": "calculator",
+    "description": "Check how many days are in any month and year. The calculator handles February, leap years, and every 28, 29, 30, or 31-day month.",
+    "h1": "Days in a Month Calculator",
+    "intro": "Find whether a selected month contains 28, 29, 30, or 31 days, with leap years handled automatically.",
+    "faq": [
+      {
+        "question": "Which months have 30 days?",
+        "answer": "April, June, September, and November have 30 days. The other months have 31 except February."
+      },
+      {
+        "question": "When does February have 29 days?",
+        "answer": "February has 29 days in leap years: normally years divisible by 4, except century years unless they are also divisible by 400."
+      },
+      {
+        "question": "How many days are in a calendar month?",
+        "answer": "A Gregorian calendar month contains 28, 29, 30, or 31 days depending on the month and year."
+      },
+      {
+        "question": "Can I check a future year?",
+        "answer": "Yes. Select any supported year to check that month's exact length."
+      }
+    ],
+    "calculator": "days-in-month",
+    "guide": "<section class=\"wdt-tool-guide\"><h2>How month length is determined</h2><p>A Gregorian month has 28, 29, 30, or 31 days. February is the only month whose length depends on the year.</p><div class=\"table-scroll\" tabindex=\"0\"><table><thead><tr><th scope=\"col\">Input or rule</th><th scope=\"col\">What it means</th></tr></thead><tbody><tr><td>Month</td><td>April, June, September, and November have 30 days. The seven other months besides February have 31.</td></tr><tr><td>Year</td><td>February has 29 days in a leap year and 28 in other years.</td></tr></tbody></table></div></section>",
+    "content": "<div class=\"wdt-content\"><h3>Select a month</h3><p>Choose January through December.</p><h3>Enter the year</h3><p>The year determines whether February gains a leap day.</p><h3>See the total</h3><p>Get the exact number of days and leap-year status.</p><h2>How Month Length Is Determined</h2><p>April, June, September, and November contain 30 days; most other months contain 31. February contains 28 days in a common year and 29 days in a leap year.</p><p>A year is normally a leap year when divisible by four. Century years are exceptions unless they are also divisible by 400, which is why 2000 was a leap year but 1900 was not.</p><aside class=\"note\"><h3>Gregorian leap-year rule</h3><p>The calculation applies the complete divisible-by-4, century, and divisible-by-400 rules rather than checking divisibility by four alone.</p></aside></div><div class=\"wdt-content\"><h2>Common uses</h2><ul><li>Plan monthly schedules</li><li>Validate date input ranges</li><li>Count billing-period days</li><li>Check February in a future year</li><li>Prepare calendar templates</li><li>Verify month-end deadlines</li></ul></div>",
+    "related": {
+      "/calculators/date-calculator": "Date Calculator",
+      "/calculators/business-days": "Business Days Calculator",
+      "/calculators/time-difference": "Time Difference Calculator",
+      "/calculators/days-until": "Days Until Date Calculator",
+      "/calculators/calendar": "Monthly Calendar Generator"
+    }
+  },
+  "calculators/weeks-in-year": {
+    "title": "Weeks in a Year Calculator | WhatDateTime",
+    "slug": "calculators/weeks-in-year",
+    "kind": "calculator",
+    "description": "Calculate how many ISO weeks are in any year. See whether the year has 52 or 53 weeks, 365 or 366 days, and leap-year status.",
+    "h1": "Weeks in a Year Calculator",
+    "intro": "Check whether a year contains 52 or 53 ISO weeks and whether it has 365 or 366 calendar days.",
+    "faq": [
+      {
+        "question": "Does every year have exactly 52 weeks?",
+        "answer": "Every year has at least 52 complete weeks plus one day, or two days in a leap year. Under ISO numbering, some years contain a numbered week 53."
+      },
+      {
+        "question": "When does a year have 53 ISO weeks?",
+        "answer": "An ISO year has week 53 when its calendar alignment leaves a final Thursday in that numbered week, commonly when January 1 is Thursday or a leap year begins Wednesday."
+      },
+      {
+        "question": "How many days are in a year?",
+        "answer": "A common year contains 365 days. A leap year contains 366 days."
+      },
+      {
+        "question": "Why do ISO weeks start on Monday?",
+        "answer": "ISO 8601 defines Monday as the first weekday so business and reporting calendars can use one consistent international system."
+      }
+    ],
+    "calculator": "weeks-in-year",
+    "guide": "<section class=\"wdt-tool-guide\"><h2>What an ISO week is</h2><p>ISO weeks start on Monday. Week 1 is the week that contains January 4.</p><div class=\"table-scroll\" tabindex=\"0\"><table><thead><tr><th scope=\"col\">Input or rule</th><th scope=\"col\">What it means</th></tr></thead><tbody><tr><td>Year</td><td>An ISO week-year has 52 or 53 whole weeks. This is different from dividing a calendar year’s total days by seven.</td></tr><tr><td>Year boundaries</td><td>Some early January dates belong to the last ISO week of the previous year; some late December dates belong to week 1 of the next.</td></tr></tbody></table></div></section>",
+    "content": "<div class=\"wdt-content\"><h3>Enter a year</h3><p>Use the current year or choose another one.</p><h3>Apply ISO rules</h3><p>The calculator evaluates the year's ISO week calendar.</p><h3>Compare totals</h3><p>See numbered weeks, total days, and leap-year status.</p><h2>How ISO Weeks in a Year Are Counted</h2><p>An ISO week begins on Monday and ends on Sunday. ISO week 1 is the week containing January 4, equivalently the week containing the first Thursday of the year.</p><p>Every ISO week-year contains 52 or 53 numbered weeks. A calendar year still contains 365 days, or 366 in a leap year, so its opening and closing dates may fall in a neighboring ISO week-year.</p><aside class=\"note\"><h3>ISO year versus calendar year</h3><p>The ISO week-year can begin in late December or end in early January. Use the displayed ISO total for weekly reporting rather than dividing calendar days by seven.</p></aside></div><div class=\"wdt-content\"><h2>Common uses</h2><ul><li>Prepare weekly reporting calendars</li><li>Plan payroll periods</li><li>Check years with ISO week 53</li><li>Organize production schedules</li><li>Build school-week plans</li><li>Validate week-numbered datasets</li></ul></div>",
+    "related": {
+      "/calculators/date-calculator": "Date Calculator",
+      "/calculators/business-days": "Business Days Calculator",
+      "/calculators/time-difference": "Time Difference Calculator",
+      "/calculators/days-until": "Days Until Date Calculator",
+      "/calculators/calendar": "Monthly Calendar Generator"
+    }
+  },
+  "calculators/calendar": {
+    "title": "Monthly Calendar Generator | WhatDateTime",
+    "slug": "calculators/calendar",
+    "kind": "calculator",
+    "description": "Generate a monthly calendar for any month and year. View weekdays, complete week rows, and adjacent-month dates in a clear planning calendar.",
+    "h1": "Monthly Calendar Generator",
+    "intro": "Generate a clean six-week calendar view for any month and year, including nearby dates for planning context.",
+    "faq": [
+      {
+        "question": "How do I generate a calendar for a month?",
+        "answer": "Select the month and year, then generate the calendar. The complete month appears in a Sunday-through-Saturday grid."
+      },
+      {
+        "question": "Why are dates from nearby months shown?",
+        "answer": "Adjacent dates complete the first and last calendar weeks, making the grid easier to use for planning across month boundaries."
+      },
+      {
+        "question": "Does the calendar include leap day?",
+        "answer": "Yes. February 29 appears automatically whenever the selected year is a leap year."
+      },
+      {
+        "question": "Can I generate a past calendar?",
+        "answer": "Yes. The generator works for supported historical and future years."
+      }
+    ],
+    "calculator": "calendar",
+    "guide": "<section class=\"wdt-tool-guide\"><h2>How to read the monthly calendar</h2><p>The grid shows one month of the Gregorian calendar. The ISO week number refers to the Monday in each row.</p><div class=\"table-scroll\" tabindex=\"0\"><table><thead><tr><th scope=\"col\">Input or rule</th><th scope=\"col\">What it means</th></tr></thead><tbody><tr><td>Year and month</td><td>The year determines whether February has 28 or 29 days. Choose it before reading dates or weekdays.</td></tr><tr><td>Week rows</td><td>The display starts each row on Sunday. ISO weeks start on Monday, so Sunday does not determine the row’s ISO week number.</td></tr></tbody></table></div></section>",
+    "content": "<div class=\"wdt-content\"><h3>Choose the month</h3><p>Select the month you want to display.</p><h3>Choose the year</h3><p>Enter a historical, current, or future year.</p><h3>View the grid</h3><p>Use the complete six-week layout for scheduling and reference.</p><h2>How the Monthly Calendar Is Generated</h2><p>The generator identifies the weekday of the month's first day and the exact number of days in that month. It then fills complete Sunday-through-Saturday rows with the selected month and adjacent dates.</p><p>Showing nearby dates keeps every row complete and makes plans that cross a month boundary easier to read. February and leap years are resolved from the selected year.</p><aside class=\"note\"><h3>Six-week calendar view</h3><p>The grid includes enough adjacent-month dates to maintain complete weeks. Only dates belonging to the selected month are treated as its calendar days.</p></aside></div><div class=\"wdt-content\"><h2>Common uses</h2><ul><li>Plan a monthly schedule</li><li>Review historical dates</li><li>Create an event calendar</li><li>Check weekends and weekdays</li><li>Map deadlines across months</li><li>Prepare a printable planning reference</li></ul></div>",
+    "related": {
+      "/calculators/date-calculator": "Date Calculator",
+      "/calculators/business-days": "Business Days Calculator",
+      "/calculators/time-difference": "Time Difference Calculator",
+      "/calculators/days-until": "Days Until Date Calculator"
+    }
+  },
+  "calculators/half-birthday": {
+    "title": "Half Birthday Calculator | WhatDateTime",
+    "slug": "calculators/half-birthday",
+    "kind": "calculator",
+    "description": "Calculate a half birthday from any birth date. Find the exact calendar date six months after the birthday, with month lengths handled correctly.",
+    "h1": "Half Birthday Calculator",
+    "intro": "Enter a birthday to find the calendar date that falls exactly six months later.",
+    "faq": [
+      {
+        "question": "What is a half birthday?",
+        "answer": "A half birthday is the date six calendar months after a person's birthday."
+      },
+      {
+        "question": "Is a half birthday always 182 or 183 days later?",
+        "answer": "Not necessarily. Month lengths and leap years vary, so adding six calendar months is more reliable than assuming a fixed number of days."
+      },
+      {
+        "question": "How are month-end birthdays handled?",
+        "answer": "If the destination month is shorter, calendar arithmetic uses the nearest valid final day in that month."
+      },
+      {
+        "question": "Can adults use a half birthday calculator?",
+        "answer": "Yes. Half birthdays can mark any six-month milestone, regardless of age."
+      }
+    ],
+    "calculator": "half-birthday",
+    "guide": "<section class=\"wdt-tool-guide\"><h2>What a half birthday means</h2><p>A half birthday is six calendar months after the date entered, not a fixed number of days later.</p><div class=\"table-scroll\" tabindex=\"0\"><table><thead><tr><th scope=\"col\">Input or rule</th><th scope=\"col\">What it means</th></tr></thead><tbody><tr><td>Date</td><td>Enter the starting birthday, including the year. December dates can lead to a result in the next year.</td></tr><tr><td>Shorter target month</td><td>If the same day number does not exist six months later, the result is the last day of that month.</td></tr></tbody></table></div></section>",
+    "content": "<div class=\"wdt-content\"><h3>Enter the birthday</h3><p>Choose the original month, day, and year.</p><h3>Add six months</h3><p>The calculator uses calendar months, not a fixed day estimate.</p><h3>Get the date</h3><p>See the exact half-birthday date in a readable format.</p><h2>How a Half Birthday Is Calculated</h2><p>A half birthday is found by adding six calendar months to the entered birthday. This keeps the date tied to a calendar-month anniversary rather than assuming half of 365 days.</p><p>Because consecutive six-month periods contain different month lengths, the elapsed day total can vary. Late-month birthdays are adjusted when the destination month does not contain the same day number.</p><aside class=\"note\"><h3>Six months, not a fixed day count</h3><p>The tool adds six calendar months. A fixed 182- or 183-day calculation can produce a different date and represents a different rule.</p></aside></div><div class=\"wdt-content\"><h2>Common uses</h2><ul><li>Celebrate a child's half birthday</li><li>Mark a six-month milestone</li><li>Plan an age-based photo session</li><li>Schedule a midyear check-in</li><li>Calculate six months from a birth date</li><li>Compare full and half birthdays</li></ul></div>",
+    "related": {
+      "/calculators/age-calculator": "Age Calculator",
+      "/calculators/date-calculator": "Date Calculator",
+      "/calculators/day-of-week": "Day of the Week Calculator"
+    }
+  },
+  "calculators/weeks-and-days-ago": {
+    "title": "Weeks and Days Ago Calculator | WhatDateTime",
+    "slug": "calculators/weeks-and-days-ago",
+    "kind": "calculator",
+    "description": "Calculate the date a chosen number of weeks and days ago. Combine both units and get the exact past weekday and calendar date from today.",
+    "h1": "Weeks and Days Ago Calculator",
+    "intro": "Combine complete weeks with extra days to find the exact date before today in your local time.",
+    "faq": [
+      {
+        "question": "How do I calculate weeks and days ago?",
+        "answer": "Enter complete weeks and zero to six additional days. The calculator converts the interval to days and subtracts it from your current local date."
+      },
+      {
+        "question": "How many days are in eight weeks and two days?",
+        "answer": "Eight weeks contain 56 days, so eight weeks and two days equal 58 calendar days."
+      },
+      {
+        "question": "Are weekends included in the past-date result?",
+        "answer": "Yes. This tool uses calendar days and includes every weekend and holiday."
+      },
+      {
+        "question": "Does the calculation update with today's date?",
+        "answer": "Yes. When the page loads, it uses the current date reported by your device."
+      }
+    ],
+    "calculator": "weeks-and-days-ago",
+    "guide": "<section class=\"wdt-tool-guide\"><h2>How weeks and days ago are counted</h2><p>The calculator converts weeks to calendar days and then subtracts the total from the starting date.</p><div class=\"table-scroll\" tabindex=\"0\"><table><thead><tr><th scope=\"col\">Input or rule</th><th scope=\"col\">What it means</th></tr></thead><tbody><tr><td>Weeks ago</td><td>Each whole week contributes seven calendar days.</td></tr><tr><td>Additional days</td><td>Enter zero to six days beyond the whole weeks.</td></tr><tr><td>Starting date and time</td><td>The selected time zone determines the starting date. Weekends are included.</td></tr></tbody></table></div></section>",
+    "content": "<div class=\"wdt-content\"><h3>Enter weeks</h3><p>Choose the number of complete seven-day periods.</p><h3>Add extra days</h3><p>Include any remaining days beyond the complete weeks.</p><h3>Find the past date</h3><p>See the exact weekday and date relative to today.</p><h2>How Weeks and Days Ago Are Calculated</h2><p>Each complete week is converted to seven calendar days, then the additional days are added to that interval. The combined total is subtracted from the current local calendar date.</p><p>The calculation moves across real month and year boundaries and includes every weekend and holiday. The displayed weekday provides a quick check of the resulting past date.</p><aside class=\"note\"><h3>Live local starting date</h3><p>The starting date uses the current server time in the selected zone; your device zone is detected after loading. Reopening the calculator on another day produces a newly calibrated result.</p></aside></div><div class=\"wdt-content\"><h2>Common uses</h2><ul><li>Reconstruct a past deadline</li><li>Date notes recorded by elapsed weeks</li><li>Check a previous appointment</li><li>Find a historical milestone</li><li>Verify a delivery or follow-up date</li><li>Convert a relative date into a calendar date</li></ul></div>",
+    "related": {
+      "/calculators/date-calculator": "Date Calculator",
+      "/calculators/business-days": "Business Days Calculator",
+      "/calculators/time-difference": "Time Difference Calculator",
+      "/calculators/days-until": "Days Until Date Calculator",
+      "/calculators/calendar": "Monthly Calendar Generator"
+    }
+  },
+  "about": {
+    "title": "About WhatDateTime | Date and Time Calculation Tools",
+    "slug": "about",
+    "kind": "trust",
+    "description": "Learn how WhatDateTime calculates dates, business days and local times, including the rules used for daylight saving and calendar arithmetic.",
+    "h1": "About WhatDateTime",
+    "intro": "WhatDateTime is a focused collection of date and time utilities built to answer common calendar questions clearly and reproducibly.",
+    "faq": [],
+    "content": "<div class=\"wdt-content\"><h2>What you can do here</h2><p>Use the <a href=\"/calculators/date-calculator\">Date Calculator</a> to find a future date, count <a href=\"/calculators/business-days\">business days</a> before a deadline or <a href=\"/calculators/time-difference\">measure the gap between two dates</a>.</p><p>Planning a call? The <a href=\"/time\">World Clock</a> shows local times by city. The <a href=\"/timezone-converter\">Time Zone Converter</a> shows both dates and times for the same moment.</p><h2>How the tools work</h2><p>The homepage starts in UTC and then uses the time zone from your browser. You can pick a different location for live calculations. Editing a date or time keeps your choice in place until you reset it.</p><p>Read about our <a href=\"/calculation-methodology\">calendar rules</a> and <a href=\"/data-sources\">time zone data</a>. To flag an error, see <a href=\"/contact-and-corrections\">Contact and Corrections</a>.</p></div>",
+    "related": {}
+  },
+  "calculation-methodology": {
+    "title": "Calculation Methodology | WhatDateTime",
+    "slug": "calculation-methodology",
+    "kind": "trust",
+    "description": "Review the calendar arithmetic, leap-year, elapsed-day, business-day, and time-zone methods used by WhatDateTime calculators.",
+    "h1": "Calculation Methodology",
+    "intro": "The calculators use explicit calendar rules so that the displayed answer, formula, and structured data describe the same calculation.",
+    "faq": [],
+    "content": "<div class=\"wdt-content\"><h2>Calendar and leap-year rules</h2><p>Relative day and week calculations move through real calendar dates. Month and year calculations respect varying month lengths, and leap years follow the Gregorian rule: years divisible by four are leap years except century years not divisible by 400.</p><p>If the target month is shorter, the calculator uses its last day. Adding one month to January 31, 2027 gives February 28, 2027.</p><h2>Elapsed and inclusive duration</h2><p>The <a href=\"/calculators/time-difference\">Days Between Dates calculator</a> reports elapsed date boundaries by default. An inclusive count adds one day because it includes both the start and end dates.</p><p>Reversing the endpoints changes direction but not the absolute elapsed duration shown in the result.</p><h2>Business-day convention</h2><p>Business-day calculations exclude the starting date, count Monday through Friday and skip Saturdays and Sundays. Zero business days returns the starting date. Public holidays are not removed because holiday calendars differ by country, region, employer, and year.</p><p>Users applying a statutory or company calendar should adjust the result for holidays relevant to their location.</p><h2>Examples and live calculations</h2><p>Initial answers use the current server time in UTC. Once the browser identifies a local IANA time zone, PHP recalculates the result in that zone. Fixed examples are labeled with their starting conditions. Editing inputs freezes that calculation until Reset to current time is selected.</p><p>An hour means 60 elapsed minutes. A calendar day means the next calendar date, which can be 23 or 25 elapsed hours across a daylight-saving change. Month calculations clamp to the final valid day of a shorter destination month.</p></div>",
+    "related": {}
+  },
+  "data-sources": {
+    "title": "Data Sources | WhatDateTime",
+    "slug": "data-sources",
+    "kind": "trust",
+    "description": "See the calendar and IANA time-zone data foundations used for date arithmetic, UTC offsets, and daylight-saving conversions on WhatDateTime.",
+    "h1": "Data Sources",
+    "intro": "WhatDateTime uses Gregorian calendar rules for dates and the IANA time zone database for local times.",
+    "faq": [],
+    "content": "<div class=\"wdt-content\"><h2>Calendar calculations</h2><p>Date arithmetic uses PHP DateTimeImmutable with explicit Gregorian calendar rules. Month and year offsets clamp to the last valid target date.</p><p>The <a href=\"/calculators/time-difference\">Days Between Dates calculator</a> uses the two dates you enter. Select “Include time” to compare particular moments in a time zone.</p><h2>Time-zone calculations</h2><p>City conversions use IANA identifiers such as America/New_York and Europe/London through the server PHP time-zone database. Offsets, clock transitions, and conversion tables are evaluated for the selected date.</p><p>IANA rules encode historical and scheduled offset transitions. Select a city in the <a href=\"/timezone-converter\">Time Zone Converter</a> to apply the daylight saving rules for your date.</p><h2>Known limits</h2><p>Future civil-time rules can change after governments announce new policy. Results should be rechecked for high-stakes travel or legal deadlines when a jurisdiction changes its time-zone rules.</p><p>Business-day estimates do not include a country-specific public-holiday dataset.</p></div>",
+    "related": {}
+  },
+  "contact-and-corrections": {
+    "title": "Contact and Corrections | WhatDateTime",
+    "slug": "contact-and-corrections",
+    "kind": "trust",
+    "description": "Report a calculation, time-zone, content, accessibility, or broken-link issue so the WhatDateTime result and supporting explanation can be reviewed.",
+    "h1": "Contact and Corrections",
+    "intro": "Calculation accuracy matters. Reports should include enough detail to reproduce the exact result and identify whether the issue is data, wording, or interface related.",
+    "faq": [],
+    "content": "<div class=\"wdt-content\"><h2>How to report an issue</h2><p>Open an issue in the public WhatDateTime GitHub repository and include the affected URL, the inputs used, the displayed result, the expected result, and the visitor time zone when relevant.</p><p>For a time-zone report, also include the local date and time because daylight-saving offsets depend on the instant being converted.</p><h2>Review process</h2><p>Reports are checked against the calculation code and the relevant calendar or IANA time-zone rule. A correction to a shared calculation applies wherever that calculation appears.</p></div>",
+    "related": {}
+  },
+  "privacy-policy": {
+    "title": "Privacy Policy | WhatDateTime",
+    "slug": "privacy-policy",
+    "kind": "trust",
+    "description": "Read how WhatDateTime handles calculator inputs, browser-based date calculations, basic analytics, and links to external services.",
+    "h1": "Privacy Policy",
+    "intro": "WhatDateTime calculators use PHP without requiring a visitor account or storing calculator inputs as a calculation history. Countdown targets can be saved in the visitor's browser.",
+    "faq": [],
+    "content": "<div class=\"wdt-content\"><h2>Calculator inputs</h2><p>Dates, times, amounts, and selected zones are sent to this website's PHP calculator endpoint to produce the requested result. When you submit an AMP form, your browser includes its fields in the results URL. These can appear in your browsing history and server logs. The site does not provide account registration and does not maintain a database of calculator histories.</p><p>Avoid entering confidential information into any public website input, even when the field is intended for a simple calculation.</p><h2>Analytics and infrastructure</h2><p>The site uses Google Analytics to understand aggregate usage and Cloudflare to deliver and protect static assets. Those providers may process technical information such as IP address, browser type, referring page, and request timing under their own policies.</p><p>Browser controls, consent mechanisms where applicable, and network privacy tools can limit analytics storage.</p><h2>Saved and shared countdowns</h2><p>Save target stores the event name, target instant and time zone in this browser's local storage. Clear and reset removes that saved target. A share link includes those values in its URL fragment. Anyone receiving it can read them, so leave out private event details.</p><p>Successful calculation, copy, save and share actions may send a tool event to the existing analytics system. These events contain only a tool identifier, not dates, names or entered amounts. Automatic clock refreshes do not send usage events.</p><h2>External links</h2><p>Links to third-party websites are provided for reference or issue reporting. WhatDateTime does not control the privacy practices of those services.</p></div>",
+    "related": {}
+  },
+  "terms-of-use": {
+    "title": "Terms of Use | WhatDateTime",
+    "slug": "terms-of-use",
+    "kind": "trust",
+    "description": "Review the terms for using WhatDateTime date, business-day, duration, calendar, countdown, and time-zone calculation tools.",
+    "h1": "Terms of Use",
+    "intro": "The tools provide general informational calculations and should be checked against authoritative requirements for high-stakes decisions.",
+    "faq": [],
+    "content": "<div class=\"wdt-content\"><h2>Permitted use</h2><p>You may use the calculators for personal, educational, and professional planning. Automated access must not disrupt availability, evade security controls, or misrepresent WhatDateTime content as an official legal or governmental determination.</p><h2>Accuracy and responsibility</h2><p>The site aims to provide deterministic results but cannot guarantee that every external time-zone rule, public holiday, device clock, or user input is correct in every circumstance.</p><p>Legal filing dates, medical schedules, financial settlement dates, travel departures, and contractual deadlines should be confirmed with the responsible authority or provider.</p><h2>Changes</h2><p>Calculation methods, explanatory content, and these terms may be updated when errors are corrected or underlying rules change. Material page revisions are reflected in the site's stable revision data.</p></div>",
+    "related": {}
+  },
+  "time": {
+    "title": "World Clock: Cities and Time Zones | WhatDateTime",
+    "slug": "time",
+    "kind": "hub",
+    "description": "Find local city times by region. Compare UTC offsets, clock changes and office hours, or open a city-to-city time converter.",
+    "h1": "World Clock: Cities and Time Zones",
+    "intro": "Find local city times by region. Compare UTC offsets, clock changes and office hours, or open a city-to-city time converter.",
+    "faq": [],
+    "hubKind": "world",
+    "content": "<div class=\"wdt-directory\"><ul class=\"tool-links\"><li><a href=\"/time/regions/north-america\">North America</a></li><li><a href=\"/time/regions/europe\">Europe</a></li><li><a href=\"/time/regions/asia\">Asia</a></li><li><a href=\"/time/regions/oceania\">Oceania</a></li><li><a href=\"/time/regions/south-america\">South America</a></li><li><a href=\"/time/regions/africa\">Africa</a></li></ul><h2>Featured city clocks</h2><ul class=\"tool-links\"><li><a href=\"/time/new-york\">New York</a></li><li><a href=\"/time/london\">London</a></li><li><a href=\"/time/tokyo\">Tokyo</a></li><li><a href=\"/time/los-angeles\">Los Angeles</a></li><li><a href=\"/time/paris\">Paris</a></li><li><a href=\"/time/sydney\">Sydney</a></li><li><a href=\"/time/singapore\">Singapore</a></li><li><a href=\"/time/dubai\">Dubai</a></li></ul></div>",
+    "related": {
+      "/timezone-converter": "Time Zone Converter",
+      "/calculators/time-difference": "Time Difference Calculator",
+      "/calculators/countdown": "Countdown Timer"
+    }
+  },
+  "time/regions/north-america": {
+    "title": "Current Time in North America Cities | WhatDateTime",
+    "slug": "time/regions/north-america",
+    "kind": "hub",
+    "description": "Browse North America city clocks, IANA time zones and daylight saving rules. Open a city hub to compare local dates and plan working hours.",
+    "h1": "Current Time in North America Cities",
+    "intro": "Browse North America city clocks, IANA time zones and daylight saving rules. Open a city hub to compare local dates and plan working hours.",
+    "faq": [],
+    "hubKind": "region",
+    "content": "",
+    "related": {
+      "/timezone-converter": "Time Zone Converter",
+      "/time": "World Clock: Cities and Time Zones",
+      "/calculators/time-difference": "Time Difference Calculator",
+      "/calculators/countdown": "Countdown Timer"
+    }
+  },
+  "time/regions/europe": {
+    "title": "Current Time in Europe Cities | WhatDateTime",
+    "slug": "time/regions/europe",
+    "kind": "hub",
+    "description": "Browse Europe city clocks, IANA time zones and daylight saving rules. Open a city hub to compare local dates and plan working hours.",
+    "h1": "Current Time in Europe Cities",
+    "intro": "Browse Europe city clocks, IANA time zones and daylight saving rules. Open a city hub to compare local dates and plan working hours.",
+    "faq": [],
+    "hubKind": "region",
+    "content": "",
+    "related": {
+      "/timezone-converter": "Time Zone Converter",
+      "/time": "World Clock: Cities and Time Zones",
+      "/calculators/time-difference": "Time Difference Calculator",
+      "/calculators/countdown": "Countdown Timer"
+    }
+  },
+  "time/regions/asia": {
+    "title": "Current Time in Asia Cities | WhatDateTime",
+    "slug": "time/regions/asia",
+    "kind": "hub",
+    "description": "Browse Asia city clocks, IANA time zones and daylight saving rules. Open a city hub to compare local dates and plan working hours.",
+    "h1": "Current Time in Asia Cities",
+    "intro": "Browse Asia city clocks, IANA time zones and daylight saving rules. Open a city hub to compare local dates and plan working hours.",
+    "faq": [],
+    "hubKind": "region",
+    "content": "",
+    "related": {
+      "/timezone-converter": "Time Zone Converter",
+      "/time": "World Clock: Cities and Time Zones",
+      "/calculators/time-difference": "Time Difference Calculator",
+      "/calculators/countdown": "Countdown Timer"
+    }
+  },
+  "time/regions/oceania": {
+    "title": "Current Time in Oceania Cities | WhatDateTime",
+    "slug": "time/regions/oceania",
+    "kind": "hub",
+    "description": "Browse Oceania city clocks, IANA time zones and daylight saving rules. Open a city hub to compare local dates and plan working hours.",
+    "h1": "Current Time in Oceania Cities",
+    "intro": "Browse Oceania city clocks, IANA time zones and daylight saving rules. Open a city hub to compare local dates and plan working hours.",
+    "faq": [],
+    "hubKind": "region",
+    "content": "",
+    "related": {
+      "/timezone-converter": "Time Zone Converter",
+      "/time": "World Clock: Cities and Time Zones",
+      "/calculators/time-difference": "Time Difference Calculator",
+      "/calculators/countdown": "Countdown Timer"
+    }
+  },
+  "time/regions/south-america": {
+    "title": "Current Time in South America Cities | WhatDateTime",
+    "slug": "time/regions/south-america",
+    "kind": "hub",
+    "description": "Browse South America city clocks, IANA time zones and daylight saving rules. Open a city hub to compare local dates and plan working hours.",
+    "h1": "Current Time in South America Cities",
+    "intro": "Browse South America city clocks, IANA time zones and daylight saving rules. Open a city hub to compare local dates and plan working hours.",
+    "faq": [],
+    "hubKind": "region",
+    "content": "",
+    "related": {
+      "/timezone-converter": "Time Zone Converter",
+      "/time": "World Clock: Cities and Time Zones",
+      "/calculators/time-difference": "Time Difference Calculator",
+      "/calculators/countdown": "Countdown Timer"
+    }
+  },
+  "time/regions/africa": {
+    "title": "Current Time in Africa Cities | WhatDateTime",
+    "slug": "time/regions/africa",
+    "kind": "hub",
+    "description": "Browse Africa city clocks, IANA time zones and daylight saving rules. Open a city hub to compare local dates and plan working hours.",
+    "h1": "Current Time in Africa Cities",
+    "intro": "Browse Africa city clocks, IANA time zones and daylight saving rules. Open a city hub to compare local dates and plan working hours.",
+    "faq": [],
+    "hubKind": "region",
+    "content": "",
+    "related": {
+      "/timezone-converter": "Time Zone Converter",
+      "/time": "World Clock: Cities and Time Zones",
+      "/calculators/time-difference": "Time Difference Calculator",
+      "/calculators/countdown": "Countdown Timer"
+    }
+  }
+}

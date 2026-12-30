@@ -1,0 +1,226 @@
+<?php
+/** Run php tests/site.php from any directory. Only the private loopback server is contacted. */
+declare(strict_types=1);
+if (PHP_SAPI !== 'cli') exit(2);
+
+$dir = dirname(__DIR__);
+$listener = stream_socket_server('tcp://127.0.0.1:0', $errno, $err);
+if (!$listener) throw new RuntimeException($err);
+$address = stream_socket_get_name($listener, false);
+fclose($listener);
+$log = tmpfile();
+$environment = getenv();
+$environment['WDT_ENV'] = 'preview';
+unset($environment['PHP_CLI_SERVER_WORKERS']);
+$process = proc_open(
+    [PHP_BINARY, '-d', 'display_errors=1', '-d', 'error_reporting=-1', '-S', $address, '-t', 'public', 'router.php'],
+    [0=>['pipe','r'], 1=>$log, 2=>$log], $pipes, $dir, $environment
+);
+if (!is_resource($process)) throw new RuntimeException('Cannot start PHP development server');
+fclose($pipes[0]);
+register_shutdown_function(static function () use ($process, $log) {
+    if (is_resource($process)) {
+        proc_terminate($process);
+        proc_close($process);
+    }
+    fclose($log);
+});
+for ($i = 0; $i < 100; ++$i) {
+    if ($sock = @stream_socket_client("tcp://$address", $errno, $err, 0.2)) {
+        fclose($sock);
+        break;
+    }
+    if (!proc_get_status($process)['running']) break;
+    usleep(25000);
+}
+if (!$sock) {
+    rewind($log);
+    throw new RuntimeException(stream_get_contents($log) ?: 'No loopback listener');
+}
+$failures = [];
+$requests = 0;
+function expect(bool $ok, string $message): void {
+    global $failures;
+    if (!$ok) $failures[$message] = true;
+}
+function request(string $path, int $expected = 200, string $method = 'GET', string $body = '', string $type = 'application/json'): array {
+    global $requests, $address;
+    ++$requests;
+    if (!str_starts_with($path, '/') || preg_match('/[\s\r\n]/', $path)) throw new RuntimeException('Invalid local path');
+    $socket = stream_socket_client("tcp://$address", $errno, $error, 3);
+    if (!$socket) throw new RuntimeException($error);
+    stream_set_timeout($socket, 5);
+    $content = $method === 'POST' ? "Content-Type: $type\r\nContent-Length: ".strlen($body)."\r\n" : '';
+    fwrite($socket, "$method $path HTTP/1.0\r\nHost: $address\r\nConnection: close\r\n$content\r\n$body");
+    $raw = stream_get_contents($socket);
+    fclose($socket);
+    [$head, $html] = array_pad(explode("\r\n\r\n", $raw, 2), 2, '');
+    $lines = explode("\r\n", $head);
+    $status = (int)(explode(' ', array_shift($lines))[1] ?? 0);
+    $headers = [];
+    foreach ($lines as $line) {
+        [$name,$value] = explode(':', $line, 2);
+        $headers[strtolower($name)] = trim($value);
+    }
+    expect($status === $expected, "$method $path returned $status instead of $expected");
+    if (!str_starts_with($path, '/assets/')) {
+        expect(str_contains($headers['x-robots-tag'] ?? '', 'noindex'), "$path missing preview robots header");
+        expect(!preg_match('~(?:<b>)?(?:Warning|Deprecated|Fatal error|Notice)(?:</b>)?:\s+.+? on line ~i', $html), "PHP error in $path");
+    }
+    return [$headers, $html];
+}
+function api(array $params): array {
+    [$headers, $json] = request('/api/calculate', 200, 'POST', json_encode($params, JSON_THROW_ON_ERROR));
+    expect(str_contains($headers['content-type'] ?? '', 'application/json'), 'API response type');
+    return json_decode($json, true, 512, JSON_THROW_ON_ERROR);
+}
+
+$base = 'https://whatdatetime.com';
+[$head,$robots] = request('/robots.txt');
+expect((bool)preg_match('~^Disallow:\s*/\s*$~m', $robots), 'Preview allows crawlers');
+[$head,$xml] = request('/sitemap.xml');
+expect(str_contains($head['content-type'] ?? '', 'application/xml'), 'Sitemap MIME type');
+preg_match_all('~<loc>([^<]+)</loc>~', $xml, $loc);
+$paths = [];
+foreach ($loc[1] as $url) {
+    expect(str_starts_with($url, $base.'/'), 'Invalid sitemap host '.$url);
+    $paths[] = substr($url, strlen($base));
+}
+$pages = json_decode(file_get_contents($dir.'/data/pages.json'), true, 64, JSON_THROW_ON_ERROR);
+$cities = json_decode(file_get_contents($dir.'/data/cities.json'), true, 64, JSON_THROW_ON_ERROR);
+$expected = array_map(static fn($k)=>'/'.$k, array_keys($pages));
+foreach ($cities as $city) $expected[] = '/time/'.$city['slug'];
+sort($paths);
+sort($expected);
+expect($paths === $expected && count(array_unique($paths)) === 109, 'Sitemap must list exactly the 109 canonical paths');
+expect(count($cities) === 82 && count($pages) === 27, 'Unexpected inventory');
+$assets = $ids = $fragments = $links = $graph = [];
+$anchorCount = 0;
+foreach ($expected as $path) {
+    foreach (['', '?amp=1'] as $query) {
+        $url = $path.$query;
+        $amp = $query !== '';
+        [$headers, $html] = request($url);
+        expect(str_contains($headers['content-type'] ?? '', 'text/html'), "$url HTML MIME type");
+        expect(preg_match_all('~<h1\b~i', $html) === 1, "$url must have one h1");
+        expect(preg_match_all('~<title>[^<]+</title>~i', $html) === 1, "$url missing title");
+        expect((bool)preg_match('~<meta name="description" content="[^"]+"~i', $html), "$url missing description");
+        expect((bool)preg_match('~<meta name="robots" content="[^"]*noindex~i', $html), "$url not marked noindex");
+        expect(substr_count($html, 'rel="canonical"') === 1 && str_contains($html, 'rel="canonical" href="'.$base.$path.'"'), "$url canonical");
+        expect(!preg_match('~wp-(?:content|json|includes|admin)/|googletagmanager\.com|google-analytics\.com~i', $html), "$url contains CMS or analytics code in preview");
+        expect(!str_contains($html, '\\$el.') && !str_contains($html, '\\$nextTick'), 'Escaped dollar in Alpine expression');
+        expect(str_contains($html, '<html amp') === $amp, "$url wrong AMP variant");
+        if (!$amp) expect(str_contains($html, 'rel="amphtml" href="'.$base.$path.'?amp=1"'), "$url missing AMP link");
+        preg_match_all('~<script[^>]+type="application/(ld\+)?json"[^>]*>(.*?)</script>~is', $html, $states, PREG_SET_ORDER);
+        $hasSchema = false;
+        foreach ($states as $state) {
+            try {
+                $data = json_decode($state[2], true, 128, JSON_THROW_ON_ERROR);
+                if ($state[1] === 'ld+') $hasSchema = isset($data['@context']);
+            } catch (JsonException $e) {
+                expect(false, "$url invalid embedded JSON");
+            }
+        }
+        expect($hasSchema, "$url missing structured data");
+        preg_match_all('~\sid="([^"]+)"~i', $html, $matches);
+        $ids[$url] = array_flip($matches[1]);
+        expect(count($ids[$url]) === count($matches[1]), "$url duplicate HTML ids");
+        preg_match_all('~\s(?:href|src|action)="([^"]*)"~i', $html, $refs);
+        foreach ($refs[1] as $href) {
+            $href = html_entity_decode($href, ENT_QUOTES | ENT_HTML5);
+            if (str_starts_with($href, $base.'/')) $href = substr($href, strlen($base));
+            elseif (preg_match('~^(?:https?://|mailto:|tel:)~', $href)) continue;
+            if (str_starts_with($href, '/assets/')) {
+                $assets[explode('?', $href, 2)[0]] = true;
+                continue;
+            }
+            [$dest,$fragment] = array_pad(explode('#', $href, 2), 2, '');
+            if ($dest === '') $dest = $url;
+            $route = explode('?', $dest, 2)[0];
+            expect(in_array($route, $expected, true), "$url links to noncanonical path $dest");
+            if ($fragment !== '' && !str_contains($fragment,'=') && !str_contains($fragment,'-to-')) $fragments[$dest.'#'.$fragment] = [$url,$dest,$fragment];
+            $links[$dest] = true;
+        }
+        preg_match_all('~<a\s[^>]*?href="(/[^"#?]*)~i', $html, $anchors);
+        $anchorCount += count($anchors[1]);
+        if (!$amp) $graph[$path] = array_unique($anchors[1]);
+    }
+}
+foreach ($fragments as [$from,$target,$fragment]) {
+    expect(isset($ids[$target][$fragment]), "$from links to missing anchor $target#$fragment");
+}
+$queue = ['/'];
+$seen = [];
+while ($queue) {
+    $key = array_pop($queue);
+    if (isset($seen[$key])) continue;
+    $seen[$key] = true;
+    foreach ($graph[$key] ?? [] as $link) $queue[] = $link;
+}
+$missing = array_diff($expected, array_keys($seen));
+expect(!$missing, 'Unreachable from home via regular page links: '.implode(', ', $missing));
+foreach (array_keys($assets) as $asset) {
+    [$h, $data] = request($asset);
+    expect($data !== '' && !str_contains($h['content-type'] ?? '', 'text/html'), "Missing file $asset");
+    if (!str_ends_with($asset,'.css')) continue;
+    preg_match_all('~url\([\x22\x27]?([^\x22\x27)]+)~', $data, $matches);
+    foreach (array_unique($matches[1]) as $file) {
+        if (str_starts_with($file, 'data:')) continue;
+        if (!str_starts_with($file, '/')) $file = '/assets/'.ltrim($file,'./');
+        request($file);
+    }
+}
+$redirects = [
+    '/new-york-to-london-time' => [301,'/timezone-converter#new-york-to-london'],
+    '/toronto-to-buenos-aires-time' => [301,'/timezone-converter#toronto-to-buenos-aires'],
+    '/calculators/timezone-converter?lang=en' => [301,'/timezone-converter?lang=en'],
+    '/time-zone-converter' => [301,'/timezone-converter'],
+    '/date-calculator' => [308,'/calculators/date-calculator'],
+    '/90-days-from-today' => [301,'/calculators/date-calculator#amount=90&unit=day&direction=future'],
+    '/24-hours-ago' => [301,'/calculators/date-calculator#amount=24&unit=hour&direction=past'],
+    '/10-business-days-from-today' => [301,'/calculators/business-days#amount=10&unit=business-day&direction=future'],
+    '/days-between-january-1-2026-and-january-2-2026' => [301,'/calculators/time-difference#start=2026-01-01&end=2026-01-02'],
+    '/time/new-york/conversions/2' => [301,'/timezone-converter#from=new-york'],
+    '/calculations/days-ago/2' => [301,'/calculators/date-calculator#amount=1&unit=day&direction=past'],
+    '/time/london/?x=1' => [308,'/time/london?x=1'],
+];
+foreach ($redirects as $old => [$code, $target]) {
+    [$h] = request($old, $code);
+    expect(($h['location'] ?? '') === $target, "$old wrong destination");
+    expect(in_array(preg_split('~[?#]~', $target)[0], $expected, true), "$old indirect redirect");
+}
+foreach (['/not-a-page','/time/fake-place','/9999-days-from-today','/sitemap-time-zone-conversions-1.xml'] as $missing) {
+    [, $html] = request($missing, 404);
+    expect(!str_contains($html, 'rel="canonical"') && str_contains($html, 'Page not found'), "$missing wrong error view");
+}
+[, $head] = request('/timezone-converter', 200, 'HEAD');
+expect($head === '', 'HEAD sent a body');
+request('/api/calculate', 405);
+request('/api/calculate', 400, 'POST', '{oops');
+request('/api/calculate', 413, 'POST', str_repeat('x',8193));
+request('/api/calculate', 400, 'POST', '{"tool":"clock","city":"invalid"}');
+$ny = api(['tool'=>'clock','city'=>'new-york']);
+expect(($ny['result']['result']['zone'] ?? '') === 'America/New_York' && str_contains($ny['cityDetails'] ?? '', 'New York'), 'City clock API');
+$home = api(['tool'=>'clock','zone'=>'Asia/Shanghai','home'=>true]);
+expect(count($home['homepage']['answers'] ?? []) === 6 && count($home['homepage']['cities'] ?? []) === 3, 'Home API');
+$conv = api(['tool'=>'timezone','mode'=>'custom','fromZone'=>'America/New_York','toZone'=>'Europe/London','start'=>'2026-12-28T15:00']);
+expect(($conv['result']['result']['local'] ?? '') === '2026-12-28T20:00', 'Time zone API');
+foreach ($pages as $key=>$page) {
+    if (!isset($page['calculator']) || $key === 'timezone-converter') continue;
+    $reset = api(['resetSlug'=>$key,'zone'=>'Asia/Shanghai']);
+    expect(!empty($reset['result']['answer']) && !empty($reset['html']) && isset($reset['details']) && ($reset['input']['tool'] ?? null)===$page['calculator'], "Reset API $key");
+}
+[, $search] = request('/api/search?q=new%20york%20to%20london');
+expect((json_decode($search,true)[0]['path'] ?? '') === '/timezone-converter#new-york-to-london', 'Search API');
+[, $form] = request('/calculators/time-difference',200,'POST','start=2028-02-28&end=2028-03-01','application/x-www-form-urlencoded');
+expect(str_contains($form,'data-answer>2 days<'), 'HTML form fallback');
+rewind($log);
+$serverOutput = stream_get_contents($log);
+if (preg_match('~PHP (?:Warning|Deprecated|Fatal error|Notice|Parse error):[^\r\n]*~', $serverOutput, $message)) {
+    expect(false, $message[0]);
+}
+printf("%d HTTP checks on loopback. %d pages and their AMP variants, %d internal anchors, %d unique link targets, %d assets, %d redirects.\n",
+    $requests, count($paths), $anchorCount, count($links), count($assets), count($redirects));
+foreach (array_keys($failures) as $message) fwrite(STDERR, "FAIL $message\n");
+if (!$failures) echo "PASS: site structure, preview metadata, canonical links, API, form and redirects.\n";
+exit((int)(bool)$failures);

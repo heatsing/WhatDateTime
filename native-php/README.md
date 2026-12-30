@@ -1,0 +1,64 @@
+# WhatDateTime 原生 PHP V1.0
+
+2026-12-30 · 109 个规范页面。此目录单独运行，不依赖仓库原有的静态站构建。
+
+## 快速预览
+
+单独提供的 WhatDateTime-PHP-Preview.html 用桌面版 Chrome 或 Edge 打开即可。顶部的中文工具栏仅出现在离线文件中。可选择全部 109 页，手机视图最大宽度为 390 像素。离线文件在浏览器内运行 PHP 8.3.11，禁用外部网络请求。外部链接和统计不启用。AMP 视图沿用相同的 PHP 模板，离线时由本地代码代替远程脚本处理表单。AMP 的时钟显示打开页面那一刻的时间。点击 Open live clock 可看实时跳动。
+
+## 运行原生站点
+
+建议 64 位 PHP 8.3 或 8.4，启用标准 JSON、日期和时区功能。不依赖 WordPress、MySQL、Node.js、Composer 或插件。在解压后的项目根目录运行以下命令。
+
+~~~sh
+php -S 127.0.0.1:8090 -t public router.php
+~~~
+
+在同一台电脑打开 http://127.0.0.1:8090/ 。仅 public 目录作为网页根目录。按 Ctrl+C 结束服务。若未安装 PHP，可以直接使用上面的 HTML 预览文件。
+
+| 本机验收路径 | 预期结果 |
+| --- | --- |
+| /timezone-converter | 选 2026-12-28，纽约 15:00 对应伦敦 20:00 |
+| /timezone-converter?amp=1 | AMP 模板，选择输入后在自适应计算器显示结果。此入口使用 AMP 官方 CDN |
+| /calculators/timezone-converter | 301 到 /timezone-converter |
+| /tokyo-to-new-york-time | 301 后自动选中东京与纽约 |
+| /30-days-ago | 301 后填入 30 天并选择减法 |
+| /days-between-january-2-2026-and-january-4-2026 | 301 后带入两个日期 |
+| /sitemap.xml | 109 个规范地址，不含短链接、查询参数与独立结果页 |
+| /robots.txt | 默认禁止抓取 |
+
+站点默认开启预览保护，返回 noindex，关闭统计。正常页面的 canonical 使用正式域名，AMP 版本指回同一个规范页面。新站代码没有自动部署任务。WDT_ENV 未设置或值为 preview 时均保持预览模式。正式站设置 WDT_ENV=production。若主机未提供环境变量，请使用独立的正式版入口。
+
+## 页面管理
+
+共 109 个规范页面，详见 [保留清单](PAGES.md)。首页 1 页、计算工具 13 页、世界时钟及地区目录 7 页、城市时钟 82 页、网站说明 6 页。城市列表和工具快捷选项不再产生独立的两地转换结果页。
+
+- app/Site.php 与 data/pages.json 管理主页面和站内搜索。
+- data/cities.json 管理城市时钟、地区和时区。新增城市会增加一个城市时钟页面。
+- app/Calculator.php、Tools.php、ZoneRules.php 共用日期和时区计算逻辑。时区规则取决于运行 PHP 的时区数据库，离线引擎与正式服务器的数据库版本有可能不同。
+- app/Converter.php 管理 370 组快捷转换、双时钟和说明。表单可由 PHP 直接处理，普通页面的交互脚本支持自动换算、交换与夏令时重复时刻选择。
+- app/Amp.php 渲染 AMP 视图。Alpine.js 3.14.9 随站点本地加载，用于菜单与搜索交互。中文预览工具栏和浏览器内置 PHP 引擎不进入网站代码。
+- views、public/assets 管理布局、脚本、样式和字体。第三方字体和 Alpine.js 的授权文件随资源保留。
+
+## 旧链接
+
+app/Legacy.php 与 data/legacy.json 覆盖 10,154 个已核对的旧地址。按实际用途合并，目标页直接返回 200。原城市和日期通过 URL 的 # 片段带入，不生成新页面。自动填入需要浏览器启用 JavaScript。另保留两个旧时区入口的 301 和四条站内既有 308 别名。不存在的路径返回 404。
+
+| 旧地址族 | 数量 | 301 目标 |
+| --- | ---: | --- |
+| 两地时区组合 | 5,964 | /timezone-converter |
+| 城市转换目录及分页 | 142 | /timezone-converter |
+| 相对日期或时间及其目录 | 2,546 | /calculators/date-calculator |
+| 工作日及其目录 | 1,002 | /calculators/business-days |
+| 指定起止日期 | 500 | /calculators/time-difference |
+
+## 本地回归测试
+
+~~~sh
+php tests/calculations.php
+php tests/pairs.php
+php tests/legacy.php
+php tests/site.php
+~~~
+
+最后一项在回环地址自动启动并关闭独立服务，需要允许 CLI 启动子进程。它检查站点地图、页面、内链、无 JavaScript 表单、API 与跳转。AMP 官方验证器另行执行，未打入源码包。这些测试仅检查本地构建，不能确认线上状态或搜索引擎收录。

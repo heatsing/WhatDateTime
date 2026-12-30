@@ -1,0 +1,291 @@
+<?php
+/** Run with php tests/calculations.php. All test cases are offline. */
+declare(strict_types=1);
+use WhatDateTime\{Calculator, Tools, View};
+if (PHP_SAPI !== 'cli') exit(2);
+foreach (['Calculator', 'Tools', 'View'] as $class) require_once dirname(__DIR__) . "/app/$class.php";
+date_default_timezone_set('UTC');
+set_error_handler(static function ($level, $message, $file, $line): never {
+    throw new ErrorException($message, 0, $level, $file, $line);
+});
+$passed = $tested = [];
+function check(string $group, string $label, callable $test): void
+{
+    global $passed, $tested;
+    $n = $tested[$group] = ($tested[$group] ?? 0) + 1;
+    $passed[$group] ??= 0;
+    try {
+        $test();
+        $passed[$group]++;
+        printf("PASS %s-%02d %s\n", $group, $n, $label);
+    } catch (Throwable $e) {
+        printf("FAIL %s-%02d %s | %s\n", $group, $n, $label, $e->getMessage());
+    }
+}
+function same(mixed $actual, mixed $expected, string $field): void
+{
+    if ($actual !== $expected) {
+        throw new RuntimeException("$field expected " . json_encode($expected) . ', got ' . json_encode($actual));
+    }
+}
+function rejects(callable $fn, string $pattern = '/./s'): void
+{
+    try { $fn(); } catch (InvalidArgumentException $e) {
+        if (preg_match($pattern, $e->getMessage())) return;
+        throw $e;
+    }
+    throw new RuntimeException('Invalid input was accepted');
+}
+function runTool(string $tool, array $input): array
+{
+    $result = Tools::run(['tool'=>$tool, 'mode'=>'custom'] + $input + ['zone'=>'UTC']);
+    $html = html_entity_decode(View::result($result), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+    same($result['answer'] !== '' && str_contains($html, $result['answer']), true, 'rendered answer');
+    return $result;
+}
+function timed(string $zone, string $start, string $end, string $occurrence = 'earlier', string $endOccurrence = 'earlier'): array
+{
+    $input = compact('zone', 'start', 'end', 'occurrence', 'endOccurrence');
+    $input['includeTime'] = '1';
+    foreach (['start','end'] as $name) [$input[$name], $input[$name.'Time']] = explode('T', $input[$name]);
+    return runTool('difference', $input);
+}
+function span(string $zone, string $start, string $end, int $days, ?int $seconds): void
+{
+    $r = runTool('days-until', compact('zone', 'start', 'end'));
+    same($r['calendarDays'], $days, 'calendarDays');
+    same($r['elapsedSeconds'], $seconds, 'elapsedSeconds');
+    $table = array_column($r['table'], 1, 0);
+    if ($seconds === null) {
+        foreach ($table as $key => $value) {
+            if (preg_match('/elapsed|hours?|24.hour/i', (string)$key)) {
+                same(is_numeric($value) || (bool)preg_match('/^\s*0(?:\D|$)/', (string)$value), false, "misleading $key");
+            }
+        }
+        return;
+    }
+    if (isset($table['Total elapsed hours'])) {
+        same(abs((float)$table['Total elapsed hours'] - $seconds / 3600) < 0.001, true, 'elapsed hours');
+    }
+    if (isset($table['24-hour units'])) {
+        same(abs((float)$table['24-hour units'] - $seconds / 86400) < 0.0051, true, '24-hour units');
+    }
+}
+function offsetCase(string $name, string $start, int $amount, string $unit, string $local, string $utc, string $zone='UTC', string $direction='future'): void
+{
+    check('core', $name, static function () use ($start,$amount,$unit,$local,$utc,$zone,$direction) {
+        $r = runTool('date', compact('zone','start','amount','unit','direction') + ['occurrence'=>'earlier']);
+        same($r['result']['local'], $local, 'local');
+        same($r['result']['instant'], $utc . ':00.000Z', 'instant');
+        same($r['timeline'][2]['local'], $local, 'timeline');
+        same(str_contains($r['copyText'], $r['answer']), true, 'copied answer');
+    });
+}
+const NY = 'America/New_York', LA = 'America/Los_Angeles', LD = 'Europe/London';
+offsetCase('New Year +1 day', '2026-12-31T23:59', 1, 'day', '2027-01-01T23:59', '2027-01-01T23:59');
+offsetCase('New Year -1 day', '2027-01-01T00:00', 1, 'day', '2026-12-31T00:00', '2026-12-31T00:00', 'UTC', 'past');
+offsetCase('New Year +1 h', '2026-12-31T23:30', 1, 'hour', '2027-01-01T00:30', '2027-01-01T00:30');
+offsetCase('New Year +1 month', '2026-12-31T09:00', 1, 'month', '2027-01-31T09:00', '2027-01-31T09:00');
+offsetCase('February clamp', '2027-01-31T09:00', 1, 'month', '2027-02-28T09:00', '2027-02-28T09:00');
+offsetCase('New Year +1 weekday (no holiday filter)', '2026-12-31T09:00', 1, 'business-day', '2027-01-01T09:00', '2027-01-01T09:00');
+foreach ([
+    ['2026-12-31', 'Thursday, December 31, 2026', 365, '2026-W53'],
+    ['2027-01-01', 'Friday, January 1, 2027', 1, '2026-W53'],
+    ['2027-01-02', 'Saturday, January 2, 2027', 2, '2026-W53'],
+    ['2027-01-03', 'Sunday, January 3, 2027', 3, '2026-W53'],
+    ['2027-01-04', 'Monday, January 4, 2027', 4, '2027-W01'],
+    ['2027-12-31', 'Friday, December 31, 2027', 365, '2027-W52'],
+] as [$date,$answer,$ordinal,$week]) {
+    check('core', $date, static function () use ($date,$answer,$ordinal,$week) {
+        $r = runTool('day-of-week', compact('date'));
+        $table = array_column($r['table'], 1, 0);
+        same($r['answer'], $answer, 'weekday');
+        same($table['ISO week'], $week, 'week-year');
+        same((int)$table['Day of year'], $ordinal, 'ordinal');
+    });
+}
+foreach ([2026=>53, 2027=>52, 2028=>52] as $year=>$weeks) {
+    check('core', (string)$year, static fn()=>same(runTool('weeks-in-year', ['year'=>$year])['answer'], "$weeks ISO weeks", 'ISO weeks'));
+}
+foreach ([
+    [2026,12,31,'2026-11-29'], [2027,1,31,'2026-12-27'],
+    [2027,2,28,'2027-01-31'], [2028,2,29,'2028-01-30'],
+] as [$year,$month,$total,$first]) {
+    $date = sprintf('%04d-%02d-01',$year,$month);
+    check('core', $date.' calendar', static function () use ($year,$month,$date,$first) {
+        $grid = runTool('calendar', compact('year','month'))['calendar'];
+        same(count($grid),42,'grid length');
+        $cell = new DateTimeImmutable($first, new DateTimeZone('UTC'));
+        foreach ($grid as $i=>$v) {
+            same($v['date'], $cell->format('Y-m-d'), "date at $i");
+            same($v['inMonth'], $cell->format('Y-m') === substr($date,0,7), "month at $i");
+            same((int)$v['isoWeek'], (int)$cell->format('W'), "week at $i");
+            $cell = $cell->modify('+1 day');
+        }
+    });
+    check('core', $date.' month length', static fn()=>same(runTool('days-in-month', ['year'=>$year,'month'=>$month])['answer'], "$total days", 'month length'));
+}
+check('core','New Year days-until', static fn()=>span('UTC','2026-12-31','2027-01-01',1,86400));
+check('core','Last minute', static fn()=>same(timed('UTC','2026-12-31T23:59','2027-01-01T00:00')['elapsedSeconds'],60,'elapsedSeconds'));
+foreach (['UTC'=>'2027-01-01T00:00',NY=>'2027-01-01T05:00','Asia/Shanghai'=>'2026-12-31T16:00'] as $zone=>$instant) {
+    check('core', "Countdown $zone", static function () use ($zone,$instant) {
+        $before = time();
+        $r = runTool('countdown',['name'=>'2027','zone'=>$zone,'target'=>'2027-01-01T00:00']);
+        $after = time();
+        same($r['target']['instant'], $instant.':00.000Z', 'target');
+        $end = strtotime($instant.':00Z');
+        same($r['remainingSeconds'] >= max(0,$end-$after) && $r['remainingSeconds'] <= max(0,$end-$before), true, 'remainingSeconds');
+    });
+}
+$controls=[];
+foreach ([
+    [NY,'2027-03-14','2027-03-15','2027-11-07','2027-11-08','02:30','05:30','06:30'],
+    [LA,'2027-03-14','2027-03-15','2027-11-07','2027-11-08','02:30','08:30','09:30'],
+    [LD,'2027-03-28','2027-03-29','2027-10-31','2027-11-01','01:30','00:30','01:30'],
+] as [$zone,$spring,$afterSpring,$fall,$afterFall,$gap,$early,$late]) {
+    foreach ([[$spring,$afterSpring,23],[$fall,$afterFall,25]] as [$start,$end,$hours]) {
+        check('core', "$zone $start day length", static fn()=>span($zone,$start,$end,1,$hours*3600));
+        $controls[]=[$zone,$start,$end,$hours];
+    }
+    $input=['fromZone'=>$zone,'toZone'=>'UTC'];
+    check('core', "$zone gap {$spring}T$gap", static fn()=>rejects(
+        static fn()=>Tools::run(['tool'=>'timezone','mode'=>'custom','start'=>$spring.'T'.$gap,'occurrence'=>'earlier']+$input),
+        '/not exist|skip|gap|invalid local/i'
+    ));
+    foreach ([$early,$late] as $fold=>$expected) {
+        check('core', "$zone fold $fold", static function () use ($input,$fall,$fold,$expected) {
+            $r=runTool('timezone', ['start'=>$fall.'T01:30','occurrence'=>$fold ? 'later':'earlier']+$input);
+            same($r['result']['local'], $fall.'T'.$expected, 'UTC wall time');
+            same($r['start']['instant'], $r['result']['instant'], 'same instant');
+        });
+    }
+}
+foreach ([
+    ['2026-12-31T23:30','2027-01-01T04:30',5,1],
+    ['2027-03-13T09:00','2027-03-13T14:00',5,0],['2027-03-14T09:00','2027-03-14T13:00',4,0],
+    ['2027-03-27T09:00','2027-03-27T13:00',4,0],['2027-03-28T09:00','2027-03-28T14:00',5,0],
+    ['2027-10-30T09:00','2027-10-30T14:00',5,0],['2027-10-31T09:00','2027-10-31T13:00',4,0],
+    ['2027-11-06T09:00','2027-11-06T13:00',4,0],['2027-11-07T09:00','2027-11-07T14:00',5,0],
+] as [$start,$expected,$hours,$shift]) {
+    check('core',"NY to London $start", static function () use ($start,$expected,$hours,$shift) {
+        $r=runTool('timezone',['fromZone'=>NY,'toZone'=>LD,'start'=>$start,'occurrence'=>'earlier']);
+        same($r['result']['local'],$expected,'London wall time');
+        same((float)$r['differenceHours'],(float)$hours,'hour gap');
+        same($r['dateShift'],$shift,'date shift');
+    });
+}
+offsetCase('NY calendar day 2027-03-13T12:00','2027-03-13T12:00',1,'day','2027-03-14T12:00','2027-03-14T16:00',NY);
+offsetCase('NY 24 hours 2027-03-13T12:00','2027-03-13T12:00',24,'hour','2027-03-14T13:00','2027-03-14T17:00',NY);
+offsetCase('NY calendar day 2027-11-06T12:00','2027-11-06T12:00',1,'day','2027-11-07T12:00','2027-11-07T17:00',NY);
+offsetCase('NY 24 hours 2027-11-06T12:00','2027-11-06T12:00',24,'hour','2027-11-07T11:00','2027-11-07T16:00',NY);
+same($tested['core'], 56, 'core case count');
+foreach ($controls as [$zone,$start,$end,$hours]) {
+    check('control', "$zone $start midnight to midnight", static fn()=>same(
+        timed($zone,$start.'T00:00',$end.'T00:00')['elapsedSeconds'], $hours*3600, 'elapsedSeconds'
+    ));
+}
+same($tested['control'], 6, 'timed control count');
+// Missing local midnight does not invalidate the civil date. An ambiguous
+// midnight uses its earlier occurrence. Explicit timed input must still honor
+// user-selected occurrences or reject a nonexistent wall clock.
+check('edge','missing start midnight', static fn()=>span('Africa/Cairo','2027-04-30','2027-05-01',1,null));
+check('edge','missing end midnight', static fn()=>span('Africa/Cairo','2027-04-29','2027-04-30',1,null));
+check('edge','repeated start midnight', static fn()=>span('America/Havana','2027-11-07','2027-11-08',1,90000));
+check('edge','repeated end midnight', static fn()=>span('America/Havana','2027-11-06','2027-11-07',1,86400));
+check('edge','explicit repeated hour', static fn()=>same(
+    timed('America/Havana','2027-11-07T00:00','2027-11-07T00:00','earlier','later')['elapsedSeconds'],3600,'fold duration'
+));
+check('edge','explicit nonexistent midnight', static fn()=>rejects(
+    static fn()=>timed('Africa/Cairo','2027-04-30T00:00','2027-05-01T00:00'), '/not exist|skip|gap|invalid local/i'
+));
+foreach ([
+    '2026-12-31T23:59:58.999Z'=>2, '2026-12-31T23:59:59.000Z'=>1,
+    '2026-12-31T23:59:59.999Z'=>1, '2027-01-01T00:00:00.000Z'=>0,
+    '2027-01-01T00:00:00.001Z'=>0,
+] as $now=>$seconds) {
+    check('edge',"countdown $now", static fn()=>same(
+        Calculator::countdown('2027-01-01T00:00:00.000Z',$now),$seconds,'countdown'
+    ));
+}
+check('edge','reversed DST dates', static fn()=>span(NY,'2027-03-15','2027-03-14',-1,82800));
+check('edge','equal dates', static fn()=>span(NY,'2027-03-14','2027-03-14',0,0));
+check('edge','half-hour DST spring', static fn()=>span('Australia/Lord_Howe','2027-10-03','2027-10-04',1,84600));
+check('edge','half-hour DST fall', static fn()=>span('Australia/Lord_Howe','2027-04-04','2027-04-05',1,88200));
+check('edge','Shanghai regular day', static fn()=>span('Asia/Shanghai','2027-03-14','2027-03-15',1,86400));
+check('edge','leap day', static fn()=>span('UTC','2028-02-28','2028-03-01',2,172800));
+check('edge','invalid calendar date', static fn()=>rejects(static fn()=>runTool('days-until',['start'=>'2027-02-29','end'=>'2027-03-01'])));
+check('edge','invalid zone', static fn()=>rejects(static fn()=>runTool('days-until',['zone'=>'Not/AZone','start'=>'2027-01-01','end'=>'2027-01-02'])));
+check('edge','business-day zero on weekend', static fn()=>same(
+    runTool('business-days',['start'=>'2027-01-02T09:00','amount'=>0,'direction'=>'future'])['result']['local'],
+    '2027-01-02T09:00','result'
+));
+check('edge','business-day weekend skip', static fn()=>same(
+    runTool('business-days',['start'=>'2027-01-01T09:00','amount'=>1,'direction'=>'future'])['result']['local'],
+    '2027-01-04T09:00','result'
+));
+check('edge','date-only difference still counts calendar dates', static fn()=>same(
+    runTool('difference',['start'=>'2027-03-14','end'=>'2027-03-15','zone'=>NY,'includeTime'=>'0'])['calendarDays'],
+    1,'calendarDays'
+));
+
+$cities = json_decode(file_get_contents(dirname(__DIR__) . '/data/cities.json'), true, 512, JSON_THROW_ON_ERROR);
+$tools = ['age', 'date', 'business-days', 'calendar', 'countdown', 'difference', 'days-in-month',
+          'days-until', 'day-of-week', 'half-birthday', 'weeks-and-days-ago', 'weeks-in-year'];
+foreach ($tools as $tool) {
+    check('form', $tool, static function () use ($tool, $cities) {
+        $input = Tools::defaults(['kind'=>'calculator', 'calculator'=>$tool]);
+        $form = View::form($input, $cities);
+        same(str_contains($form, 'name="tool" value="'.$tool.'"'), true, 'tool name');
+        same(str_contains($form, 'name="includeTime"'), $tool === 'difference', 'include time field');
+        $result = Tools::run($input);
+        [$answer, $details] = View::parts($result);
+        same(str_contains(html_entity_decode($answer), $result['answer']), true, 'answer');
+        same(str_contains($form, 'data-copy') && str_contains($form, 'data-reset'), true, 'actions');
+    });
+}
+check('clock', 'homepage', static function () use ($cities) {
+    $state = Tools::run(['tool'=>'clock', 'zone'=>'Asia/Shanghai']);
+    $html = View::clock($state, '/api/calculate', $cities, false, true);
+    foreach (['data-home-clock', 'name="clock-zone"', 'data-home-fact="day"', 'data-home-fact="week"', 'data-home-fact="left"'] as $token) {
+        same(str_contains($html, $token), true, $token);
+    }
+});
+foreach ($cities as $city) {
+    check('clock', $city['slug'], static function () use ($city, $cities) {
+        $state = Tools::cityClock($city, $cities);
+        same($state['result']['zone'], $city['zone'], 'city zone');
+        same(count($state['comparisons']), 3, 'comparison count');
+        foreach ($state['comparisons'] as $other) {
+            same($state['result']['instant'], $other['result']['instant'], 'same instant');
+            same($city['slug'] !== $other['slug'], true, 'exclude self');
+        }
+        $html = View::clock($state, '/api/calculate', $cities, true);
+        same(str_contains($html, 'data-fixed="true"'), true, 'fixed');
+        same(str_contains($html, 'data-city-details'), true, 'city details');
+    });
+}
+check('edge', 'standard abbreviations stay fixed in summer', static function () {
+    $r = runTool('timezone', ['start'=>'2027-07-01T15:00','fromZone'=>'EST','toZone'=>'IST']);
+    same($r['result']['local'], '2027-07-02T01:30', 'EST to IST');
+    same($r['dateShift'], 1, 'next day');
+});
+check('edge', 'regional abbreviation follows DST', static function () {
+    $r = runTool('timezone', ['start'=>'2027-07-01T15:00','fromZone'=>'ET','toZone'=>'IST']);
+    same($r['result']['local'], '2027-07-02T00:30', 'ET to IST');
+});
+check('edge', 'quarter-hour offset', static function () {
+    $r = runTool('timezone', ['start'=>'2027-07-01T12:00','fromZone'=>'UTC','toZone'=>'Asia/Kathmandu']);
+    same($r['result']['local'], '2027-07-01T17:45', 'Nepal');
+});
+check('edge','half birthday leap clamp', static fn()=>same(
+    runTool('half-birthday', ['date'=>'2027-08-31'])['result']['local'],'2028-02-29T00:00','August 31 plus six months'
+));
+check('edge','negative age rejected', static fn()=>rejects(static fn()=>runTool('age',['birth'=>'2000-01-02','asof'=>'2000-01-01'])));
+check('edge','form escapes user text', static function () use ($cities) {
+    $input = Tools::defaults(['kind'=>'calculator','calculator'=>'countdown']);
+    $input['name'] = '"><script>unexpected()</script>';
+    same(str_contains(View::form($input, $cities), '<script>unexpected'), false, 'escaped title');
+});
+foreach ($tested as $group=>$n) printf("%s %d/%d\n", $group, $passed[$group], $n);
+printf("TOTAL %d/%d\n",array_sum($passed),array_sum($tested));
+exit((int)(array_sum($passed) !== array_sum($tested)));

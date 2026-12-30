@@ -1,0 +1,134 @@
+<?php
+declare(strict_types=1);
+namespace WhatDateTime;
+
+use DateTimeImmutable;
+use InvalidArgumentException;
+
+final class Site
+{
+    public const DOMAIN = 'https://whatdatetime.com';
+    public const API = '/api/calculate';
+    public const QUICK = [
+        '30-days-from-today'=>[30,'day','future','30 days from today'],
+        '90-days-from-today'=>[90,'day','future','90 days from today'],
+        '100-days-from-today'=>[100,'day','future','100 days from today'],
+        '30-days-ago'=>[30,'day','past','30 days ago'],
+        '6-weeks-from-today'=>[6,'week','future','6 weeks from today'],
+        '1-year-from-today'=>[1,'year','future','1 year from today'],
+    ];
+    public array $cities;
+    public array $bySlug;
+    public array $pages;
+    public bool $preview;
+    public function __construct()
+    {
+        $this->preview = getenv('WDT_ENV') !== 'production';
+        $this->pages = self::load('pages');
+        $this->cities = self::load('cities');
+        $this->bySlug = array_column($this->cities,null,'slug');
+        foreach ($this->cities as $city) {
+            ['slug'=>$id,'name'=>$name,'country'=>$country,'zone'=>$zone] = $city;
+            $slug = "time/$id";
+            $this->pages[$slug] = [
+                'kind'=>'hub','hubKind'=>'city','slug'=>$slug,'city'=>$id,'content'=>'',
+                'title'=>"Current Local Time in $name, $country | WhatDateTime",
+                'h1'=>"Current Time in $name, $country",
+                'description'=>"See the current time in $name, $country. Check the date, UTC offset, upcoming clock changes and local working hours.",
+                'intro'=>"Check $name's local time in $zone, UTC offset and clock-change schedule. Compare city clocks and convert 9 AM–5 PM working hours.",
+                'faq'=>[], 'related'=>$this->pages['time']['related'],
+            ];
+        }
+    }
+    private static function load(string $name): array
+    {
+        return json_decode(file_get_contents(__DIR__.'/../data/'.$name.'.json'),true,64,JSON_THROW_ON_ERROR);
+    }
+    public function page(string $slug): ?array
+    {
+        $page = $this->pages[$slug] ?? null;
+        if (!$page || !isset($page['city'])) return $page;
+        $city = $this->bySlug[$page['city']];
+        $state = Tools::cityClock($city,$this->cities);
+        $now = $state['result'];
+        $cityName = $city['name'];
+        $zone = $city['zone'];
+        $page['state'] = $state;
+        $page['faq'] = [
+            ['question'=>"What time zone is $cityName in?", 'answer'=>"$cityName, {$city['country']}, uses $zone."],
+            ['question'=>"What is the UTC offset in $cityName?", 'answer'=>"On {$now['date']}, the current offset is UTC{$now['offset']} ({$now['abbreviation']})."],
+            ['question'=>"Does $cityName change its clocks this year?",'answer'=> ((int)$state['facts'][3][1] === 0 ? 'No clock changes are scheduled this year.' : "The clock changes {$state['facts'][3][1]} times this year. Check a specific date in the time zone converter.")],
+            ['question'=>"When is the next clock change in $cityName?",'answer'=> $state['facts'][4][1].'. Future time zone rules can change.'],
+        ];
+        return $page;
+    }
+    public function dashboard(array $state): array
+    {
+        $zone = $state['result']['zone'];
+        $now = Calculator::instant($state['result']['instant'])->setTimezone(Calculator::zone($zone));
+        $label = $zone;
+        foreach ($this->cities as $city) if ($city['zone']===$zone) { $label=$city['name']; break; }
+        $answers = $cities = [];
+        foreach (self::QUICK as $slug=>[$count,$unit,$dir,$title]) {
+            $when = Calculator::relative($now->setTime(12,0),$count,$unit,$dir);
+            $answers[$slug]=['label'=>$title,'date'=>$when->format('Y-m-d'),'display'=>$when->format('D, M j, Y')];
+        }
+        foreach (['new-york','london','tokyo'] as $slug) {
+            $row=$this->bySlug[$slug];
+            $dt=$now->setTimezone(Calculator::zone($row['zone']));
+            $delta=Calculator::calendarDays($now->format('Y-m-d'),$dt->format('Y-m-d'));
+            $cities[$slug]=['label'=>$row['name'],'local'=>$dt->format('c'),'time'=>$dt->format('g:i A'),'date'=>$dt->format('D, M j'),'day'=>$delta<0?'Yesterday':($delta>0?'Tomorrow':'')];
+        }
+        return ['cityLabel'=>$label,'baseDate'=>$now->format('M j, Y'),'answers'=>$answers,'cities'=>$cities,
+            'facts'=>['day'=>$state['dayOfYear'].' of '.$state['daysInYear'],'week'=>$state['isoWeek'],'left'=>$state['daysInYear']-$state['dayOfYear']]];
+    }
+    public static function validate(array $in): void
+    {
+        foreach ($in as $value) {
+            if ((!is_scalar($value) && $value !== null) || strlen((string)$value)>512) throw new InvalidArgumentException('Please check the input fields.');
+        }
+    }
+    public function calculate(array $in): array
+    {
+        self::validate($in);
+        if (isset($in['resetSlug'])) {
+            $page=$this->pages[$in['resetSlug']]??null;
+            if (empty($page['calculator'])) throw new InvalidArgumentException('Unknown calculator.');
+            $in=Tools::defaults($page,(string)($in['zone']??'UTC'));
+        }
+        $tool=$in['tool']??'';
+        if ($tool==='clock') {
+            if (!empty($in['city'])) {
+                $city=$this->bySlug[$in['city']]??null;
+                if (!$city) throw new InvalidArgumentException('Unknown city.');
+                $result=Tools::cityClock($city,$this->cities);
+                return ['result'=>$result,'cityDetails'=>View::cityDetails($result)];
+            }
+            $result=Tools::run($in);
+            return ['result'=>$result,'homepage'=>!empty($in['home'])?$this->dashboard($result):null];
+        }
+        if (!in_array($tool,array_column($this->pages,'calculator'),true)) throw new InvalidArgumentException('Choose a calculator.');
+        $result=Tools::run($in);
+        if ($tool==='timezone') return ['result'=>$result];
+        [$html,$details]=View::parts($result);
+        return compact('result','html','details')+['input'=>$in];
+    }
+    public function search(string $query): array
+    {
+        $q=strtolower(trim(substr($query,0,110)));
+        $q=preg_replace('~[^a-z0-9]+~',' ',$q);
+        if (strlen($q)<2) return [];
+        $pairs=preg_split('~ +to +~',$q);
+        if (count($pairs)===2) {
+            [$a,$b]=array_map(static fn($v)=>str_replace(' ','-',trim($v)),$pairs);
+            if (isset($this->bySlug[$a],$this->bySlug[$b])) return [['label'=>$this->bySlug[$a]['name'].' to '.$this->bySlug[$b]['name'],'path'=>"/timezone-converter#$a-to-$b"]];
+        }
+        if ($result=\Legacy::target(str_replace(' ','-',$q))) return [['label'=>ucfirst($q),'path'=>$result]];
+        $out=[];
+        foreach ($this->pages as $p) {
+            $key=strtolower($p['h1'].' '.str_replace(['-','/'],' ',$p['slug']));
+            if (str_contains($key,$q)) $out[]=['label'=>$p['h1'],'path'=>'/'.$p['slug']];
+        }
+        return array_slice($out,0,8);
+    }
+}
