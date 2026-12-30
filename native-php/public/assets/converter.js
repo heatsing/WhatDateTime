@@ -2,7 +2,8 @@
   'use strict';
   const root = document.querySelector('[data-tzc]');
   if (!root) return;
-  const form = root.querySelector('form');
+  const form = root.querySelector('.tzc-form');
+  const resetForm = root.querySelector('.tzc-reset');
   const field = name => form.elements.namedItem(name);
   const calendar = form.querySelector('input[type=date]');
   const fold = form.querySelector('.tzc-fold');
@@ -12,7 +13,7 @@
   const details = root.querySelector('.tzc-details');
   const copyButton = root.querySelector('[data-copy]');
   const cards = root.querySelectorAll('.tzc-face');
-  const { names, cityIds, aliasZones, copy } = JSON.parse(root.querySelector('[data-tzc-start]').textContent);
+  const { names, cityIds, aliasZones, copy, defaultFrom, defaultTo } = JSON.parse(root.querySelector('[data-tzc-start]').textContent);
   let copyText = copy;
   let request = null;
   let delay;
@@ -113,7 +114,10 @@
       output.hidden = details.hidden = copyButton.disabled = false;
       copyText = result.copyText;
       status.textContent = '';
-      if (explicit) track('calculator_success');
+      if (explicit) {
+        track('calculator_success');
+        if (mode === 'custom') output.scrollIntoView({block:'nearest'});
+      }
     } catch (e) {
       if (request !== controller) return;
       error.textContent = e.name === 'Error' ? e.message : 'Could not update. Check your connection and try again.';
@@ -124,6 +128,17 @@
       if (request === controller) { root.removeAttribute('aria-busy'); request = null; }
     }
   }
+  // Restore site defaults, not a previously submitted or linked conversion.
+  resetForm.addEventListener('submit', event => {
+    event.preventDefault();
+    history.replaceState(null, '', resetForm.action);
+    field('fromZone').value = defaultFrom;
+    field('toZone').value = defaultTo;
+    field('occurrence').value = 'earlier';
+    details.open = false;
+    syncPair();
+    convert('live');
+  });
   form.addEventListener('keydown', event => {
     if (event.key === 'Enter' && event.target === field('time')) {
       event.preventDefault();

@@ -3,6 +3,16 @@ namespace WhatDateTime;
 $tool = $input['tool'];
 $action = $page['path'] ?? '/'.$page['slug'];
 [$heading,$submit] = match ($tool) {
+    'date'=>['Add or Subtract Time','Calculate Date'],
+    'difference'=>['Choose Two Dates','Calculate Difference'],
+    'days-until'=>['Choose Your Dates','Calculate Days Until'],
+    'countdown'=>['Enter Your Event','Start Countdown'],
+    'weeks-and-days-ago'=>['Count Back From a Date','Calculate Date'],
+    'day-of-week'=>['Choose a Date','Find Day of the Week'],
+    'half-birthday'=>['Enter Your Birthdate','Find Half Birthday'],
+    'weeks-in-year'=>['Enter a Year','Calculate Weeks'],
+    'days-in-month'=>['Choose a Month and Year','Calculate Days'],
+    'calendar'=>['Choose a Month and Year','Show Calendar'],
     'business-days'=>['Add or Subtract Business Days','Calculate Date'],
     'week-number'=>['Choose a Date','Find Week Number'],
     'anniversary'=>['Enter Your Event Date','Calculate Anniversary'],
@@ -15,55 +25,21 @@ $action = $page['path'] ?? '/'.$page['slug'];
   <input type="hidden" name="mode" value="<?=h($input['mode'])?>">
   <div class="age-card age-entry">
    <h2><?=$heading?></h2>
-   <?php if ($tool==='business-days'): ?>
-   <?php [$startDate,$startTime] = explode('T', $input['start']); ?>
-   <input type="hidden" name="unit" value="business-day">
-   <div class="age-fields">
-    <label>Start date<input type="date" name="startDate" value="<?=h($startDate)?>" min="0001-01-01" max="9999-12-31" required></label>
-    <label>Operation<select name="direction">
-     <option value="future"<?=$input['direction']==='future'?' selected':''?>>Add</option>
-     <option value="past"<?=$input['direction']==='past'?' selected':''?>>Subtract</option>
-    </select></label>
-    <label>Business days<input type="number" inputmode="numeric" name="amount" value="<?=h($input['amount'])?>" min="0" max="10000" step="1" required></label>
-   </div>
-   <details class="business-options"<?=$error!==''?' open':''?>>
-    <summary>Time and time zone <span data-zone-summary><?=h($startTime.' · '.$input['zone'])?></span></summary>
-    <div class="age-fields">
-     <label>Start time<input type="time" name="startTime" value="<?=h($startTime)?>" required></label>
-     <label>Time zone<select name="zone">
-     <?php foreach (View::zones($input,$cities) as $zone=>$name): ?>
-      <option value="<?=h($zone)?>"<?=$zone===$input['zone']?' selected':''?>><?=h($name)?></option>
-     <?php endforeach; ?>
-     </select></label>
-     <label>Repeated hour (DST)<select name="occurrence">
-      <option value="earlier"<?=$input['occurrence']==='earlier'?' selected':''?>>Earlier occurrence</option>
-      <option value="later"<?=$input['occurrence']==='later'?' selected':''?>>Later occurrence</option>
-     </select></label>
-    </div>
-   </details>
-   <p class="business-note">Counting starts on the next or previous weekday. Weekday holidays count.</p>
-   <?php elseif ($tool==='anniversary'): ?>
-   <div class="age-fields two-dates">
-    <label>Event date<input type="date" name="birth" value="<?=h($input['birth'])?>" min="0001-01-01" max="9999-12-31" required></label>
-    <label>Calculate as of<input type="date" name="asof" value="<?=h($input['asof'])?>" min="0001-01-01" max="9999-12-31" required></label>
-   </div>
-   <?php elseif ($tool==='week-number'): ?>
-   <div class="age-fields one-date">
-    <label>Date<input type="date" name="date" value="<?=h($input['date'])?>" min="0001-01-01" max="9999-12-31" required></label>
-   </div>
-   <?php else: ?>
-   <div class="age-fields one-date">
-    <label>Year<input type="number" inputmode="numeric" min="1" max="9999" name="year" value="<?=h($input['year'])?>" required></label>
-   </div>
-   <?php endif; ?>
+   <?php require __DIR__.'/date-fields.php'; ?>
    <button type="submit" class="age-button"><?=$submit?></button>
    <p class="age-error" data-error role="alert"><?=h($error)?></p>
   </div>
-  <div data-result aria-live="polite" tabindex="-1"<?=$error!==''?' hidden':''?>><?=$answer?></div>
+  <noscript><a class="age-button outline" href="<?=h($action)?>">Reset</a></noscript>
+  <div data-result aria-live="<?=$tool==='countdown'?'off':'polite'?>" tabindex="-1"<?=$error!==''?' hidden':''?>><?=$answer?></div>
   <div class="date-controls" hidden>
    <div class="age-actions">
     <button class="age-button outline" type="button" data-copy>Copy result</button>
-    <button class="age-button outline" type="button" data-reset><?=$tool==='business-days'?'Reset to now':'Reset'?></button>
+    <button class="age-button outline" type="button" data-reset><?=in_array($tool,['business-days','date','weeks-and-days-ago'],true)?'Reset to now':'Reset'?></button>
+    <?php if ($tool==='countdown'): ?>
+     <button class="age-button outline" type="button" data-save>Save on this device</button>
+     <button class="age-button outline" type="button" data-share>Copy share link</button>
+     <button class="age-button outline" type="button" data-clear>Clear saved countdown</button>
+    <?php endif; ?>
    </div>
    <p data-status role="status"></p>
   </div>

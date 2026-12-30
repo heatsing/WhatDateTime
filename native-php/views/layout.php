@@ -15,7 +15,7 @@
 <?php endif; ?>
 <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/site.css">
-<?php if ($isAge || $dateTool): ?>
+<?php if ($kind==='calculator'): ?>
 <link rel="stylesheet" href="/assets/age.css">
 <script defer src="/assets/age.js"></script>
 <?php if ($dateTool): ?><link rel="stylesheet" href="/assets/date-tools.css"><?php endif; ?>
@@ -36,7 +36,7 @@
 <?php require __DIR__.'/navigation.php'; ?>
 <main id="content" class="wdt-main">
 <?php if ($isHome): require __DIR__.'/home.php'; else: ?>
-<div class="wdt-page-heading<?= ($isAge || $dateTool) ? ' centered-heading' : '' ?>">
+<div class="wdt-page-heading<?= ($kind==='calculator') ? ' centered-heading' : '' ?>">
 <?php if ($crumbs): ?>
 <nav aria-label="Breadcrumb" class="breadcrumb">
 <?php foreach ($crumbs as $path=>$label): ?>
@@ -50,17 +50,16 @@
 <?php endif; ?>
 </div>
 <?php
-if ($isAge || $dateTool) {
+if ($kind==='calculator') {
     require __DIR__.'/date-layout.php';
-} elseif ($kind==='calculator') {
-    echo $isConverter ? Converter::render($cities, $submission) : calculatorPanel($page,$cities,$submission);
+    if ($isConverter) echo '<div class="wdt-content tzc-guide">'.Converter::guide().'</div>';
 } elseif ($kind==='hub' && $page['hubKind']!=='world') {
     require __DIR__.'/city.php';
 } elseif ($kind==='error') {
     echo listLinks(['/'=>'Home','/calculators/date-calculator'=>'Date Calculator','/timezone-converter'=>'Time Zone Converter','/time'=>'World Clock']);
 }
 if ($slug==='time') echo $page['content'];
-if (!$isAge && !$dateTool && !empty($page['related'])): ?>
+if ($kind!=='calculator' && !empty($page['related'])): ?>
 <section class="wdt-related related-tools"><h2>Related tools</h2><nav aria-label="Related tools"><?= listLinks($page['related']) ?></nav></section>
 <?php endif; if ($slug!=='time' && empty($age->result)) echo $page['content']??''; endif; ?>
 <?php if ($page['faq'] && empty($age->result)): ?>

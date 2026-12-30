@@ -105,14 +105,16 @@
     const liveSupported = ['relative', 'date', 'business-days', 'timezone', 'weeks-and-days-ago'].includes(tool);
     const dateTool = root.classList.contains('date-tool');
     const business = dateTool && tool === 'business-days';
+    const splitStart = dateTool && ['date', 'business-days', 'weeks-and-days-ago'].includes(tool);
     const details = root.querySelector('[data-details]');
     const read = () => {
       const fields = Object.fromEntries(new FormData(form));
-      if (business) fields.start = fields.startDate + 'T' + fields.startTime;
+      if (splitStart) fields.start = fields.startDate + 'T' + fields.startTime;
+      if (tool === 'countdown') fields.target = fields.targetDate + 'T' + fields.targetTime;
       return fields;
     };
     const refreshOptions = () => {
-      if (!business) return;
+      if (!splitStart) return;
       form.querySelector('[data-zone-summary]').textContent = form.elements.startTime.value + ' · ' + form.elements.zone.value;
     };
     if (dateTool) {
@@ -122,13 +124,13 @@
         button.addEventListener('click', () => set(business ? 'amount' : 'year', button.value));
       }
     }
-    if (business) {
+    if (splitStart) {
       form.elements.startTime.addEventListener('invalid', () => { form.querySelector('.business-options').open = true; });
       form.addEventListener('input', refreshOptions);
     }
     const set = (name, value) => {
-      if (business && name === 'start') {
-        [form.elements.startDate.value, form.elements.startTime.value] = value.split('T');
+      if ((splitStart && name === 'start') || (tool === 'countdown' && name === 'target')) {
+        [form.elements[name + 'Date'].value, form.elements[name + 'Time'].value] = value.split('T');
         return;
       }
       const field = form.elements.namedItem(name);
@@ -145,6 +147,9 @@
       const text = seconds ? [unit(days,'day'), unit(hours,'hour'), unit(minutes,'minute'), unit(seconds % 60,'second')].join(', ') : "Time's up";
       const answer = output.querySelector('[data-answer]');
       if (answer) answer.textContent = text;
+      for (const el of output.querySelectorAll('[data-countdown-unit]')) {
+        el.textContent = Math.floor(seconds / Number(el.dataset.countdownUnit)).toLocaleString('en-US');
+      }
       result.answer = text;
       result.copyText = `${result.target.name}: ${text}. Target: ${result.target.instant} (${result.target.zone}).`;
     };
@@ -159,13 +164,22 @@
         if (version !== revision) return;
         if (!response.ok) throw new Error(payload.message || 'Check the entered values.');
         result = payload.result; output.innerHTML = payload.html;
-        const expanded = business ? Array.from(details.querySelectorAll('details'), item => item.open) : [];
+        const restoringDefaults = values && Object.hasOwn(values, 'resetSlug');
+        const expanded = new Map();
+        if (dateTool && !restoringDefaults) {
+          for (const item of details.querySelectorAll('details')) expanded.set(item.className, item.open);
+        }
         details.innerHTML = payload.details;
         if (dateTool) {
           output.hidden = details.hidden = false;
-          details.querySelectorAll('details').forEach((item, i) => { item.open = !!expanded[i]; });
+          for (const item of details.querySelectorAll('details')) {
+            if (expanded.has(item.className)) item.open = expanded.get(item.className);
+          }
         }
-        if (values && Object.hasOwn(values, 'resetSlug')) for (const [key, value] of Object.entries(payload.input)) set(key, value);
+        if (restoringDefaults) {
+          for (const [key, value] of Object.entries(payload.input)) set(key, value);
+          if (splitStart) form.querySelector('.business-options').open = payload.input.unit === 'hour';
+        }
         error.textContent = ''; pending = false; copy.disabled = false;
         if (live && result.start) set('start', result.start.local);
         if (tool === 'countdown' && result.target) { set('target', result.result.local); set('zone', result.target.zone); set('name', result.target.name); countdownTick(); }
@@ -192,17 +206,20 @@
     };
     const dirty = () => {
       controller?.abort(); revision++; live = false; set('mode', 'custom'); pending = true; copy.disabled = true;
-      status.textContent = tool === 'countdown' ? 'Unapplied edits. Select Start countdown to change the saved or shared target.' : 'Updating the calculation from your inputs…';
+      status.textContent = tool === 'countdown' ? 'Unapplied edits. Select Start Countdown to apply them.' : 'Updating the calculation from your inputs…';
       clearTimeout(debounce);
     };
     form.addEventListener('input', event => {
-      if (tool === 'countdown' && event.target.name === 'zone' && result.target) return;
+      if (tool === 'countdown' && event.target.name === 'zone' && result.target && !pending) return;
+      if (tool === 'date' && event.target.name === 'unit' && event.target.value === 'hour') {
+        form.querySelector('.business-options').open = true;
+      }
       dirty();
       if (tool !== 'countdown') debounce = setTimeout(() => calculate(), 350);
     });
     form.addEventListener('change', event => {
       if (tool === 'countdown' && event.target.name === 'zone' && result.target) {
-        if (pending) { error.textContent = 'Start or reset the draft before changing its display time zone.'; set('zone', result.target.zone); return; }
+        if (pending) return;
         calculate({ keepInstant: true });
       }
     });
@@ -213,11 +230,14 @@
       calculate({ user: true });
     });
     const reset = async () => {
-      clearTimeout(debounce); controller?.abort(); revision++; error.textContent = ''; pending = false;
+      clearTimeout(debounce); controller?.abort(); revision++; error.textContent = '';
       pending = true; live = liveSupported; set('mode', live ? 'live' : 'custom');
       await calculate({ values: { resetSlug: config.slug, zone: usesDisplayZone ? preferredZone() : zone() } });
     };
-    form.querySelector('[data-reset]').addEventListener('click', reset);
+    form.querySelector('[data-reset]').addEventListener('click', () => {
+      if (dateTool) history.replaceState(null, '', form.action);
+      reset();
+    });
     form.querySelector('[data-nine-am]')?.addEventListener('click', async () => {
       clearTimeout(debounce); live = false;
       await calculate({ user: true, values: { resetSlug: config.slug, meetingStart: true, zone: zone(), fromZone: form.elements.fromZone.value, toZone: form.elements.toZone.value } });
@@ -235,10 +255,10 @@
     const restore = async () => {
       const hash = new URLSearchParams(location.hash.slice(1));
       if (hash.has('due')) return applyTarget({ instant: hash.get('due'), zone: hash.get('zone') || zone(), name: hash.get('event') || 'My event' });
-      const saved = localStorage.getItem(storageKey);
-      if (saved) return applyTarget(JSON.parse(saved));
-      set('zone', zone());
-      return calculate({ keepInstant: true });
+      let saved;
+      try { saved = JSON.parse(localStorage.getItem(storageKey)); } catch {}
+      if (saved) return applyTarget(saved);
+      return reset();
     };
     // A shortcut keeps the canonical tool URL and fills its inputs locally.
     const applyShortcut = () => {
@@ -273,12 +293,16 @@
       });
       form.querySelector('[data-clear]').addEventListener('click', () => {
         try { localStorage.removeItem(storageKey); } catch { status.textContent = 'Saved data could not be removed.'; }
-        history.replaceState(null, '', location.pathname + location.search); reset();
+        history.replaceState(null, '', form.action); reset();
       });
       window.addEventListener('hashchange', () => restore().catch(e => { error.textContent = e.message; }));
       setInterval(() => { if (!document.hidden) countdownTick(); }, 1000);
       if (!config.submitted) restore().catch(e => { error.textContent = e.message; });
-      else { copy.disabled = false; countdownTick(); }
+      else {
+        // An invalid submitted event has only the hidden fallback result.
+        pending = copy.disabled = Boolean(error.textContent);
+        if (!pending) countdownTick();
+      }
     } else {
       window.addEventListener('hashchange', () => {
         if (!location.hash) reset(); else applyShortcut();

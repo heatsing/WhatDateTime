@@ -1,6 +1,6 @@
 # WhatDateTime 原生 PHP V1.0
 
-2026-12-30 · 112 个规范页面。此目录单独运行，不依赖仓库原有的静态站构建。
+2026-12-31 · 112 个规范页面。此目录单独运行，不依赖仓库原有的静态站构建。
 
 ## 快速预览
 
@@ -72,9 +72,11 @@ PWA 的静态清单位于 public/manifest.webmanifest，Service Worker 只由正
 
 ## 计算器与时区导航
 
-顶部 Calculators 下拉按日期计算、生日与活动、日历与周数分三组，列出全部 15 个日期工具。Time Zones 直达 /timezone-converter。普通版与 AMP 共用 app/Site.php 中的菜单链接。
+顶部 Calculators 下拉按日期计算、生日与活动、日历与周数分三组，列出全部 15 个日期工具。Time Zones 直达 /timezone-converter。普通版与 AMP 共用 app/Site.php 中的菜单链接及 views/calculator-menu.php。
 
-后三个计算器通过现有地址的 calc 参数打开。下表的三个完整网址各有独立的规范链接、AMP 页面、正文和常见问题，均进入站点地图。提交表单后的结果页仍标记 noindex。
+16 个工具共用年龄计算器的布局和侧栏。桌面与手机左右各留 20%，手机表单和结果卡片排成单列。日期输入和结果分别见 views/date-fields.php、views/date-result.php。普通版和 AMP 使用相同的英文正文与 FAQ。
+
+其中三个计算器通过现有地址的 calc 参数打开。下表的三个完整网址各有独立的规范链接、AMP 页面、正文和常见问题，均进入站点地图。提交表单后的结果页仍标记 noindex。
 
 | 工具 | 入口 | 核对示例 |
 | --- | --- | --- |

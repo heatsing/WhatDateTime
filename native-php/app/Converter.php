@@ -12,8 +12,7 @@ final class Converter
 {
     public static function render(array $cities, ?array $submission = null): string
     {
-        return '<div class="wdt-calculator">' . self::card($cities,$submission) . '</div>'
-            . '<div class="wdt-content tzc-guide">' . self::guide() . '</div>';
+        return '<div class="wdt-calculator">' . self::card($cities,$submission) . '</div>';
     }
 
     private static function e(string $value): string
@@ -165,7 +164,8 @@ final class Converter
             'WITA' => 'WIB',
             'Z' => 'EST'
         ];
-        $input = Tools::defaults($page);
+        $defaults = Tools::defaults($page);
+        $input = $defaults;
         $error = '';
         $posted = $submission !== null || ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && isset($_POST['convert_zone']);
         if ($posted) {
@@ -196,7 +196,7 @@ final class Converter
                 $error = $e->getMessage();
             }
         }
-        $state ??= Tools::run(Tools::defaults($page));
+        $state ??= Tools::run($defaults);
         $when = $error === '' ? $state['start']['local'] : $input['start'];
         if (!preg_match('/^\d{4}-\d{2}-\d{2}T\d\d:\d\d$/D', $when)) $when = $state['start']['local'];
         [$year,$month,$day] = array_map('intval',explode('-',substr($when, 0, 10)));
@@ -216,7 +216,8 @@ final class Converter
         ?>
         <section class="tzc" aria-label="Time zone converter" data-tzc <?= $posted ? 'data-submitted' : '' ?> data-endpoint="/api/calculate">
           <div class="tzc-card">
-            <form id="tzc-form" method="post" class="tzc-form">
+            <form id="tzc-form" method="post" action="/timezone-converter" class="tzc-form age-card age-entry">
+              <h2>Choose a Time and Two Zones</h2>
               <input type="hidden" name="convert_zone" value="calculate">
               <div class="tzc-first">
                 <div><label for="tzc-day">Date</label>
@@ -235,20 +236,20 @@ final class Converter
                     </span>
                   </div>
                 </div>
-                <div><div class="tzc-time-label"><label for="tzc-time">Time</label><button class="tzc-now" name="now" type="submit" formnovalidate>NOW</button></div>
+                <div><div class="tzc-time-label"><label for="tzc-time">Time</label><button class="tzc-now age-button outline" name="now" type="submit" formnovalidate>NOW</button></div>
                   <input name="time" type="time" id="tzc-time" step="60" required value="<?= self::e(substr($when,11,5)) ?>">
                 </div>
               </div>
               <div class="tzc-zones">
                 <div><label for="tzc-from">From this zone</label><select id="tzc-from" name="fromZone"><?php $zoneList($input['fromZone']); ?></select></div>
-                <button class="tzc-swap" name="swap" type="submit" title="Swap time zones" aria-label="Swap time zones"><svg aria-hidden="true" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h18m-5-5 5 5-5 5m5 5H3m5-5-5 5 5 5"/></svg></button>
+                <button class="tzc-swap age-button outline" name="swap" type="submit" title="Swap time zones" aria-label="Swap time zones"><svg aria-hidden="true" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h18m-5-5 5 5-5 5m5 5H3m5-5-5 5 5 5"/></svg></button>
                 <div><label for="tzc-to">To this zone</label><select id="tzc-to" name="toZone"><?php $zoneList($input['toZone']); ?></select></div>
               </div>
               <label class="tzc-fold" <?= empty($state['ambiguous']) ? 'hidden' : '' ?>>This hour occurs twice
                 <select name="occurrence"><?= $option('earlier','First occurrence',$state['occurrence']) . $option('later','Second occurrence',$state['occurrence']) ?></select>
               </label>
               <div class="tzc-actions">
-                <button class="tzc-go" type="submit" name="convert">Convert time</button>
+                <button class="tzc-go age-button" type="submit" name="convert">Convert time</button>
                 <select aria-label="Quick conversions" name="pair">
                   <option value="">Quick conversions (<?= array_sum(array_map(static fn($group) => 1 + substr_count($group,' '), $pairs)) ?>)</option>
                   <?php foreach ($pairs as $a=>$targets) {
@@ -258,10 +259,10 @@ final class Converter
                   } ?>
                 </select>
               </div>
-              <p class="tzc-error" role="alert"><?= self::e($error) ?></p>
+              <p class="tzc-error age-error" role="alert"><?= self::e($error) ?></p>
             </form>
-            <div class="tzc-output" aria-live="polite" aria-atomic="true" <?= $error !== '' ? 'hidden' : '' ?>>
-              <div class="tzc-heading">The same moment in both zones</div>
+            <div class="tzc-output age-hero" aria-live="polite" aria-atomic="true" <?= $error !== '' ? 'hidden' : '' ?>>
+              <h2 class="tzc-heading">The same moment in both zones</h2>
               <div class="tzc-pair">
               <?php foreach (['start'=>'From','result'=>'To'] as $key=>$caption):
                 $value = $state[$key]; $clock = new DateTimeImmutable($value['local'], new DateTimeZone('UTC'));
@@ -272,7 +273,7 @@ final class Converter
                     <?php for ($n=0; $n<12; $n++): ?><path stroke="currentColor" d="M50 4v<?= $n%3 ? 4 : 6 ?>" transform="rotate(<?= 30*$n ?> 50 50)"/><?php endfor; ?>
                     <path data-hour stroke="currentColor" stroke-linecap="round" stroke-width="2.1" d="M50 50V27" transform="rotate(<?= ($clock->format('G')%12)*30 + $clock->format('i')/2 ?> 50 50)"/>
                     <path data-minute stroke="currentColor" stroke-linecap="round" stroke-width="1.7" d="M50 50V16" transform="rotate(<?= $clock->format('i')*6 ?> 50 50)"/>
-                    <circle cx="50" cy="50" r="2.5" fill="#146b43"/>
+                    <circle cx="50" cy="50" r="2.5" fill="#1066ce"/>
                   </svg>
                   <div class="tzc-caption"><?= $caption ?></div>
                   <time datetime="<?= self::e($value['instant']) ?>"><?= self::e($value['time']) ?></time>
@@ -284,9 +285,19 @@ final class Converter
               </div>
             </div>
           </div>
-          <div class="tzc-extras"><button class="tzc-other" type="submit" form="tzc-form" name="nine">Today at 9 AM</button><button class="tzc-other" data-copy type="button" hidden>Copy result</button><span role="status"></span></div>
-          <div class="tzc-details" <?= $error !== '' ? 'hidden' : '' ?>><h2>24-hour conversion table</h2><?= View::table($state['table']) ?></div>
-          <script type="application/json" data-tzc-start><?= json_encode(['names'=>$zones,'cityIds'=>$cityIds,'aliasZones'=>$aliasZones,'copy'=>$state['copyText']], JSON_HEX_TAG | JSON_HEX_AMP | JSON_THROW_ON_ERROR) ?></script>
+          <div class="tzc-extras age-actions">
+            <button class="tzc-other age-button outline" type="submit" form="tzc-form" name="nine" formnovalidate>Today at 9 AM</button>
+            <button class="tzc-other age-button outline" data-copy type="button" hidden>Copy result</button>
+            <form method="get" action="/timezone-converter" class="tzc-reset">
+              <button class="tzc-other age-button outline" data-reset type="submit">Reset</button>
+            </form>
+            <span role="status"></span>
+          </div>
+          <details class="tzc-details" <?= $error !== '' ? 'hidden' : '' ?>>
+            <summary>24-hour conversion table</summary>
+            <?= View::table($state['table'], ['From', 'To']) ?>
+          </details>
+          <script type="application/json" data-tzc-start><?= json_encode(['names'=>$zones,'cityIds'=>$cityIds,'aliasZones'=>$aliasZones,'copy'=>$state['copyText'],'defaultFrom'=>$defaults['fromZone'],'defaultTo'=>$defaults['toZone']], JSON_HEX_TAG | JSON_HEX_AMP | JSON_THROW_ON_ERROR) ?></script>
         </section>
         <?php
         return ob_get_clean();

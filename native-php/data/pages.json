@@ -26,33 +26,41 @@
     "related": {}
   },
   "calculators/date-calculator": {
-    "title": "Date Calculator — Add or Subtract Dates | WhatDateTime",
+    "title": "Date Calculator — Add or Subtract Time | WhatDateTime",
     "slug": "calculators/date-calculator",
     "kind": "calculator",
-    "description": "Add or subtract days, weeks, months, or years from any date. Get an exact result with calendar-aware month lengths and leap-year calculations.",
+    "description": "Add or subtract hours, days, weeks, months or years from a date. Find the resulting weekday and see how shorter months, leap days and weekends affect your answer.",
     "h1": "Date Calculator",
-    "intro": "Move forward or backward from any date in a few quick taps. Calendar quirks are handled for you.",
+    "intro": "Choose a starting date, then add or subtract hours, days, weeks, months or years. You can also count business days to skip weekends.",
     "faq": [
       {
-        "question": "How do I add days to a date?",
-        "answer": "Choose your starting date, select Add, enter the number of days, and calculate. The result automatically crosses month and year boundaries."
+        "question": "How do I find a date in the past?",
+        "answer": "Enter a positive number and choose Subtract. For example, subtracting 10 days from January 5, 2028, gives December 26, 2027."
       },
       {
-        "question": "Does the calculator account for leap years?",
-        "answer": "Yes. It uses real calendar arithmetic, including February 29 in leap years and the correct length of every month."
+        "question": "What if I need to count the starting date as day one?",
+        "answer": "For an inclusive calendar-day count, add one fewer day. A seven-day pass that starts May 1 covers May 1 through May 7, so add six days."
       },
       {
-        "question": "Can I subtract months or years?",
-        "answer": "Yes. Select Subtract and choose months or years. If the destination month is shorter, the result uses the nearest valid calendar date."
+        "question": "Can I add hours and minutes?",
+        "answer": "Choose Hours and enter a decimal that represents whole minutes. For example, 1.5 hours adds 90 minutes and 2.25 hours adds two hours and 15 minutes."
       },
       {
-        "question": "Is my date information stored?",
-        "answer": "No. Calculations are processed by PHP. Calculator inputs are not stored as a calculation history."
+        "question": "Will adding 24 hours always give the same time tomorrow?",
+        "answer": "A clock change can move the result by an hour. Hours measure elapsed time. Choose Days to move by calendar dates when you want the same local time on another day."
+      },
+      {
+        "question": "What is one year after February 29?",
+        "answer": "The calculator uses February 28 in the following year. Adding four years in one step from February 29, 2024, gives February 29, 2028."
+      },
+      {
+        "question": "Can I add a mix of weeks and days?",
+        "answer": "Multiply the number of weeks by seven, then add the extra days. For two weeks and three days, choose Days and enter 17."
       }
     ],
     "calculator": "date",
-    "guide": "<section class=\"wdt-tool-guide\"><h2>Date calculator inputs</h2><p>This tool moves a starting time forward or backward. The unit decides whether it counts elapsed time or dates on the calendar.</p><div class=\"table-scroll\" tabindex=\"0\"><table><thead><tr><th scope=\"col\">Input or rule</th><th scope=\"col\">What it means</th></tr></thead><tbody><tr><td>Starting date and time</td><td>Enter the moment you want to count from. The selected time zone interprets that clock time.</td></tr><tr><td>Amount and operation</td><td>Enter the amount, then choose Add or Subtract. Use whole numbers for calendar units. Hours accept fractions that equal whole minutes.</td></tr><tr><td>Unit</td><td>Hours use elapsed time. Days, weeks, months, and years follow the calendar. Business days skip Saturday and Sunday only.</td></tr></tbody></table></div></section>",
-    "content": "<div class=\"wdt-content\"><h3>Choose a date</h3><p>Pick any starting date from the calendar.</p><h3>Set the offset</h3><p>Choose add or subtract, then enter a number and unit.</p><h3>Get your date</h3><p>See the weekday and full calendar date instantly.</p><h2>How Date Addition and Subtraction Works</h2><p>The calculator starts with the date you enter and moves by the selected calendar unit. Days and weeks use fixed day counts, while months and years follow actual calendar boundaries rather than an estimated number of days.</p><p>When a destination month is shorter than the starting month, the result is adjusted to a valid date. Leap years, February 29, and year changes are handled as part of the Gregorian calendar calculation.</p><aside class=\"note\"><h3>Month-end dates</h3><p>Adding one month to a late-month date may land on the final valid day of the destination month. Always use the displayed calendar result instead of assuming every month has 30 days.</p></aside></div><div class=\"wdt-content\"><h2>Common uses</h2><ul><li>Set project and contract deadlines</li><li>Calculate renewal and expiration dates</li><li>Plan travel and event dates</li><li>Add terms to invoices or payment schedules</li><li>Check school and training milestones</li><li>Verify future or historical anniversaries</li></ul></div>",
+    "guide": "",
+    "content": "<section class=\"wdt-content\" id=\"how-to-date\">\n<h2>What date is 30 days from today?</h2>\n<p>Keep today’s date as the starting point, choose <strong>Add</strong>, enter <strong>30</strong> and select <strong>Days</strong>. Tomorrow is day one. If you start on December 15, 2027, there are 16 days left in December after the 15th. Count another 14 days into January and you land on <strong>January 14, 2028</strong>.</p>\n<p>You can work backward the same way. Suppose you want to send invitations six weeks before a party on Saturday, September 23, 2028. Start with the party date and subtract six weeks. Your mailing date is Saturday, August 12. Subtracting whole weeks keeps the same day of the week.</p>\n<h2>Should I add a month or 30 days?</h2>\n<p>The answer depends on how the interval is written. From January 31, 2028, three common choices give three different dates.</p>\n<ul>\n<li><strong>Four weeks</strong> adds 28 days and lands on February 28.</li>\n<li><strong>One month</strong> lands on February 29, the last day available in that month.</li>\n<li><strong>Thirty days</strong> takes you to March 1.</li>\n</ul>\n<p>If you’re planning a series of monthly events on the 31st, calculate each date from the original one. Adding two months to January 31 gives March 31. Adding one month twice would carry February’s shorter date into March.</p>\n<h2>Choosing which days count</h2>\n<p>For a trip or a rental period, calendar days include every weekend. For a turnaround quoted in weekdays, choose Business days. The <a href=\"/calculators/business-days\">Business Days Calculator</a> also shows how many weekend days you skipped. If you know both dates already, use <a href=\"/calculators/time-difference\">Days Between Dates</a> to measure the interval.</p>\n</section>",
     "related": {
       "/calculators/business-days": "Business Days Calculator",
       "/calculators/time-difference": "Time Difference Calculator",
@@ -113,24 +121,36 @@
     "kind": "calculator",
     "description": "Count calendar days between two dates and see the result in weeks and days. Turn on Include time to compare elapsed hours in a selected time zone.",
     "h1": "Days Between Dates",
-    "intro": "Count calendar days between two dates without including the starting day. Turn on Include time if you need the elapsed hours between two local times in a selected time zone.",
+    "intro": "Find the number of days between two dates, including full weeks and leftover days. Turn on Include time to compare hours and minutes.",
     "faq": [
       {
-        "question": "Are both dates counted?",
-        "answer": "No. This is a difference between dates, not an inclusive count of both endpoints. Matching dates give zero days; consecutive dates give one day. Enter the dates in either order."
+        "question": "Can I enter the later date first?",
+        "answer": "Yes. With dates alone, the calculator shows the same positive gap in either order. For a result that labels a past target as days ago, use Days Until Date."
       },
       {
-        "question": "Does the difference include February 29?",
-        "answer": "Yes. From February 28 to March 1, 2028 there are two calendar days because the interval crosses February 29. In a non-leap year, February 28 to March 1 is one day."
+        "question": "Does the count include weekends and holidays?",
+        "answer": "Yes. Every calendar date counts, including Saturday, Sunday and public holidays."
       },
       {
-        "question": "When should I turn on Include time?",
-        "answer": "Use it when both clock times matter, such as for an overnight stay. Calendar-day counts are based on date boundaries; elapsed hours reflect clock changes in the zone you select."
+        "question": "How many days are between February 28 and March 1?",
+        "answer": "The gap is one day in a common year and two days in a leap year. In 2028, February 29 sits between the two dates."
+      },
+      {
+        "question": "Why does a four-week period show 28 days even when it crosses a month?",
+        "answer": "Each week has seven days. Four complete weeks always span 28 calendar days, whatever the lengths of the months involved."
+      },
+      {
+        "question": "How do I enter two times during a repeated hour?",
+        "answer": "If the clocks turn back and the same time occurs twice, select the earlier or later occurrence for each endpoint. The two readings can have identical clock times and still be an hour apart."
+      },
+      {
+        "question": "Can I calculate a duration shorter than a day?",
+        "answer": "Yes. Enable Include time, enter the same date in both fields and set the two times. A session from 9 AM to 11:45 AM lasts two hours and 45 minutes."
       }
     ],
     "calculator": "difference",
-    "guide": "<section class=\"wdt-tool-guide\"><h2>Calendar days vs. elapsed time</h2><p>Calendar days are the difference between two date labels. Elapsed time is the duration between two moments.</p><div class=\"table-scroll\" tabindex=\"0\"><table><thead><tr><th scope=\"col\">Input or rule</th><th scope=\"col\">What it means</th></tr></thead><tbody><tr><td>Start date and end date</td><td>Enter both dates. Identical dates give zero; reversing the dates does not change the total.</td></tr><tr><td>Include time</td><td>Add two clock times and a time zone to measure elapsed time. Around a clock change, two local midnights may be 23 or 25 hours apart.</td></tr></tbody></table></div></section>",
-    "content": "<div class=\"wdt-content\"><h3>Enter two dates</h3><p>Select the start and end dates. Matching dates give zero days.</p><h3>Include times only if needed</h3><p>Turn on Include time to enter two clock times and the time zone they use.</p><h3>Read the difference</h3><p>Read the calendar-day count, or check the elapsed hours when comparing exact times.</p><h2>How the difference between dates is calculated</h2><p>Date-only mode counts the days between the two calendar dates. The start date is not counted. Each full week contains seven of those days, with leftover days shown separately.</p><p>With Include time enabled, the calculator resolves both local timestamps in the selected zone and subtracts the earlier instant from the later one. Across a clock change, one calendar day can span 23 or 25 elapsed hours.</p><aside class=\"note\"><h3>Time zone applies to exact times</h3><p>The time zone determines which instant each clock time represents. It does not change the date-only count between two dates you enter.</p></aside></div><div class=\"wdt-content\"><h2>Common uses</h2><ul><li>Count the days until a deadline</li><li>Measure the length of a trip in calendar days</li><li>Compare elapsed hours between two events with recorded start and end times</li></ul></div>",
+    "guide": "",
+    "content": "<section class=\"wdt-content\" id=\"how-to-difference\">\n<h2>How many days are there between two dates?</h2>\n<p>A hotel stay is a useful way to think about the count. Check in on July 8 and check out on July 12. You stay <strong>four nights</strong>, even though your trip touches five dates. The calculator measures the gap between the dates, so the result is four days.</p>\n<p>For an event that runs all day on both the first and last dates, add one to the result. A festival open July 8 through July 12 has <strong>five event days</strong>. If it starts and ends on July 8, the gap is zero days and the inclusive count is one.</p>\n<h2>Converting the gap into weeks and days</h2>\n<p>From June 1 to June 20 there are 19 days. Two complete weeks account for 14 of them, leaving five days. The weeks can start on any weekday. You can use the same approach to compare two stretches of a project even if they start on different days of the week.</p>\n<h2>When to include the time</h2>\n<p>Turn on <strong>Include time</strong> for a shift that crosses midnight. From 10 PM on June 1 to 6 AM on June 2, one date changes but only eight hours pass. Enter both times in the same time zone.</p>\n<p>Even two noon readings on consecutive dates can be less than 24 hours apart. In New York, <strong>23 hours</strong> pass between noon on March 13, 2027, and noon on March 14 because the clocks move forward. For times recorded in different cities, first use the <a href=\"/timezone-converter\">Time Zone Converter</a> to put them in one zone.</p>\n</section>",
     "related": {
       "/calculators/date-calculator#amount=1&unit=hour&direction=future": "Hours From Now Calculations",
       "/calculators/countdown": "Countdown Timer",
@@ -190,32 +210,36 @@
     "kind": "calculator",
     "description": "Create a named countdown in your chosen time zone. Save the target on this device or share a link that counts down to the same instant anywhere.",
     "h1": "Countdown Timer",
-    "intro": "Turn any upcoming date into a simple, live countdown you can check at a glance.",
+    "intro": "Name an event and choose its date, time and time zone. Start a live countdown, save it on this device or share it with someone in another city.",
     "faq": [
       {
-        "question": "How do I start a countdown?",
-        "answer": "Choose a future date and time, then select Start countdown. The display updates once per second."
+        "question": "Does the countdown keep going if I close the page?",
+        "answer": "The target stays fixed. Reopen a saved countdown or its share link and the timer works out the time left from your current clock."
       },
       {
-        "question": "What time zone does the countdown use?",
-        "answer": "It defaults to your device's time zone. Changing the display zone converts the clock reading without moving the target instant. To schedule a different moment, edit the target date and time and choose Start countdown. Shared links preserve the exact UTC instant."
+        "question": "How do I change an event I already saved?",
+        "answer": "Edit the event name or target time, start the countdown again and save the new target. The saved countdown in this browser will update."
       },
       {
-        "question": "Will the countdown keep running if I close the page?",
-        "answer": "Choose Save target to store the started countdown on this device. It is restored on your next visit, with remaining time recalculated from the current clock. A share link restores the same target on another device."
+        "question": "Can I keep several countdowns?",
+        "answer": "This browser saves one active target at a time. To keep several, copy a share link for each event and bookmark the links separately."
       },
       {
-        "question": "How do I remove a saved countdown?",
-        "answer": "Choose Clear and reset. This removes the saved target from this browser and starts a new seven-day countdown. Share links already sent to others are not revoked."
+        "question": "What happens when the countdown reaches zero?",
+        "answer": "The timer stops at zero. It also shows no time remaining if you enter a date and time that have already passed."
       },
       {
-        "question": "What happens when the timer reaches zero?",
-        "answer": "All units stop at zero and the timer displays a clear 'Time's up' message."
+        "question": "Will the countdown change when I travel?",
+        "answer": "A saved or shared target represents one instant. The clock time for that instant may look different in another zone, but the amount of time left stays the same."
+      },
+      {
+        "question": "Can I count down to my next birthday?",
+        "answer": "Yes. Choose your next birthday’s month, day and year, then set the time you want to celebrate. Use midnight for the start of the birthday."
       }
     ],
     "calculator": "countdown",
-    "guide": "<section class=\"wdt-tool-guide\"><h2>Countdown timer inputs</h2><p>A countdown reports the time remaining until a target moment. It reaches zero once that moment passes.</p><div class=\"table-scroll\" tabindex=\"0\"><table><thead><tr><th scope=\"col\">Input or rule</th><th scope=\"col\">What it means</th></tr></thead><tbody><tr><td>Event name</td><td>A label for identifying the countdown. It does not affect the target.</td></tr><tr><td>Target date and time</td><td>Enter the intended local date and time, then select the time zone where that clock reading applies.</td></tr><tr><td>Saved or shared target</td><td>The countdown keeps the same moment even when opened in a different time zone.</td></tr></tbody></table></div></section>",
-    "content": "<div class=\"wdt-content\"><h3>Choose the moment</h3><p>Set the future local date and time.</p><h3>Start the timer</h3><p>Launch a live countdown with one click.</p><h3>Watch it tick</h3><p>Track remaining days through seconds in real time.</p><h2>How the Live Countdown Works</h2><p>The target date and time are interpreted in the named time zone and stored as a UTC instant. A time skipped by a clock change is rejected. For a repeated target hour, choose its earlier or later occurrence. Remaining time is recalculated every second in complete 24-hour days, hours, minutes, and seconds.</p><p>The countdown reaches zero at the exact local timestamp you selected. It does not remove weekends or business closures because it measures continuous elapsed time.</p><aside class=\"note\"><h3>Save or share the exact target</h3><p>Start the countdown before saving or sharing. Save target uses this browser's local storage; Copy share link includes the event name, UTC instant and zone in a URL fragment. Anyone with the link can read those details. No visitor account is required. Saved countdown targets stay in this browser.</p></aside></div><div class=\"wdt-content\"><h2>Common uses</h2><ul><li>Track an event or launch</li><li>Count down to a trip</li><li>Monitor an assignment deadline</li><li>Prepare for a meeting start</li><li>Follow a birthday or anniversary</li><li>Time a personal milestone</li></ul></div>",
+    "guide": "",
+    "content": "<section class=\"wdt-content\" id=\"how-to-countdown\">\n<h2>How to set a countdown for an event</h2>\n<p>Start with the place where the event happens. For a concert in London, select London as the time zone, then enter the date and time on the ticket. Give the countdown a name you’ll recognize, then choose <strong>Start Countdown</strong>. Everyone using the same target will reach zero together.</p>\n<p>Midnight marks the beginning of a date. To count down to the New Year, choose <strong>January 1 at 12:00 AM</strong>. Choosing December 31 at 12:00 AM would stop the timer a full calendar day early. For a party that begins at 8 PM on New Year’s Eve, choose December 31 at 8 PM instead.</p>\n<h2>How the timer counts down</h2>\n<p>The timer measures the time left between now and your target. Each full day on the display represents 24 hours. At 6 PM on Friday, a Saturday event at noon is 18 hours away if the clocks stay the same. The display can therefore show zero full days even when the event is tomorrow.</p>\n<p>If you’re counting the dates left on a calendar, try <a href=\"/calculators/days-until\">Days Until Date</a>. For an event announced in another time zone, you can check the local start with the <a href=\"/timezone-converter\">Time Zone Converter</a>.</p>\n<h2>Saving and sharing a countdown</h2>\n<p>On the interactive timer, use <strong>Save on this device</strong> to reopen the event in this browser. <strong>Copy share link</strong> creates a link with the event name, time zone and target instant. Anyone with the link can read those details, so choose a name you’re comfortable sharing. If the start time changes, start the revised countdown and send a new link.</p>\n</section>",
     "related": {
       "/calculators/date-calculator#amount=1&unit=hour&direction=future": "Hours From Now Calculations",
       "/calculators/time-difference": "Time Difference Calculator",
@@ -250,6 +274,10 @@
       {
         "question": "Does India have daylight saving time?",
         "answer": "No. India uses India Standard Time (UTC+5:30) throughout the year. Mumbai, Delhi and Bengaluru all show the same local time."
+      },
+      {
+        "question": "Which time should I choose when the clock goes back?",
+        "answer": "If a local time occurs twice, choose the first occurrence for the time before the clocks move back or the second occurrence for the time after the change. For example, in New York the two occurrences of 1:30 AM on November 7, 2027, are one hour apart."
       }
     ],
     "calculator": "timezone",
@@ -262,28 +290,36 @@
     "kind": "calculator",
     "description": "Calculate how many days are left until any date. See the result in total days plus complete weeks and remaining days using your local calendar date.",
     "h1": "Days Until Date Calculator",
-    "intro": "Count the exact number of calendar days between today—or any starting date—and a target date.",
+    "intro": "Choose a target date to see how many calendar days are left. Keep today as your starting point or count from a date you select.",
     "faq": [
       {
-        "question": "How do I calculate the days until a date?",
-        "answer": "Select a starting date and a target date. The calculator compares their calendar dates and reports the exact number of days between them."
+        "question": "Does the number of days left include today?",
+        "answer": "Today counts as zero. Tomorrow is one day away. A target set to today gives zero calendar days."
       },
       {
-        "question": "Does the days-until result include today?",
-        "answer": "No. It measures the number of date boundaries from the starting date to the target date. Tomorrow is one day away."
+        "question": "What happens if I choose a date in the past?",
+        "answer": "The result shows how many days ago the target fell relative to the starting date. From January 10, January 7 is three days ago."
       },
       {
-        "question": "Are weekends included?",
-        "answer": "Yes. This calculator counts calendar days, so Saturdays, Sundays, and holidays are included."
+        "question": "Can I count days from a date other than today?",
+        "answer": "Yes. Set the first date to the day you want to count from. You can use a past or future date to see how long the wait was or will be."
       },
       {
-        "question": "Can I calculate a date that has already passed?",
-        "answer": "Yes. A past target is labeled as days ago while the absolute elapsed-day total remains easy to read."
+        "question": "Do weekends count toward the days left?",
+        "answer": "Yes. Friday to Monday is three calendar days. For a schedule that skips Saturday and Sunday, use the Business Days Calculator."
+      },
+      {
+        "question": "How do I count down to February 29?",
+        "answer": "Choose a leap year for the target. From February 1, 2028, there are 28 days until February 29."
+      },
+      {
+        "question": "Why can the hours differ from the number of days times 24?",
+        "answer": "A local day can be shorter or longer when clocks change. If a clock change skips midnight at either end, the calculator still gives the day count and marks elapsed hours unavailable."
       }
     ],
     "calculator": "days-until",
-    "guide": "<section class=\"wdt-tool-guide\"><h2>How days until a date are counted</h2><p>The calculator measures the change in calendar dates, not the number of 24-hour intervals.</p><div class=\"table-scroll\" tabindex=\"0\"><table><thead><tr><th scope=\"col\">Input or rule</th><th scope=\"col\">What it means</th></tr></thead><tbody><tr><td>Start and end</td><td>Start is the reference date. End is the date you are counting toward.</td></tr><tr><td>Same or earlier date</td><td>The same start and end date gives zero. An earlier end date is reported as a number of calendar days ago.</td></tr></tbody></table></div></section>",
-    "content": "<div class=\"wdt-content\"><h3>Choose the start</h3><p>Keep today's local date or select another starting date.</p><h3>Set the target</h3><p>Pick the event, deadline, or date you are counting toward.</p><h3>Read the interval</h3><p>See total calendar days and the equivalent weeks and days.</p><h2>How Days Until a Date Are Counted</h2><p>The calculator compares the starting calendar date with the target calendar date and counts the date boundaries between them. Tomorrow is one day from today because one midnight boundary separates the two dates.</p><p>The total is also expressed as complete seven-day weeks plus remaining days. Weekends and holidays remain in the count because this tool measures calendar days, not business days.</p><aside class=\"note\"><h3>Exclusive starting date</h3><p>The starting date is treated as day zero. If a rule calls the starting date day one, apply that separate inclusive-count convention to the displayed interval.</p></aside></div><div class=\"wdt-content\"><h2>Common uses</h2><ul><li>Count down to a deadline</li><li>Plan a vacation or event</li><li>Track an exam or application date</li><li>Measure days until a birthday</li><li>Check a delivery window</li><li>Compare future calendar milestones</li></ul></div>",
+    "guide": "",
+    "content": "<section class=\"wdt-content\" id=\"how-to-days-until\">\n<h2>How many days are left until my event?</h2>\n<p>Choose the date you’re counting from and the date you’re waiting for. The first date is day zero. If it’s December 31 and your event is on January 1, you have <strong>one calendar day</strong> to go, even if it’s already late in the evening.</p>\n<p>For an annual event, check the year as well as the month and day. From December 30, 2026, the next January 15 is in 2027. There’s one day left in December after the 30th, then 15 more days in January. That gives <strong>16 days</strong>, or two weeks and two days.</p>\n<h2>Planning around the days you have left</h2>\n<p>Suppose a race starts on June 20 and you check the countdown on June 1. The result is 19 days. If you want to use only the full dates between today and race day, you have June 2 through June 19, or <strong>18 full preparation days</strong>. If you can start today, June 1 through June 19 gives you all 19.</p>\n<h2>Calendar days and hours remaining</h2>\n<p>The hours in this calculator run from local midnight on the first date to local midnight on the target date. Changing the time zone can affect that total when the clocks change. The number of calendar days between the same two written dates stays the same.</p>\n<p>For a live display that counts the hours, minutes and seconds until a particular start time, set the date and time in the <a href=\"/calculators/countdown\">Countdown Timer</a>.</p>\n</section>",
     "related": {
       "/calculators/date-calculator": "Date Calculator",
       "/calculators/business-days": "Business Days Calculator",
@@ -297,28 +333,36 @@
     "kind": "calculator",
     "description": "Find what day of the week any date falls on. Get the weekday name, day-of-year number, and ISO week number for past or future dates.",
     "h1": "Day of the Week Calculator",
-    "intro": "Choose a past or future date and instantly find its weekday, day of the year, and ISO week number.",
+    "intro": "Enter a date to find its weekday, its position in the year and the ISO week it belongs to.",
     "faq": [
       {
-        "question": "How can I find the weekday for a date?",
-        "answer": "Enter the full calendar date and calculate. The result names the weekday and adds its day-of-year and ISO week positions."
+        "question": "How do I check the weekday of a future date?",
+        "answer": "Enter the full date, including the future year. For example, January 1, 2028, falls on a Saturday."
       },
       {
-        "question": "Can this check historical dates?",
-        "answer": "Yes. You can select supported past dates as well as future dates."
+        "question": "Does a leap year change the weekday of every birthday by two days?",
+        "answer": "Only if the interval crosses February 29. January 15, 2027, falls on Friday and January 15, 2028, falls on Saturday. The extra leap day comes later."
       },
       {
-        "question": "What is an ISO week number?",
-        "answer": "ISO weeks begin on Monday. Week 1 is the week containing the year's first Thursday, which keeps week numbering consistent across years."
+        "question": "What day of the week is February 29, 2028?",
+        "answer": "It’s Tuesday. The following day, March 1, is Wednesday."
       },
       {
-        "question": "Does a leap year change the weekday calculation?",
-        "answer": "Leap years add February 29, and the calculator automatically applies that extra calendar day."
+        "question": "Why can the ISO year differ from the date’s year?",
+        "answer": "An ISO week belongs to the year of its Thursday. January 1, 2028, is a Saturday in the week that began on December 27, 2027, so its label is 2027-W52."
+      },
+      {
+        "question": "Does my time zone affect a weekday lookup?",
+        "answer": "A written calendar date has the same weekday everywhere. If you’re starting from a specific instant, convert it to the local date at your destination before checking the weekday."
+      },
+      {
+        "question": "Can I look up a date in an old family record?",
+        "answer": "Yes. The calculator applies the Gregorian calendar throughout. If the record uses another calendar, convert its date first."
       }
     ],
     "calculator": "day-of-week",
-    "guide": "<section class=\"wdt-tool-guide\"><h2>How the weekday is found</h2><p>The weekday is the day name, such as Monday, for a date in the Gregorian calendar.</p><div class=\"table-scroll\" tabindex=\"0\"><table><thead><tr><th scope=\"col\">Input or rule</th><th scope=\"col\">What it means</th></tr></thead><tbody><tr><td>Date</td><td>Enter a date with the year. The same month and day can fall on different weekdays in different years.</td></tr><tr><td>Day of year</td><td>Counts January 1 as day 1. In a leap year, February 29 adds one to the count after February.</td></tr><tr><td>ISO week</td><td>Weeks start on Monday. The ISO week-year can differ from the calendar year near January 1.</td></tr></tbody></table></div></section>",
-    "content": "<div class=\"wdt-content\"><h3>Enter a date</h3><p>Pick the month, day, and year you want to identify.</p><h3>Run the check</h3><p>Calculate using the real Gregorian calendar.</p><h3>Use the details</h3><p>Read the weekday, ordinal day, and ISO week together.</p><h2>How a Date's Weekday Is Determined</h2><p>The entered date is placed on the Gregorian calendar and matched to its weekday. The same calculation also identifies its ordinal position within the year and its ISO week number.</p><p>ISO weeks start on Monday, and ISO week 1 is the week containing the year's first Thursday. This means the first or last few calendar dates of a year can belong to a neighboring ISO week-year.</p><aside class=\"note\"><h3>Calendar system</h3><p>Results use the proleptic Gregorian calendar for supported dates. Historical locations that adopted the Gregorian calendar later may have used a different civil calendar at the time.</p></aside></div><div class=\"wdt-content\"><h2>Common uses</h2><ul><li>Verify the weekday of an event</li><li>Check a historical calendar date</li><li>Plan an anniversary</li><li>Identify an ISO reporting week</li><li>Confirm a future appointment day</li><li>Find a date's day-of-year number</li></ul></div>",
+    "guide": "",
+    "content": "<section class=\"wdt-content\" id=\"how-to-day-of-week\">\n<h2>What day of the week was I born?</h2>\n<p>Enter the month, day and <strong>year of your birth</strong>. The same month and day in a different year will usually fall on a different weekday. For example, someone born on March 1, 2027, was born on a Monday. Their first birthday, March 1, 2028, falls on a Wednesday.</p>\n<p>To see when a birthday will land on a weekend, keep the month and day and change the year. For a wider view, open the <a href=\"/calculators/calendar\">Monthly Calendar Generator</a> and look for the Saturdays and Sundays closest to the birthday.</p>\n<h2>Why the weekday moves from year to year</h2>\n<p>A common year contains 52 full weeks and one extra day. After 365 days, the weekday moves ahead by one. If the interval between two birthdays includes February 29, the weekday moves ahead by two. That explains the jump from Monday to Wednesday in the March 1 example.</p>\n<p>You can also work out a nearby weekday from one you know. If March 1 is Monday, March 8, 15, 22 and 29 are Mondays too. That makes March 31 a Wednesday.</p>\n<h2>Reading the other numbers beside the date</h2>\n<p>July 4, 2028, falls on <strong>Tuesday</strong>. It’s day 186 because there are 182 days in the first six months of that leap year. Its ISO week is 2028-W27. If you’re matching a shift to a weekly schedule, the <a href=\"/calculators/day-of-week?calc=week-number\">Week Number Calculator</a> shows all seven dates in that week.</p>\n</section>",
     "related": {
       "/calculators/date-calculator": "Date Calculator",
       "/calculators/business-days": "Business Days Calculator",
@@ -333,28 +377,36 @@
     "kind": "calculator",
     "description": "Check how many days are in any month and year. The calculator handles February, leap years, and every 28, 29, 30, or 31-day month.",
     "h1": "Days in a Month Calculator",
-    "intro": "Find whether a selected month contains 28, 29, 30, or 31 days, with leap years handled automatically.",
+    "intro": "Choose a month and year to find its length, check the last date of the month and see whether the year includes a leap day.",
     "faq": [
       {
-        "question": "Which months have 30 days?",
-        "answer": "April, June, September, and November have 30 days. The other months have 31 except February."
+        "question": "Which month is the shortest?",
+        "answer": "February is the shortest month every year. Even in a leap year, its 29 days are one fewer than the length of April, June, September or November."
       },
       {
-        "question": "When does February have 29 days?",
-        "answer": "February has 29 days in leap years: normally years divisible by 4, except century years unless they are also divisible by 400."
+        "question": "Which back-to-back months have 31 days?",
+        "answer": "July and August each have 31 days. Across the year boundary, December and January also give you 62 days in a row."
       },
       {
-        "question": "How many days are in a calendar month?",
-        "answer": "A Gregorian calendar month contains 28, 29, 30, or 31 days depending on the month and year."
+        "question": "Can a month have five Mondays?",
+        "answer": "Yes. A 31-day month that begins on Saturday, Sunday or Monday has five Mondays. A 30-day month needs to begin on Sunday or Monday to have five."
       },
       {
-        "question": "Can I check a future year?",
-        "answer": "Yes. Select any supported year to check that month's exact length."
+        "question": "How many days are in the first three months of the year?",
+        "answer": "January and March contribute 62 days together. February brings the total to 90 days in a common year or 91 days in a leap year."
+      },
+      {
+        "question": "How do I find the last day of next month?",
+        "answer": "Choose the next month and its year. For a December start, remember to choose January of the following year. The number shown is the last valid day of that month."
+      },
+      {
+        "question": "Does the number of days include weekends?",
+        "answer": "Yes. The month length includes every date, regardless of work schedules, public holidays or clock changes."
       }
     ],
     "calculator": "days-in-month",
-    "guide": "<section class=\"wdt-tool-guide\"><h2>How month length is determined</h2><p>A Gregorian month has 28, 29, 30, or 31 days. February is the only month whose length depends on the year.</p><div class=\"table-scroll\" tabindex=\"0\"><table><thead><tr><th scope=\"col\">Input or rule</th><th scope=\"col\">What it means</th></tr></thead><tbody><tr><td>Month</td><td>April, June, September, and November have 30 days. The seven other months besides February have 31.</td></tr><tr><td>Year</td><td>February has 29 days in a leap year and 28 in other years.</td></tr></tbody></table></div></section>",
-    "content": "<div class=\"wdt-content\"><h3>Select a month</h3><p>Choose January through December.</p><h3>Enter the year</h3><p>The year determines whether February gains a leap day.</p><h3>See the total</h3><p>Get the exact number of days and leap-year status.</p><h2>How Month Length Is Determined</h2><p>April, June, September, and November contain 30 days; most other months contain 31. February contains 28 days in a common year and 29 days in a leap year.</p><p>A year is normally a leap year when divisible by four. Century years are exceptions unless they are also divisible by 400, which is why 2000 was a leap year but 1900 was not.</p><aside class=\"note\"><h3>Gregorian leap-year rule</h3><p>The calculation applies the complete divisible-by-4, century, and divisible-by-400 rules rather than checking divisibility by four alone.</p></aside></div><div class=\"wdt-content\"><h2>Common uses</h2><ul><li>Plan monthly schedules</li><li>Validate date input ranges</li><li>Count billing-period days</li><li>Check February in a future year</li><li>Prepare calendar templates</li><li>Verify month-end deadlines</li></ul></div>",
+    "guide": "",
+    "content": "<section class=\"wdt-content\" id=\"how-to-days-in-month\">\n<h2>Which months have 30 or 31 days?</h2>\n<p>Seven months have 31 days, four have 30 and February is the only month whose length changes. If you need the last date of a month, its length gives you the day number directly.</p>\n<ul>\n<li><strong>31 days</strong> in January, March, May, July, August, October and December.</li>\n<li><strong>30 days</strong> in April, June, September and November.</li>\n<li><strong>28 or 29 days</strong> in February, depending on the year.</li>\n</ul>\n<p>A quick way to remember the pattern is to count across the knuckles and gaps of a closed fist. Start January on a knuckle, February in a gap and March on the next knuckle. July lands on the fourth knuckle. Start over with August on the first knuckle. Every knuckle represents a 31-day month.</p>\n<h2>How many days are in February?</h2>\n<p>February 2027 ends on the 28th. February 2028 has one extra date, Tuesday the 29th. A 28-day February fills exactly four weeks, so March 1 falls on the same weekday as February 1. In a leap year, March 1 falls one weekday later.</p>\n<p>To check a century year, use the <a href=\"/calculators/weeks-in-year?calc=leap-year\">Leap Year Calculator</a>. February 2000 had 29 days, but February 2100 will have 28.</p>\n<h2>Counting the days left in a month</h2>\n<p>Subtract today’s day number from the month length. On April 23, there are seven days left after today. If you’re filling a daily planner and still need a space for April 23, allow eight spaces. The <a href=\"/calculators/calendar\">monthly calendar</a> shows which of those dates fall on a weekend.</p>\n</section>",
     "related": {
       "/calculators/date-calculator": "Date Calculator",
       "/calculators/business-days": "Business Days Calculator",
@@ -369,28 +421,36 @@
     "kind": "calculator",
     "description": "Calculate how many ISO weeks are in any year. See whether the year has 52 or 53 weeks, 365 or 366 days, and leap-year status.",
     "h1": "Weeks in a Year Calculator",
-    "intro": "Check whether a year contains 52 or 53 ISO weeks and whether it has 365 or 366 calendar days.",
+    "intro": "Find out whether a year has 52 or 53 ISO weeks. Check the total number of calendar days and see if it’s a leap year.",
     "faq": [
       {
-        "question": "Does every year have exactly 52 weeks?",
-        "answer": "Every year has at least 52 complete weeks plus one day, or two days in a leap year. Under ISO numbering, some years contain a numbered week 53."
+        "question": "Is a year exactly 52 weeks long?",
+        "answer": "Exactly 52 weeks is 364 days. An ordinary calendar year has one more day than that, and a leap year has two more."
       },
       {
-        "question": "When does a year have 53 ISO weeks?",
-        "answer": "An ISO year has week 53 when its calendar alignment leaves a final Thursday in that numbered week, commonly when January 1 is Thursday or a leap year begins Wednesday."
+        "question": "How many ISO weeks are in 2027?",
+        "answer": "There are 52 ISO weeks in 2027. Week 01 starts on Monday, January 4, 2027. The final week ends on Sunday, January 2, 2028."
       },
       {
-        "question": "How many days are in a year?",
-        "answer": "A common year contains 365 days. A leap year contains 366 days."
+        "question": "When is the next 53-week year after 2026?",
+        "answer": "The next one is 2032. It’s a leap year that begins on a Thursday."
       },
       {
-        "question": "Why do ISO weeks start on Monday?",
-        "answer": "ISO 8601 defines Monday as the first weekday so business and reporting calendars can use one consistent international system."
+        "question": "Can a 53-week ISO year have only 365 days on the calendar?",
+        "answer": "Yes. The 53 complete weeks span 371 days and include dates from surrounding calendar years. In 2026 they run from December 29, 2025, through January 3, 2027."
+      },
+      {
+        "question": "Why check December 28 for the final ISO week?",
+        "answer": "December 29, 30 and 31 can belong to Week 01 of the next ISO year. December 28 is early enough to stay in the current ISO year and late enough to be in its final week."
+      },
+      {
+        "question": "Does this count Sunday-start weeks?",
+        "answer": "The result uses ISO weeks, which begin on Monday. A Sunday-start planner can use a different rule for naming its first and last weeks."
       }
     ],
     "calculator": "weeks-in-year",
-    "guide": "<section class=\"wdt-tool-guide\"><h2>What an ISO week is</h2><p>ISO weeks start on Monday. Week 1 is the week that contains January 4.</p><div class=\"table-scroll\" tabindex=\"0\"><table><thead><tr><th scope=\"col\">Input or rule</th><th scope=\"col\">What it means</th></tr></thead><tbody><tr><td>Year</td><td>An ISO week-year has 52 or 53 whole weeks. This is different from dividing a calendar year’s total days by seven.</td></tr><tr><td>Year boundaries</td><td>Some early January dates belong to the last ISO week of the previous year; some late December dates belong to week 1 of the next.</td></tr></tbody></table></div></section>",
-    "content": "<div class=\"wdt-content\"><h3>Enter a year</h3><p>Use the current year or choose another one.</p><h3>Apply ISO rules</h3><p>The calculator evaluates the year's ISO week calendar.</p><h3>Compare totals</h3><p>See numbered weeks, total days, and leap-year status.</p><h2>How ISO Weeks in a Year Are Counted</h2><p>An ISO week begins on Monday and ends on Sunday. ISO week 1 is the week containing January 4, equivalently the week containing the first Thursday of the year.</p><p>Every ISO week-year contains 52 or 53 numbered weeks. A calendar year still contains 365 days, or 366 in a leap year, so its opening and closing dates may fall in a neighboring ISO week-year.</p><aside class=\"note\"><h3>ISO year versus calendar year</h3><p>The ISO week-year can begin in late December or end in early January. Use the displayed ISO total for weekly reporting rather than dividing calendar days by seven.</p></aside></div><div class=\"wdt-content\"><h2>Common uses</h2><ul><li>Prepare weekly reporting calendars</li><li>Plan payroll periods</li><li>Check years with ISO week 53</li><li>Organize production schedules</li><li>Build school-week plans</li><li>Validate week-numbered datasets</li></ul></div>",
+    "guide": "",
+    "content": "<section class=\"wdt-content\" id=\"how-to-weeks-in-year\">\n<h2>How many weeks are in a year?</h2>\n<p>There are <strong>52 full weeks and one extra day</strong> in a 365-day year. A leap year has 52 full weeks and two extra days. If you’re creating one page for each numbered week of a planner, you’ll sometimes need a 53rd page.</p>\n<p>That’s because ISO week numbers keep each Monday through Sunday together. A week belongs to the year containing its Thursday, even when some of its dates fall in a different calendar year. You can find the number of ISO weeks in a year by counting its Thursdays.</p>\n<h2>Which years have 53 ISO weeks?</h2>\n<ul>\n<li>A year that starts on <strong>Thursday</strong> always has 53 Thursdays.</li>\n<li>A leap year that starts on <strong>Wednesday</strong> has 53 Wednesdays and 53 Thursdays, so it also has 53 ISO weeks.</li>\n<li>All other years have 52 ISO weeks.</li>\n</ul>\n<p>Compare 2026 and 2028. January 1, 2026, is a Thursday, so 2026 has 53 ISO weeks even though it has only 365 days. The leap year 2028 begins on Saturday and has 52 ISO weeks.</p>\n<h2>How to check the final week number</h2>\n<p>Look up December 28 in the <a href=\"/calculators/day-of-week?calc=week-number\">Week Number Calculator</a>. That date always belongs to the final ISO week of its year. In 2026, Week 53 runs from Monday, December 28, through Sunday, January 3, 2027. If you’re labeling a weekly report, use <strong>2026-W53</strong> for the entire period. Start the 2027 weekly series on Monday, January 4.</p>\n</section>",
     "related": {
       "/calculators/date-calculator": "Date Calculator",
       "/calculators/business-days": "Business Days Calculator",
@@ -403,30 +463,38 @@
     "title": "Monthly Calendar Generator | WhatDateTime",
     "slug": "calculators/calendar",
     "kind": "calculator",
-    "description": "Generate a monthly calendar for any month and year. View weekdays, complete week rows, and adjacent-month dates in a clear planning calendar.",
+    "description": "Generate a monthly calendar with Sunday-start weeks, adjacent dates and ISO week numbers. Find recurring weekdays and plan events across month boundaries.",
     "h1": "Monthly Calendar Generator",
-    "intro": "Generate a clean six-week calendar view for any month and year, including nearby dates for planning context.",
+    "intro": "Choose a month and year to see every date in a Sunday-to-Saturday grid, with nearby dates and ISO week numbers for planning.",
     "faq": [
       {
-        "question": "How do I generate a calendar for a month?",
-        "answer": "Select the month and year, then generate the calendar. The complete month appears in a Sunday-through-Saturday grid."
+        "question": "Why does the calendar have six rows?",
+        "answer": "A month with 31 days can spread over six Sunday-to-Saturday rows. The generator keeps the same six-row layout for every month so the grid stays consistent."
       },
       {
-        "question": "Why are dates from nearby months shown?",
-        "answer": "Adjacent dates complete the first and last calendar weeks, making the grid easier to use for planning across month boundaries."
+        "question": "Can I generate a calendar for a past year?",
+        "answer": "Yes. Choose a month and enter a year from 1 through 9999. The generator uses the Gregorian calendar for every year."
       },
       {
-        "question": "Does the calendar include leap day?",
-        "answer": "Yes. February 29 appears automatically whenever the selected year is a leap year."
+        "question": "How do I find the first weekend of a month?",
+        "answer": "For the first full weekend, locate the first Saturday in the month and read the Sunday at the start of the following row."
       },
       {
-        "question": "Can I generate a past calendar?",
-        "answer": "Yes. The generator works for supported historical and future years."
+        "question": "Can a month have five Saturdays and five Sundays?",
+        "answer": "Yes. May 2027 has five of each. Saturdays fall on May 1, 8, 15, 22 and 29, and Sundays on May 2, 9, 16, 23 and 30."
+      },
+      {
+        "question": "Does the calendar show public holidays?",
+        "answer": "The grid shows dates, weekdays and week numbers. Check a local holiday calendar for closures or observances."
+      },
+      {
+        "question": "Why do the same dates appear in two monthly views?",
+        "answer": "A row can include dates on both sides of a month boundary. May 31 can appear at the end of the May view and again in the first row of June."
       }
     ],
     "calculator": "calendar",
-    "guide": "<section class=\"wdt-tool-guide\"><h2>How to read the monthly calendar</h2><p>The grid shows one month of the Gregorian calendar. The ISO week number refers to the Monday in each row.</p><div class=\"table-scroll\" tabindex=\"0\"><table><thead><tr><th scope=\"col\">Input or rule</th><th scope=\"col\">What it means</th></tr></thead><tbody><tr><td>Year and month</td><td>The year determines whether February has 28 or 29 days. Choose it before reading dates or weekdays.</td></tr><tr><td>Week rows</td><td>The display starts each row on Sunday. ISO weeks start on Monday, so Sunday does not determine the row’s ISO week number.</td></tr></tbody></table></div></section>",
-    "content": "<div class=\"wdt-content\"><h3>Choose the month</h3><p>Select the month you want to display.</p><h3>Choose the year</h3><p>Enter a historical, current, or future year.</p><h3>View the grid</h3><p>Use the complete six-week layout for scheduling and reference.</p><h2>How the Monthly Calendar Is Generated</h2><p>The generator identifies the weekday of the month's first day and the exact number of days in that month. It then fills complete Sunday-through-Saturday rows with the selected month and adjacent dates.</p><p>Showing nearby dates keeps every row complete and makes plans that cross a month boundary easier to read. February and leap years are resolved from the selected year.</p><aside class=\"note\"><h3>Six-week calendar view</h3><p>The grid includes enough adjacent-month dates to maintain complete weeks. Only dates belonging to the selected month are treated as its calendar days.</p></aside></div><div class=\"wdt-content\"><h2>Common uses</h2><ul><li>Plan a monthly schedule</li><li>Review historical dates</li><li>Create an event calendar</li><li>Check weekends and weekdays</li><li>Map deadlines across months</li><li>Prepare a printable planning reference</li></ul></div>",
+    "guide": "",
+    "content": "<section class=\"wdt-content\" id=\"how-to-calendar\">\n<h2>How to read a monthly calendar</h2>\n<p>Choose your month and year, then find the first day of the month in the top row. Each row runs from Sunday to Saturday. The lighter dates belong to the previous or following month. They let you follow a week across a month boundary without switching calendars.</p>\n<p>For example, <strong>May 2027</strong> starts on Saturday. The first row runs from April 25 to May 1, so just one date in that row belongs to May. In the final row, May 30 and 31 appear beside June 1 through 5. That makes it easy to see which dates fall in the same weekend or workweek.</p>\n<h2>Finding a recurring weekday</h2>\n<p>Suppose your group meets on the second Tuesday of September 2027. Find the Tuesday column, skip any August dates and count down from the first Tuesday in September.</p>\n<ul>\n<li>The first Tuesday is September 7.</li>\n<li>The second Tuesday is <strong>September 14</strong>.</li>\n<li>Two more Tuesdays follow on September 21 and 28.</li>\n</ul>\n<p>For a meeting on the last Friday, start at the bottom of the Friday column and move up until you reach a date in your chosen month. September 2027’s last Friday is the 24th.</p>\n<h2>What the Week column means</h2>\n<p>The number beside each row is the ISO week of its Monday. Sunday, on the far left, closes the previous ISO week. If you’re checking a Sunday near New Year’s Day, use the <a href=\"/calculators/day-of-week?calc=week-number\">Week Number Calculator</a> to confirm the week and year together.</p>\n</section>",
     "related": {
       "/calculators/date-calculator": "Date Calculator",
       "/calculators/business-days": "Business Days Calculator",
@@ -440,28 +508,36 @@
     "kind": "calculator",
     "description": "Calculate a half birthday from any birth date. Find the exact calendar date six months after the birthday, with month lengths handled correctly.",
     "h1": "Half Birthday Calculator",
-    "intro": "Enter a birthday to find the calendar date that falls exactly six months later.",
+    "intro": "Choose a birthday to find the date and weekday six calendar months later, including birthdays at the end of a month.",
     "faq": [
       {
-        "question": "What is a half birthday?",
-        "answer": "A half birthday is the date six calendar months after a person's birthday."
+        "question": "How do I find my next half birthday?",
+        "answer": "Start with your most recent birthday. If the result has already passed, use the same birthday in the next year."
       },
       {
-        "question": "Is a half birthday always 182 or 183 days later?",
-        "answer": "Not necessarily. Month lengths and leap years vary, so adding six calendar months is more reliable than assuming a fixed number of days."
+        "question": "What is the half birthday for someone born on February 29?",
+        "answer": "Six calendar months after February 29 is August 29 in the same year. To check a leap-day birth, enter the original leap year."
       },
       {
-        "question": "How are month-end birthdays handled?",
-        "answer": "If the destination month is shorter, calendar arithmetic uses the nearest valid final day in that month."
+        "question": "What is six months after December 31?",
+        "answer": "June 30 of the following year. June has 30 days, so the calculator uses the last available date."
       },
       {
-        "question": "Can adults use a half birthday calculator?",
-        "answer": "Yes. Half birthdays can mark any six-month milestone, regardless of age."
+        "question": "Can the weekday of a half birthday change?",
+        "answer": "Yes. The weekday depends on the year. A half birthday on March 1 falls on Monday in 2027 and Wednesday in 2028."
+      },
+      {
+        "question": "Is a half birthday the same as turning 26 weeks old?",
+        "answer": "They can coincide, but 26 weeks is always 182 days. Six calendar months can span a different number of days depending on which months they include."
+      },
+      {
+        "question": "How do I find the date when someone turns 18 months old?",
+        "answer": "Enter the first birthday as the starting date. Six more months puts the child at a year and a half. For a February 29 birth, you can also add 18 months directly to the birth date in the Date Calculator."
       }
     ],
     "calculator": "half-birthday",
-    "guide": "<section class=\"wdt-tool-guide\"><h2>What a half birthday means</h2><p>A half birthday is six calendar months after the date entered, not a fixed number of days later.</p><div class=\"table-scroll\" tabindex=\"0\"><table><thead><tr><th scope=\"col\">Input or rule</th><th scope=\"col\">What it means</th></tr></thead><tbody><tr><td>Date</td><td>Enter the starting birthday, including the year. December dates can lead to a result in the next year.</td></tr><tr><td>Shorter target month</td><td>If the same day number does not exist six months later, the result is the last day of that month.</td></tr></tbody></table></div></section>",
-    "content": "<div class=\"wdt-content\"><h3>Enter the birthday</h3><p>Choose the original month, day, and year.</p><h3>Add six months</h3><p>The calculator uses calendar months, not a fixed day estimate.</p><h3>Get the date</h3><p>See the exact half-birthday date in a readable format.</p><h2>How a Half Birthday Is Calculated</h2><p>A half birthday is found by adding six calendar months to the entered birthday. This keeps the date tied to a calendar-month anniversary rather than assuming half of 365 days.</p><p>Because consecutive six-month periods contain different month lengths, the elapsed day total can vary. Late-month birthdays are adjusted when the destination month does not contain the same day number.</p><aside class=\"note\"><h3>Six months, not a fixed day count</h3><p>The tool adds six calendar months. A fixed 182- or 183-day calculation can produce a different date and represents a different rule.</p></aside></div><div class=\"wdt-content\"><h2>Common uses</h2><ul><li>Celebrate a child's half birthday</li><li>Mark a six-month milestone</li><li>Plan an age-based photo session</li><li>Schedule a midyear check-in</li><li>Calculate six months from a birth date</li><li>Compare full and half birthdays</li></ul></div>",
+    "guide": "",
+    "content": "<section class=\"wdt-content\" id=\"how-to-half-birthday\">\n<h2>When is my half birthday?</h2>\n<p>A half birthday falls <strong>six calendar months after a birthday</strong>. For a birthday on April 12, the half birthday is October 12 of the same year. For a birthday on November 12, it’s May 12 of the following year.</p>\n<p>Choose the starting year to suit the occasion. For a baby’s six-month milestone, enter the actual date of birth. To plan a half birthday this year, enter the birthday that falls six months before the celebration. For example, to check a half birthday in May 2028, start with the birthday in November 2027.</p>\n<h2>What if the day doesn’t exist six months later?</h2>\n<p>The calculator keeps the day number when it can. Otherwise it uses the last date of the destination month. The difference is easiest to see for an August birthday.</p>\n<ul>\n<li>August 31, 2026, leads to <strong>February 28, 2027</strong>.</li>\n<li>August 31, 2027, leads to <strong>February 29, 2028</strong>, because 2028 is a leap year.</li>\n<li>August 15 lands on February 15 in either case.</li>\n</ul>\n<p>For a celebration you repeat each year, always start from the original birthday month and day. Counting another six months from February 28 would take you to August 28 and lose the original 31st.</p>\n<h2>Is six months always 182 days?</h2>\n<p>Six months from February 1 to August 1, 2027, spans 181 days. The next six months, from August 1 to February 1, span 184 days. To check the exact number of days for your dates, use <a href=\"/calculators/time-difference\">Days Between Dates</a>.</p>\n</section>",
     "related": {
       "/calculators/age-calculator": "Age Calculator",
       "/calculators/date-calculator": "Date Calculator",
@@ -472,30 +548,38 @@
     "title": "Weeks and Days Ago Calculator | WhatDateTime",
     "slug": "calculators/weeks-and-days-ago",
     "kind": "calculator",
-    "description": "Calculate the date a chosen number of weeks and days ago. Combine both units and get the exact past weekday and calendar date from today.",
+    "description": "Find the date a given number of weeks and days ago. Count backward from today or another starting date, including weekends, leap days and year changes.",
     "h1": "Weeks and Days Ago Calculator",
-    "intro": "Combine complete weeks with extra days to find the exact date before today in your local time.",
+    "intro": "Count back from today or a date you choose. Enter whole weeks and extra days to find the earlier date and weekday.",
     "faq": [
       {
-        "question": "How do I calculate weeks and days ago?",
-        "answer": "Enter complete weeks and zero to six additional days. The calculator converts the interval to days and subtracts it from your current local date."
+        "question": "Can I count back from a date other than today?",
+        "answer": "Yes. Set the start date to the day you wrote a note or received an update, then enter the interval mentioned in it."
       },
       {
-        "question": "How many days are in eight weeks and two days?",
-        "answer": "Eight weeks contain 56 days, so eight weeks and two days equal 58 calendar days."
+        "question": "How do I enter more than six additional days?",
+        "answer": "Move each complete group of seven days into the weeks field. For example, enter 18 days as two weeks and four additional days."
       },
       {
-        "question": "Are weekends included in the past-date result?",
-        "answer": "Yes. This tool uses calendar days and includes every weekend and holiday."
+        "question": "What do I enter for exactly eight weeks ago?",
+        "answer": "Enter 8 for weeks and 0 for additional days. The calculator moves back 56 calendar days and lands on the same weekday."
       },
       {
-        "question": "Does the calculation update with today's date?",
-        "answer": "Yes. When the page loads, it uses the current date reported by your device."
+        "question": "Are weekends included?",
+        "answer": "Yes. Every week contains all seven calendar days, and the extra days include Saturdays and Sundays too."
+      },
+      {
+        "question": "Is four weeks ago the same as one month ago?",
+        "answer": "Four weeks is always 28 days. From March 31, four weeks back is March 3, while one calendar month back lands on February 28 or 29."
+      },
+      {
+        "question": "What if I enter zero weeks and zero days?",
+        "answer": "The result stays on your starting date. To find yesterday, use zero weeks and one additional day."
       }
     ],
     "calculator": "weeks-and-days-ago",
-    "guide": "<section class=\"wdt-tool-guide\"><h2>How weeks and days ago are counted</h2><p>The calculator converts weeks to calendar days and then subtracts the total from the starting date.</p><div class=\"table-scroll\" tabindex=\"0\"><table><thead><tr><th scope=\"col\">Input or rule</th><th scope=\"col\">What it means</th></tr></thead><tbody><tr><td>Weeks ago</td><td>Each whole week contributes seven calendar days.</td></tr><tr><td>Additional days</td><td>Enter zero to six days beyond the whole weeks.</td></tr><tr><td>Starting date and time</td><td>The selected time zone determines the starting date. Weekends are included.</td></tr></tbody></table></div></section>",
-    "content": "<div class=\"wdt-content\"><h3>Enter weeks</h3><p>Choose the number of complete seven-day periods.</p><h3>Add extra days</h3><p>Include any remaining days beyond the complete weeks.</p><h3>Find the past date</h3><p>See the exact weekday and date relative to today.</p><h2>How Weeks and Days Ago Are Calculated</h2><p>Each complete week is converted to seven calendar days, then the additional days are added to that interval. The combined total is subtracted from the current local calendar date.</p><p>The calculation moves across real month and year boundaries and includes every weekend and holiday. The displayed weekday provides a quick check of the resulting past date.</p><aside class=\"note\"><h3>Live local starting date</h3><p>The starting date uses the current server time in the selected zone; your device zone is detected after loading. Reopening the calculator on another day produces a newly calibrated result.</p></aside></div><div class=\"wdt-content\"><h2>Common uses</h2><ul><li>Reconstruct a past deadline</li><li>Date notes recorded by elapsed weeks</li><li>Check a previous appointment</li><li>Find a historical milestone</li><li>Verify a delivery or follow-up date</li><li>Convert a relative date into a calendar date</li></ul></div>",
+    "guide": "",
+    "content": "<section class=\"wdt-content\" id=\"how-to-weeks-and-days-ago\">\n<h2>What date was six weeks and three days ago?</h2>\n<p>The answer depends on the day you count back from. Suppose a photo album says “six weeks and three days ago” and you saw that label on <strong>Monday, March 20, 2028</strong>. Enter March 20 as the start date, 6 for weeks and 3 for additional days. The photo date is <strong>Friday, February 4, 2028</strong>.</p>\n<p>If you saved a screenshot of a relative date, use the date of the screenshot as your starting point. Using today’s date a week later would move the answer forward by a week. Some apps round their labels to whole weeks, so a label like “six weeks ago” may only give you an estimate.</p>\n<h2>How to count backward by hand</h2>\n<ol>\n<li>Multiply six weeks by seven to get 42 calendar days.</li>\n<li>Add the three extra days for a total of 45.</li>\n<li>Count back 45 days, starting with the previous day as day one. The count includes February 29 in 2028.</li>\n</ol>\n<p>You can check the weekday without going through the calendar. Six whole weeks back from Monday is another Monday. The three extra days take you back through Sunday and Saturday to Friday.</p>\n<h2>Looking back across New Year’s Day</h2>\n<p>Two weeks and three days before January 6, 2027, is December 20, 2026. To check the 17-day gap, enter both dates in <a href=\"/calculators/time-difference\">Days Between Dates</a>. To move forward by the same amount, add 17 days in the <a href=\"/calculators/date-calculator\">Date Calculator</a>.</p>\n</section>",
     "related": {
       "/calculators/date-calculator": "Date Calculator",
       "/calculators/business-days": "Business Days Calculator",

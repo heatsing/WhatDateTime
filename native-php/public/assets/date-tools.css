@@ -47,3 +47,12 @@
  .date-tool .calendar :is(td,th){padding:.45rem 0}
  .date-tool .calendar th{font-size:clamp(.57rem,3.8cqi,.92rem);letter-spacing:0}
 }
+.date-tool .all-columns{grid-column:1/-1}
+.date-tool .difference-mode{display:flex;align-items:center;gap:10px;cursor:pointer}
+.date-tool .difference-mode input{width:20px;height:20px;min-height:20px;margin:0;padding:0}
+.date-tool .difference-time{width:100%;min-inline-size:0;border-radius:6px}
+.date-tool .difference-time legend{font-size:.95rem;font-weight:600}
+.date-tool .age-hero,.date-tool .date-stats,.date-controls [data-status]{overflow-wrap:anywhere}
+.date-tool .calendar{width:100%;table-layout:fixed}
+.date-tool .calendar :is(td,th){text-align:center;padding-inline:0}
+.date-tool .age-hero [data-formula]{display:block}

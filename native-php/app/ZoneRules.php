@@ -38,6 +38,7 @@ final class ZoneRules
         $rest = $n % 7;
         return [
             'answer' => $answer, 'formula' => $formula, 'copyText' => $formula,
+            'range' => "$start → $end", 'zone' => $zone,
             'calendarDays' => $days, 'elapsedSeconds' => $seconds, 'rules' => $rules,
             'table' => [
                 ['Calendar days (absolute)', $n],

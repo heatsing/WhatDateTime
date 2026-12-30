@@ -39,7 +39,7 @@ function renderPage(Site $site, array $page, ?array $submission=null): string {
     $isHome=$slug==='';
     $isConverter=$slug==='timezone-converter';
     $isAge=($page['calculator'] ?? '')==='age';
-    $dateTool=($page['calculator'] ?? '')==='business-days' || !empty($page['isMode']);
+    $dateTool=$kind==='calculator' && !$isAge && !$isConverter;
     if ($isAge) {
         require_once __DIR__.'/AgePage.php';
         $age=new AgePage($submission);
@@ -67,42 +67,32 @@ function calculatorPanel(array $page,array $cities,?array $submission): string {
     if ($submission!==null) {
         try {
             Site::validate($submission);
-            if ($defaults['tool']==='business-days') {
-                // Keep existing datetime-local links and split fields from compact and AMP forms.
-                if (isset($submission['startDate']) || isset($submission['startTime'])) {
-                    $submission['start']=($submission['startDate']??'').'T'.($submission['startTime']??'');
-                }
-                if (isset($submission['pickAmount'])) $submission['amount']=$submission['pickAmount'];
+            // The compact and AMP forms split the clock from the date. Existing
+            // links and sidebar forms can still send their original combined value.
+            $tool=$defaults['tool'];
+            $split = match ($tool) {
+                'business-days','date','weeks-and-days-ago'=>'start',
+                'countdown'=>'target',
+                default=>null,
+            };
+            if ($split && (isset($submission[$split.'Date']) || isset($submission[$split.'Time']))) {
+                $submission[$split]=($submission[$split.'Date']??'').'T'.($submission[$split.'Time']??'');
             }
-            if ($defaults['tool']==='leap-year' && isset($submission['pickLeapYear'])) $submission['year']=$submission['pickLeapYear'];
+            if ($tool==='business-days' && isset($submission['pickAmount'])) $submission['amount']=$submission['pickAmount'];
+            if ($tool==='leap-year' && isset($submission['pickLeapYear'])) $submission['year']=$submission['pickLeapYear'];
             $input=array_replace($defaults,array_intersect_key($submission,$defaults),['mode'=>'custom','tool'=>$defaults['tool']]);
             $result=Tools::run($input);
         } catch (InvalidArgumentException $e) {
             $error=$e->getMessage();
-            if (empty($page['isMode'])) $input=$defaults;
+            // Retain scalar entries so the visitor can fix a single invalid field.
+            if (!empty($split) && !str_contains((string)$input[$split], 'T')) $input[$split]=$defaults[$split];
         }
     }
     $result??=Tools::run($defaults);
     if (isset($result['start']['local']) && $input['mode']==='live') $input['start']=$result['start']['local'];
     [$answer,$details]=View::parts($result,$input['tool']);
     $state=['endpoint'=>Site::API,'slug'=>$page['slug'],'input'=>$input,'result'=>$result,'submitted'=>$submission!==null];
-    if ($input['tool']==='business-days' || !empty($page['isMode'])) {
-        ob_start();
-        require __DIR__.'/../views/date-tool.php';
-        return ob_get_clean();
-    }
-    $form=View::form($input,$cities);
-    if ($error!=='') $form=str_replace('data-error role="alert">','data-error role="alert">'.h($error),$form);
-    ob_start(); ?>
-    <div class="wdt-calculator panel calculator-workspace layout-split" data-tool-root>
-      <div class="calculator-columns">
-        <div class="wdt-inputs calculator-inputs"><h2>Set up your calculation</h2><?= $form ?></div>
-        <div class="wdt-result calculator-output" data-result aria-live="polite"><?= $answer ?></div>
-        <div class="wdt-details" data-details><?= $details ?></div>
-      </div>
-      <noscript><p>Use the form to calculate. Live updates, local saving and sharing require JavaScript.</p></noscript>
-      <script type="application/json" data-tool-state><?=jsonForPage($state)?></script>
-      <?= $page['guide'] ?>
-    </div>
-    <?php return ob_get_clean();
+    ob_start();
+    require __DIR__.'/../views/date-tool.php';
+    return ob_get_clean();
 }

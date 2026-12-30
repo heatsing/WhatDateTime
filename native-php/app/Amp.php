@@ -108,16 +108,25 @@ h2{font-size:25px;margin:1.25em 0 .45em}
 h3{font-size:20px}
 p{margin:.5em 0 1em}
 .intro,.note,small{color:#4d6790}
-<?php if (!empty($page['isMode']) || in_array($page['calculator'] ?? '', ['age', 'business-days'], true)): ?>
+<?php if ($isTool): ?>
 main>h1,main>.intro{text-align:center;text-wrap:balance}
-form#calculator-form{padding:0;--inset:clamp(10px,2.4vw,24px)}
-#calculator-form .fields{display:block;padding:0 var(--inset) var(--inset)}
-#calculator-form h2{background:#1066ce;color:white;margin:0 calc(-1 * var(--inset)) var(--inset);border-radius:13px 13px 0 0;padding:14px var(--inset);font-size:clamp(17px,5.2vw,22px)}
+main form{padding:0;--inset:clamp(10px,2.4vw,24px)}
+.fields{padding:0 var(--inset) var(--inset)}
+.fields h2{background:#1066ce;color:white;margin:0 calc(-1 * var(--inset)) var(--inset);border-radius:13px 13px 0 0;padding:14px var(--inset);font-size:clamp(17px,5.2vw,22px)}
 .birth{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:14px}
-.workday,.event-dates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-#calculator-form button{background:#1066ce;width:100%;padding-inline:6px}
-#calculator-form button:hover{background:#0d54aa}
-@media(max-width:800px){.birth,.workday,.event-dates{grid-template-columns:minmax(0,1fr)}}
+.paired-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.paired-fields+.paired-fields,.paired-fields+.with-time,.with-time .paired-fields{margin-top:14px}
+.full-row{grid-column:1/-1}
+.fields button{background:#1066ce;width:100%;padding-inline:6px}
+.fields button:hover{background:#0d54aa}
+.fields input,.fields select{max-width:100%}
+.with-time input[type=checkbox]{display:inline-block;width:18px;height:18px;min-height:0;margin:0 8px 0 0;vertical-align:middle}
+.with-time>label{display:inline;cursor:pointer}
+#include-time:not(:checked)~.paired-fields{display:none}
+@media(max-width:800px){
+ .birth,.paired-fields,.fields .split,.fields .pair,main .tzc-cities,main .tzc-shortcuts{grid-template-columns:minmax(0,1fr)}
+ .fields .pair{row-gap:10px}
+}
 <?php endif; ?>
 .note,small{font-size:15px}
 .clock{background:#102b3d;color:#fff;border-radius:13px;padding:20px;margin-block:12px;box-shadow:0 8px 24px #0c213814}
@@ -134,14 +143,12 @@ dt{color:#c2d8e3;font-size:14px}dd{margin:4px 0;font-weight:600}
 .grid a:hover,.cities a:hover{background:#f0f7ff}
 .cities time{display:block;text-align:right;font-variant-numeric:tabular-nums;color:#102b3d;flex:none}
 small{display:block;font-weight:400}
-form{background:white;border:1px solid #ccd9e9;padding:clamp(14px,4vw,26px);border-radius:14px}
-.fields,.split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-.split{grid-template-columns:1fr 1.65fr 1.2fr;gap:7px;grid-column:1/-1}
+form{background:white;border:1px solid #ccd9e9;border-radius:14px}
+.split{display:grid;grid-template-columns:1fr 1.65fr 1.2fr;gap:7px;margin-bottom:14px}
 label{display:block;font-size:16px;font-weight:600;min-width:0}
 input,select,button{display:block;min-width:0;width:100%;min-height:46px;margin:5px 0 0;border:1px solid #95a9bf;border-radius:8px;padding:9px 10px;font:400 16px/1.2 SourceSans,Arial,sans-serif;background:#fff;color:#142c48}
 select{text-overflow:ellipsis}
 button{width:auto;cursor:pointer;background:#075bb4;color:#fff;padding-inline:22px;border-color:transparent;font-size:18px;font-weight:650;margin-top:18px}
-.timezone button{background:#126940}
 .pair{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid #d3e1f1;margin-top:18px;padding-top:12px;text-align:center}
 .pair p{grid-column:1/-1;font-size:15px;text-align:left;color:#50637b;margin:0 0 12px}
 .pair time{display:block;font:700 clamp(19px,6vw,30px)/1.2 Georgia,serif;letter-spacing:-.015em;color:#1b2b3d;margin-bottom:6px}
@@ -155,16 +162,16 @@ summary{cursor:pointer;font-weight:600}
 table{border-collapse:collapse;width:100%;font-size:16px;table-layout:fixed}
 td,th{padding:8px;text-align:left;border-bottom:1px solid #d3e1f1}
 @media(max-width:900px){
- .fields,.cities{grid-template-columns:minmax(0,1fr)}
+ .cities{grid-template-columns:minmax(0,1fr)}
  nav{display:grid;grid-template-columns:56% 44%;gap:0;padding-top:6px;font-size:15px}
  nav .tools{grid-area:1/2;line-height:44px}
  nav .tools,nav .zones{text-align:right}
  nav .tool-dropdown{grid-template-columns:minmax(0,1fr);padding:5px}
 }
 @media(max-width:640px){
- .split,.grid,.tzc-cities,.tzc-shortcuts{grid-template-columns:minmax(0,1fr)}
+ .grid,.tzc-cities,.tzc-shortcuts{grid-template-columns:minmax(0,1fr)}
  .grid a,.cities a{padding:10px;font-size:16px}
- .clock,form{padding:12px}
+ .clock{padding:12px}
  .clock dl{flex-direction:column}
  .clock dl div{display:flex;align-items:center;justify-content:space-between}
  button{width:100%;padding-inline:6px}
@@ -173,11 +180,10 @@ td,th{padding:8px;text-align:left;border-bottom:1px solid #d3e1f1}
 @media(max-width:460px){
  .brand{font-size:15px}
  nav{font-size:14px}
- .pair{grid-template-columns:minmax(0,1fr);row-gap:10px}
  .cities a{display:block}
  .cities time{text-align:left;margin-top:4px}
  .cities small{display:inline;margin-left:6px}
- input[type=datetime-local]{padding-inline:2px;font-size:clamp(12px,3.5vw,16px)}
+ input[type=date],input[type=time]{padding-inline:5px}
 }
 </style>
 </head>
@@ -331,21 +337,24 @@ td,th{padding:8px;text-align:left;border-bottom:1px solid #d3e1f1}
     {
         $tool = $page['slug'] === 'timezone-converter' ? 'timezone' : $page['calculator'];
         $in = Tools::defaults(['kind' => 'calculator', 'calculator' => $tool]);
-        if ($tool === 'business-days') [$in['startDate'], $in['startTime']] = explode('T', $in['start']);
+        if (in_array($tool, ['business-days', 'date', 'weeks-and-days-ago'], true)) {
+            [$in['startDate'], $in['startTime']] = explode('T', $in['start']);
+        }
+        if ($tool === 'countdown') [$in['targetDate'], $in['targetTime']] = explode('T', $in['target']);
         $formId = $tool === 'timezone' ? 'tzc-form' : 'calculator-form';
         $html = '<form method="get" id="' . $formId . '" action="/' . self::e($page['slug']) . '" target="_top" class="' . self::e($tool) . '">'
             . (!empty($page['isMode']) ? '<input type="hidden" name="calc" value="' . self::e($tool) . '">' : '')
             . '<input type="hidden" name="calculate" value="1"><input type="hidden" name="wdt_action" value="calculate">'
             . '<input type="hidden" name="tool" value="' . self::e($tool) . '"><input type="hidden" name="mode" value="custom"><div class="fields">';
         $input = static fn($name, $label, $type, $extra = '') => '<label>' . $label . '<input required type="' . $type . '" name="' . $name . '" value="' . self::e($in[$name]) . '" ' . $extra . '></label>';
+        $date = static fn($name, $label) => $input($name, $label, 'date', 'min="0001-01-01" max="9999-12-31"');
+        $year = $input('year', 'Year', 'number', 'min="1" max="9999" step="1" inputmode="numeric"');
         if (!empty($page['isMode'])) {
-            $date = static fn($name, $label) => $input($name, $label, 'date', 'min="0001-01-01" max="9999-12-31"');
             [$heading, $fields, $button] = match ($tool) {
                 'week-number' => ['Choose a Date', $date('date', 'Date'), 'Find Week Number'],
-                'anniversary' => ['Enter Your Dates', '<div class="event-dates">'
+                'anniversary' => ['Enter Your Dates', '<div class="paired-fields">'
                     . $date('birth', 'Event date') . $date('asof', 'Calculate as of') . '</div>', 'Calculate Anniversary'],
-                'leap-year' => ['Enter a Year', $input('year', 'Year', 'number',
-                    'min="1" max="9999" step="1" inputmode="numeric"'), 'Check Leap Year'],
+                'leap-year' => ['Enter a Year', $year, 'Check Leap Year'],
             };
             return $html . '<h2>' . $heading . '</h2>' . $fields . '<button type="submit">' . $button . '</button></div></form>';
         }
@@ -359,6 +368,29 @@ td,th{padding:8px;text-align:left;border-bottom:1px solid #d3e1f1}
         $zones = ['UTC' => 'UTC'];
         foreach ($cities as $city) $zones[$city['zone']] ??= $city['name'];
         $months = array_combine(range(1, 12), explode(' ', 'January February March April May June July August September October November December'));
+        if ($tool === 'age') {
+            return $html . self::ageFields($months, $instant) . '</div></form>'
+                . '<p><a href="/calculators/age-calculator#birth-years">Browse birth years by decade</a></p>';
+        }
+        $zone = $select('zone', 'Time zone', $zones, $in['zone']);
+        $repeated = static fn(string $name = 'occurrence', string $label = 'Repeated hour (DST)') =>
+            $select($name, $label, ['earlier'=>'Earlier occurrence', 'later'=>'Later occurrence'], $in[$name]);
+        $pair = static fn(string $fields) => '<div class="paired-fields">' . $fields . '</div>';
+        [$heading, $button] = match ($tool) {
+            'date' => ['Add or Subtract Time', 'Calculate Date'],
+            'business-days' => ['Add or Subtract Business Days', 'Calculate Date'],
+            'weeks-and-days-ago' => ['Count Back From a Date', 'Calculate Date'],
+            'difference' => ['Choose Two Dates', 'Calculate Difference'],
+            'days-until' => ['Choose Your Dates', 'Calculate Days Until'],
+            'timezone' => ['Choose a Time and Two Zones', 'Convert time'],
+            'countdown' => ['Enter Your Event', 'Start Countdown'],
+            'day-of-week' => ['Choose a Date', 'Find Day of the Week'],
+            'half-birthday' => ['Enter Your Birthdate', 'Find Half Birthday'],
+            'weeks-in-year' => ['Enter a Year', 'Calculate Weeks'],
+            'calendar' => ['Choose a Month and Year', 'Show Calendar'],
+            'days-in-month' => ['Choose a Month and Year', 'Calculate Days'],
+        };
+        $html .= '<h2>' . $heading . '</h2>';
         if ($tool === 'timezone') {
             $now = $instant->setTimezone(new DateTimeZone('America/New_York'));
             $ids = [];
@@ -370,43 +402,50 @@ td,th{padding:8px;text-align:left;border-bottom:1px solid #d3e1f1}
             $html .= '<input type="hidden" name="convert_zone" value="calculate"><div class="split">'
                 . $select('day', 'Day', array_combine(range(1,31),range(1,31)), $now->format('j'))
                 . $select('month', 'Month', $months, $now->format('n'))
-                . $input('year', 'Year', 'number', 'min="1" max="9999"') . '</div>'
-                . '<label>Time<input required type="time" name="time" value="' . $now->format('H:i') . '"></label>'
-                . $select('fromZone', 'From this zone', $ids, 'America/New_York') . $select('toZone', 'To this zone', $ids, 'Europe/London');
-        } elseif ($tool === 'business-days') {
-            return $html . '<h2>Add or Subtract Business Days</h2><input type="hidden" name="unit" value="business-day">'
-                . '<div class="workday">'
-                . $input('startDate', 'Start date', 'date', 'min="0001-01-01" max="9999-12-31"')
-                . $input('startTime', 'Start time', 'time')
-                . $select('direction', 'Operation', ['future'=>'Add', 'past'=>'Subtract'], $in['direction'])
-                . $input('amount', 'Business days', 'number', 'min="0" max="10000" step="1" inputmode="numeric"')
-                . $select('zone', 'Time zone', $zones, $in['zone'])
-                . $select('occurrence', 'Repeated hour (DST)', ['earlier'=>'Earlier occurrence', 'later'=>'Later occurrence'], $in['occurrence'])
-                . '</div><button type="submit">Calculate Date</button></div></form>';
-        } elseif (in_array($tool, ['date', 'weeks-and-days-ago'], true)) {
-            $html .= $input('start', 'Starting date and time', 'datetime-local');
+                . $year . '</div>'
+                . $pair('<label>Time<input required type="time" name="time" value="' . $now->format('H:i') . '"></label>'
+                    . $repeated()
+                    . $select('fromZone', 'From this zone', $ids, 'America/New_York')
+                    . $select('toZone', 'To this zone', $ids, 'Europe/London'));
+        } elseif (in_array($tool, ['date', 'business-days', 'weeks-and-days-ago'], true)) {
+            $html .= $pair($date('startDate', 'Start date') . $input('startTime', 'Start time', 'time'));
             if ($tool === 'weeks-and-days-ago') {
-                $html .= $input('weeks', 'Weeks ago', 'number', 'min="0" max="1428"') . $input('days','Additional days','number','min="0" max="6"');
+                $html .= $pair($input('weeks', 'Weeks ago', 'number', 'min="0" max="1428" inputmode="numeric"')
+                    . $input('days', 'Additional days', 'number', 'min="0" max="6" inputmode="numeric"'));
             } else {
-                $html .= $input('amount','Amount','number','min="0" max="10000" step="any"')
-                    . $select('direction','Operation',['future'=>'Add','past'=>'Subtract'],$in['direction'])
-                    . $select('unit','Unit',['hour'=>'Hours','day'=>'Days','week'=>'Weeks','month'=>'Months','year'=>'Years','business-day'=>'Business days'],$in['unit']);
+                $operation = $select('direction', 'Operation', ['future'=>'Add', 'past'=>'Subtract'], $in['direction']);
+                if ($tool === 'business-days') {
+                    $html .= $pair('<input type="hidden" name="unit" value="business-day">' . $operation
+                        . $input('amount', 'Business days', 'number', 'min="0" max="10000" step="1" inputmode="numeric"'));
+                } else {
+                    $html .= $pair($input('amount', 'Amount', 'number', 'min="0" max="10000" step="any" inputmode="decimal"')
+                        . $select('unit', 'Unit', ['hour'=>'Hours','day'=>'Days','week'=>'Weeks','month'=>'Months','year'=>'Years','business-day'=>'Business days'], $in['unit'])
+                        . '<div class="full-row">' . $operation . '</div>');
+                }
             }
+            $html .= $pair($zone . $repeated());
         } elseif ($tool === 'difference' || $tool === 'days-until') {
-            $html .= $input('start','Start date','date') . $input('end','End date','date');
-        } elseif ($tool === 'age') {
-            return $html . self::ageFields($months, $instant) . '</div></form>'
-                . '<p><a href="/calculators/age-calculator#birth-years">Browse birth years by decade</a></p>';
+            $html .= $pair($date('start', 'Start date') . $date('end', 'End date'));
+            if ($tool === 'difference') {
+                // An unchecked checkbox leaves includeTime at its date-only default.
+                $html .= '<div class="with-time"><input id="include-time" type="checkbox" name="includeTime" value="1">'
+                    . '<label for="include-time">Include time</label>'
+                    . $pair('<label>Start time<input type="time" name="startTime" value="00:00"></label>'
+                        . '<label>End time<input type="time" name="endTime" value="00:00"></label>'
+                        . $repeated('occurrence', 'Start repeated hour (DST)') . $repeated('endOccurrence', 'End repeated hour (DST)')
+                        . '<div class="full-row">' . $zone . '</div>') . '</div>';
+            } else {
+                $html .= $pair('<div class="full-row">' . $zone . '</div>');
+            }
         } elseif ($tool === 'countdown') {
-            $html .= $input('name','Event name','text','maxlength="120"') . $input('target','Target date and time','datetime-local');
+            $html .= $pair('<div class="full-row">' . $input('name', 'Event name', 'text', 'maxlength="120"') . '</div>'
+                . $date('targetDate', 'Target date') . $input('targetTime', 'Target time', 'time') . $zone . $repeated());
         } elseif ($tool === 'half-birthday' || $tool === 'day-of-week') {
-            $html .= $input('date','Date','date');
+            $html .= $date('date', $tool === 'half-birthday' ? 'Date of birth' : 'Date');
         } else {
-            $html .= $input('year','Year','number','min="1" max="9999"');
-            if ($tool !== 'weeks-in-year') $html .= $select('month','Month',$months,$in['month']);
+            $html .= $tool === 'weeks-in-year' ? $year : $pair($year . $select('month', 'Month', $months, $in['month']));
         }
-        if ($tool !== 'timezone') $html .= $select('zone','Time zone',$zones,$in['zone']);
-        return $html . '</div><button type="submit">' . ($tool === 'timezone' ? 'Convert time' : 'Calculate') . '</button>'
-            . ($tool === 'timezone' ? self::pairSnapshot($instant) : '') . '</form>';
+        return $html . '<button type="submit">' . $button . '</button>'
+            . ($tool === 'timezone' ? self::pairSnapshot($instant) : '') . '</div></form>';
     }
 }

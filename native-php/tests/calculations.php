@@ -1,10 +1,10 @@
 <?php
 /** Run with php tests/calculations.php. All test cases are offline. */
 declare(strict_types=1);
-use WhatDateTime\{Calculator, Tools, View};
+use WhatDateTime\{Calculator, Converter, Site, Tools, View};
+use function WhatDateTime\{calculatorPanel, renderPage};
 if (PHP_SAPI !== 'cli') exit(2);
-foreach (['Calculator', 'Tools', 'View'] as $class) require_once dirname(__DIR__) . "/app/$class.php";
-date_default_timezone_set('UTC');
+require_once dirname(__DIR__) . '/app/bootstrap.php';
 set_error_handler(static function ($level, $message, $file, $line): never {
     throw new ErrorException($message, 0, $level, $file, $line);
 });
@@ -39,7 +39,8 @@ function rejects(callable $fn, string $pattern = '/./s'): void
 function runTool(string $tool, array $input): array
 {
     $result = Tools::run(['tool'=>$tool, 'mode'=>'custom'] + $input + ['zone'=>'UTC']);
-    $html = html_entity_decode(View::result($result), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+    [$answer] = View::parts($result, $tool);
+    $html = html_entity_decode($answer, ENT_QUOTES | ENT_HTML5, 'UTF-8');
     same($result['answer'] !== '' && str_contains($html, $result['answer']), true, 'rendered answer');
     return $result;
 }
@@ -250,21 +251,80 @@ check('edge','date-only difference still counts calendar dates', static fn()=>sa
     1,'calendarDays'
 ));
 
-$cities = json_decode(file_get_contents(dirname(__DIR__) . '/data/cities.json'), true, 512, JSON_THROW_ON_ERROR);
-$tools = ['age', 'date', 'business-days', 'calendar', 'countdown', 'difference', 'days-in-month',
-          'days-until', 'day-of-week', 'half-birthday', 'weeks-and-days-ago', 'weeks-in-year'];
-foreach ($tools as $tool) {
-    check('form', $tool, static function () use ($tool, $cities) {
-        $input = Tools::defaults(['kind'=>'calculator', 'calculator'=>$tool]);
-        $form = View::form($input, $cities);
+function panelState(string $html): array
+{
+    same(preg_match('~<script[^>]* data-tool-state>(.*?)</script>~s', $html, $match), 1, 'calculator state');
+    return json_decode($match[1], true, 64, JSON_THROW_ON_ERROR);
+}
+$site = new Site();
+$cities = $site->cities;
+$calculators = array_column(array_filter($site->pages, static fn($p) => $p['kind'] === 'calculator'), null, 'calculator');
+foreach ($calculators as $tool => $page) {
+    check('guide', $tool, static function () use ($site, $page, $tool) {
+        $html = renderPage($site, $page);
+        $guide = $tool === 'timezone' ? Converter::guide() : $page['content'];
+        same(str_contains($guide, '<h2>') && str_contains($guide, '<p>'), true, 'guide text');
+        same(substr_count($html, $guide), 1, 'single guide');
+        $links = strpos($html, 'Other Date Tools');
+        $faq = strpos($html, 'class="wdt-faq"');
+        same($links !== false && $links < strpos($html, $guide) && strpos($html, $guide) < $faq, true, 'links, guide, FAQ order');
+        same(count(array_unique(array_column($page['faq'], 'question'))) >= 6, true, 'distinct FAQ questions');
+        foreach ($page['faq'] as $qa) {
+            $pair = '<summary>'.View::e($qa['question']).'</summary><p>'.View::e($qa['answer']).'</p>';
+            same($qa['answer'] !== '' && substr_count($html, $pair) === 1, true, $qa['question']);
+        }
+    });
+    if ($tool === 'age' || $tool === 'timezone') continue;
+    check('form', $tool, static function () use ($tool, $cities, $page) {
+        $form = calculatorPanel($page, $cities, null);
         same(str_contains($form, 'name="tool" value="'.$tool.'"'), true, 'tool name');
         same(str_contains($form, 'name="includeTime"'), $tool === 'difference', 'include time field');
-        $result = Tools::run($input);
-        [$answer, $details] = View::parts($result);
+        $result = panelState($form)['result'];
+        [$answer, $details] = View::parts($result, $tool);
         same(str_contains(html_entity_decode($answer), $result['answer']), true, 'answer');
+        same(str_contains($form, $answer) && str_contains($form, $details), true, 'server-rendered result');
         same(str_contains($form, 'data-copy') && str_contains($form, 'data-reset'), true, 'actions');
     });
 }
+check('form', 'age', static function () use ($site, $calculators) {
+    $form = renderPage($site, $calculators['age']);
+    $birth = ['birthYear'=>'1990', 'birthMonth'=>'3', 'birthDay'=>'15', 'asof'=>'2026-12-30'];
+    foreach ($birth as $key => $value) same(str_contains($form, 'name="'.$key.'"'), true, $key);
+    $result = renderPage($site, $calculators['age'], $birth);
+    same(str_contains($result, 'Born March 15, 1990') && str_contains($result, '13,439'), true, 'birthday and total days');
+});
+foreach ([
+    'date' => ['start', ['unit'=>'hour', 'amount'=>'2', 'direction'=>'future'], '2028-03-01T01:15'],
+    'weeks-and-days-ago' => ['start', ['weeks'=>'1', 'days'=>'2'], '2028-02-20T23:15'],
+    'business-days' => ['start', ['amount'=>'4', 'direction'=>'future'], '2028-03-06T23:15'],
+    'countdown' => ['target', ['name'=>'Leap day'], '2028-02-29T23:15'],
+] as $tool => [$field, $values, $expected]) {
+    check('form', "$tool split date and time", static function () use ($calculators, $cities, $tool, $field, $values, $expected) {
+        $fields = [$field.'Date'=>'2028-02-29', $field.'Time'=>'23:15'];
+        $form = calculatorPanel($calculators[$tool], $cities, $fields + $values + ['zone'=>'Asia/Kathmandu']);
+        foreach ($fields as $name => $value) {
+            same(preg_match('~<input [^>]*name="'.$name.'"[^>]*value="'.$value.'"~', $form), 1, "retained $name");
+        }
+        $state = panelState($form);
+        same($state['input'][$field], '2028-02-29T23:15', 'combined local time');
+        same($state['result']['result']['local'], $expected, 'calculated time');
+        same($state['result']['result']['zone'], 'Asia/Kathmandu', 'selected zone');
+    });
+}
+check('form', 'difference with and without times', static function () use ($calculators, $cities) {
+    $dates = ['start'=>'2027-03-13', 'end'=>'2027-03-14', 'startTime'=>'12:00', 'endTime'=>'12:00', 'zone'=>NY];
+    $dateOnly = calculatorPanel($calculators['difference'], $cities, $dates);
+    same(panelState($dateOnly)['result']['answer'], '1 day', 'unchecked time option');
+    $timed = calculatorPanel($calculators['difference'], $cities, $dates + ['includeTime'=>'1']);
+    same(panelState($timed)['result']['elapsedSeconds'], 23*3600, 'elapsed time across DST');
+});
+check('form', 'invalid split time retains the entry and hides results', static function () use ($calculators, $cities) {
+    $form = calculatorPanel($calculators['date'], $cities, ['startDate'=>'2027-03-14', 'startTime'=>'02:15', 'zone'=>NY]);
+    same(str_contains($form, 'local time does not exist'), true, 'DST gap error');
+    same(panelState($form)['input']['start'], '2027-03-14T02:15', 'submitted date and time');
+    same(preg_match('~<div data-result [^>]*hidden>~', $form), 1, 'default answer hidden');
+    same(str_contains($form, 'data-details hidden'), true, 'default details hidden');
+});
 check('clock', 'homepage', static function () use ($cities) {
     $state = Tools::run(['tool'=>'clock', 'zone'=>'Asia/Shanghai']);
     $html = View::clock($state, '/api/calculate', $cities, false, true);
@@ -360,10 +420,12 @@ foreach ([
         same(array_column($age['table'],1), [$days,$weeks,$hours,$minutes,$seconds], 'age conversions');
     });
 }
-check('edge','form escapes user text', static function () use ($cities) {
-    $input = Tools::defaults(['kind'=>'calculator','calculator'=>'countdown']);
-    $input['name'] = '"><script>unexpected()</script>';
-    same(str_contains(View::form($input, $cities), '<script>unexpected'), false, 'escaped title');
+check('edge','form escapes user text', static function () use ($calculators, $cities) {
+    $input = ['name'=>'"><script>unexpected()</script>', 'target'=>'2028-02-29T09:30'];
+    $form = calculatorPanel($calculators['countdown'], $cities, $input);
+    same(str_contains($form, '<script>unexpected'), false, 'escaped title');
+    same(str_contains($form, View::e($input['name'])), true, 'title retained');
+    same(panelState($form)['result']['result']['local'], $input['target'], 'combined sidebar target');
 });
 foreach ($tested as $group=>$n) printf("%s %d/%d\n", $group, $passed[$group], $n);
 printf("TOTAL %d/%d\n",array_sum($passed),array_sum($tested));

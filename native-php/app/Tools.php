@@ -401,7 +401,7 @@ final class Tools
             $name = trim((string)($in['name'] ?? 'My event'));
             if (strlen($name) > 240) throw new InvalidArgumentException('Use an event name of at most 240 bytes.');
             $seconds = Calculator::countdown(Calculator::iso($target), Calculator::iso($now));
-            $answer = "$seconds seconds remaining";
+            $answer = $seconds ? number_format($seconds) . ($seconds === 1 ? ' second remaining' : ' seconds remaining') : "Time's up";
             return ['answer' => $answer, 'formula' => $target->format('F j, Y g:i A') . " ($zone)", 'copyText' => "$name: " . $target->format('c'), 'target' => ['name' => $name, 'instant' => Calculator::iso($target), 'zone' => $zone], 'remainingSeconds' => $seconds, 'result' => Calculator::display($target), 'rules' => 'Remaining time is always the target timestamp minus the current timestamp. Saving or sharing preserves the same instant.'];
         }
         if ($tool === 'days-until') {
@@ -425,17 +425,23 @@ final class Tools
             $days = Calculator::calendarDays($a->format('Y-m-d'), $b->format('Y-m-d'));
             $seconds = abs($b->getTimestamp() - $a->getTimestamp());
             $duration = $a->diff($b);
-            $answer = $isDate ? abs($days) . ' calendar days' . ($days < 0 ? ' ago' : '') : "$duration->y years, $duration->m months, $duration->d days, $duration->h hours, $duration->i minutes";
+            $range = $a->format($isDate ? 'M j, Y' : 'M j, Y H:i') . ' → ' . $b->format($isDate ? 'M j, Y' : 'M j, Y H:i');
+            $labels = [];
+            foreach (['y'=>'year','m'=>'month','d'=>'day','h'=>'hour','i'=>'minute'] as $field=>$unit) {
+                $n = $duration->$field;
+                if ($n) $labels[] = "$n $unit" . ($n === 1 ? '' : 's');
+            }
+            $answer = $isDate ? abs($days) . (abs($days) === 1 ? ' calendar day' : ' calendar days') . ($days < 0 ? ' ago' : '') : ($labels ? implode(', ', $labels) : '0 minutes');
             if ($dateForm && !$withTime) {
                 $count = abs($days);
                 $answer = $count . ' ' . ($count === 1 ? 'day' : 'days');
-                $formula = $a->format('M j, Y') . ' → ' . $b->format('M j, Y') . ": $answer.";
-                return ['answer' => $answer, 'formula' => $formula, 'copyText' => $formula, 'calendarDays' => $days,
+                $formula = "$range: $answer.";
+                return ['answer' => $answer, 'formula' => $formula, 'copyText' => $formula, 'calendarDays' => $days, 'range' => $range,
                     'table' => [['Complete weeks and days', intdiv($count, 7) . ' weeks, ' . $count % 7 . ' days']],
                     'rules' => 'This counts calendar dates between the two dates. The starting day is not counted. The dates can be entered in either order.'];
             }
             $formula = $a->format('Y-m-d H:i') . ' → ' . $b->format('Y-m-d H:i') . ": $answer ($zone).";
-            return ['answer' => $answer, 'formula' => $formula, 'copyText' => $formula, 'calendarDays' => $days, 'elapsedSeconds' => $seconds, 'table' => [['Calendar days (absolute)', abs($days)], ['Total elapsed hours', $seconds / 3600], ['24-hour units', $seconds / 86400], ['Complete weeks and days', intdiv(abs($days), 7) . ' weeks, ' . (abs($days) % 7) . ' days']], 'rules' => 'The starting date is day zero. Calendar dates and elapsed 24-hour units can differ at daylight-saving transitions.'];
+            return ['answer' => $answer, 'formula' => $formula, 'copyText' => $formula, 'calendarDays' => $days, 'range'=>$range, 'zone'=>$zone, 'elapsedSeconds' => $seconds, 'table' => [['Calendar days (absolute)', abs($days)], ['Total elapsed hours', $seconds / 3600], ['24-hour units', $seconds / 86400], ['Complete weeks and days', intdiv(abs($days), 7) . ' weeks, ' . (abs($days) % 7) . ' days']], 'rules' => 'The starting date is day zero. Calendar dates and elapsed 24-hour units can differ at daylight-saving transitions.'];
         }
         if ($tool === 'age') return self::age(
             Calculator::calendar((string)($in['birth'] ?? '')), Calculator::calendar((string)($in['asof'] ?? ''))
@@ -445,7 +451,7 @@ final class Tools
             $result = $tool === 'half-birthday' ? Calculator::relative($date, 6, 'month', 'future') : $date;
             $answer = $result->format('l, F j, Y');
             $formula = $date->format('Y-m-d') . ($tool === 'half-birthday' ? ' + 6 calendar months' : '') . " = $answer.";
-            return ['answer' => $answer, 'formula' => $formula, 'copyText' => $formula, 'result' => Calculator::display($result), 'table' => [['Day of year', (int)$result->format('z') + 1], ['ISO week', $result->format('o-\WW')]], 'calendar' => Calculator::calendarGrid((int)$result->format('Y'), (int)$result->format('n'))];
+            return ['answer' => $answer, 'formula' => $formula, 'copyText' => $formula, 'result' => Calculator::display($result), 'inputDate'=>$date->format('M j, Y'), 'table' => [['Day of year', (int)$result->format('z') + 1], ['ISO week', $result->format('o-\WW')]], 'calendar' => Calculator::calendarGrid((int)$result->format('Y'), (int)$result->format('n'))];
         }
         if (in_array($tool, ['calendar', 'weeks-in-year', 'days-in-month'], true)) {
             $year = self::integer($in['year'] ?? '', 1, 9999);
@@ -453,8 +459,8 @@ final class Tools
             $date = Calculator::calendar(sprintf('%04d-%02d-01', $year, $month));
             $weeks = Calculator::calendar(sprintf('%04d-12-28', $year))->format('W');
             $answer = $tool === 'calendar' ? $date->format('F Y') : ($tool === 'weeks-in-year' ? "$weeks ISO weeks" : $date->format('t') . ' days');
-            $formula = $date->format($tool === 'weeks-in-year' ? 'Y' : 'F Y') . ": $answer.";
-            return ['answer' => $answer, 'formula' => $formula, 'copyText' => $formula, 'calendar' => Calculator::calendarGrid($year, $month), 'calendarOpen' => $tool === 'calendar', 'table' => [['Leap year', $date->format('L') === '1' ? 'Yes' : 'No'], ['Days in year', $date->format('L') === '1' ? 366 : 365]], 'rules' => 'Gregorian calendar. ISO weeks start on Monday; calendar display rows start on Sunday.'];
+            $formula = $tool === 'calendar' ? $date->format('F Y') . ' starts on ' . $date->format('l') . ' and has ' . $date->format('t') . ' days.' : $date->format($tool === 'weeks-in-year' ? 'Y' : 'F Y') . ": $answer.";
+            return ['answer' => $answer, 'formula' => $formula, 'copyText' => $formula, 'monthStart'=>$date->format('Y-m-d'), 'calendar' => Calculator::calendarGrid($year, $month), 'calendarOpen' => $tool === 'calendar', 'table' => [['Leap year', $date->format('L') === '1' ? 'Yes' : 'No'], ['Days in year', $date->format('L') === '1' ? 366 : 365]], 'rules' => 'Gregorian calendar. ISO weeks start on Monday; calendar display rows start on Sunday.'];
         }
         throw new InvalidArgumentException('Unknown calculator.');
     }
