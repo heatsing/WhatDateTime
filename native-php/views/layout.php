@@ -10,17 +10,14 @@
 <?php if ($kind!=='error'): ?>
 <link rel="canonical" href="<?=h($canonical)?>">
 <link rel="amphtml" href="<?=h($canonical)?>?amp=1">
-<meta property="og:type" content="website">
-<meta property="og:title" content="<?=h($page['title'])?>">
-<meta property="og:description" content="<?=h($page['description'])?>">
-<meta property="og:url" content="<?=h($canonical)?>">
-<meta property="og:site_name" content="WhatDateTime">
+<?php $preview = $site->preview; require __DIR__.'/metadata.php'; ?>
 <script type="application/ld+json"><?=jsonForPage(pageSchema($page,$canonical,$crumbs))?></script>
 <?php endif; ?>
 <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/site.css">
 <?php if ($isConverter): ?><link rel="stylesheet" href="/assets/converter.css"><?php endif; ?>
 <script defer src="/assets/alpine.min.js"></script>
+<?php if (!$site->preview && $kind!=='error'): ?><script defer src="/assets/pwa.js"></script><?php endif; ?>
 <?php if ($isHome): ?><script defer src="/assets/homepage.js"></script><?php endif; ?>
 <script defer src="/assets/tools.js"></script>
 <?php if ($isConverter): ?><script defer src="/assets/converter.js"></script><?php endif; ?>

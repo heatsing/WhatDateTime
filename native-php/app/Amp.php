@@ -69,6 +69,7 @@ final class Amp
 <?php endif; ?>
 <title><?= self::e($page['title']) ?></title>
 <link rel="canonical" href="<?= self::e($canonical) ?>">
+<?php require __DIR__.'/../views/metadata.php'; ?>
 <meta name="viewport" content="width=device-width,minimum-scale=1,initial-scale=1">
 <meta name="description" content="<?= self::e($page['description']) ?>">
 <?php if ($preview): ?><meta name="robots" content="noindex,nofollow"><?php endif; ?>
@@ -77,7 +78,7 @@ final class Amp
 <style amp-custom>
 @font-face{font-family:SourceSans;src:url(/assets/source-sans-3-variable.woff2) format("woff2");font-weight:200 900;font-display:swap}
 *{box-sizing:border-box}
-body{margin:0;background:#f8fbff;color:#11284b;font:17px/1.48 SourceSans,Arial,sans-serif;overflow-wrap:anywhere}
+body{margin:0;background:#f8fbff;color:#11284b;font:17px/1.48 "Source Sans 3",SourceSans,Arial,sans-serif;overflow-wrap:anywhere}
 a{color:#005cb9;text-underline-offset:3px}
 a:hover{text-decoration:underline}
 a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #1e73c4;outline-offset:3px}
@@ -89,7 +90,7 @@ nav a{text-decoration:none}
 .brand{font-size:18px;font-weight:700;color:#10294a;margin-right:auto;letter-spacing:-.025em}
 main{padding-block:30px}
 footer{padding-block:18px 32px;border-top:1px solid #d3e1f1}
-h1,h2,h3{line-height:1.15;letter-spacing:-.02em}
+h1,h2,h3{font-family:"Barlow Semi Condensed","Source Sans 3",SourceSans,Arial,sans-serif;font-weight:600;line-height:1.15;letter-spacing:-.02em}
 h1{font-size:clamp(28px,5vw,39px);margin:.22em 0 .42em}
 h2{font-size:25px;margin:1.25em 0 .45em}
 h3{font-size:20px}

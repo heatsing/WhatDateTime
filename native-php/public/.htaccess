@@ -1,7 +1,18 @@
 DirectoryIndex index.php
 Options -Indexes -MultiViews
+<IfModule mod_mime.c>
+    AddType application/manifest+json .webmanifest
+</IfModule>
+<IfModule mod_headers.c>
+    <FilesMatch "^(sw\.js|manifest\.webmanifest)$">
+        Header set Cache-Control "no-cache, must-revalidate"
+    </FilesMatch>
+    <Files "offline.html">
+        Header set X-Robots-Tag "noindex, nofollow"
+    </Files>
+</IfModule>
 RewriteEngine On
 RewriteCond %{THE_REQUEST} \s/+index\.php[?\s] [NC]
 RewriteRule ^index\.php$ / [R=301,L]
 RewriteCond %{REQUEST_FILENAME} !-f
-RewriteRule ^ index.php [END]
+RewriteRule ^ index.php [L]

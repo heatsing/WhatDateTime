@@ -63,7 +63,7 @@ function request(string $path, int $expected = 200, string $method = 'GET', stri
         $headers[strtolower($name)] = trim($value);
     }
     expect($status === $expected, "$method $path returned $status instead of $expected");
-    if (!str_starts_with($path, '/assets/')) {
+    if (!preg_match('~^/(?:assets/|icons/|manifest\.webmanifest$|sw\.js$|offline\.html$)~', $path)) {
         expect(str_contains($headers['x-robots-tag'] ?? '', 'noindex'), "$path missing preview robots header");
         expect(!preg_match('~(?:<b>)?(?:Warning|Deprecated|Fatal error|Notice)(?:</b>)?:\s+.+? on line ~i', $html), "PHP error in $path");
     }
@@ -110,6 +110,8 @@ foreach ($expected as $path) {
         expect(!preg_match('~wp-(?:content|json|includes|admin)/|googletagmanager\.com|google-analytics\.com~i', $html), "$url contains CMS or analytics code in preview");
         expect(!str_contains($html, '\\$el.') && !str_contains($html, '\\$nextTick'), 'Escaped dollar in Alpine expression');
         expect(str_contains($html, '<html amp') === $amp, "$url wrong AMP variant");
+        expect(str_contains($html, 'rel="manifest" href="/manifest.webmanifest"'), "$url missing manifest");
+        expect(substr_count($html,'property="og:image"')===1 && str_contains($html,'property="og:url" content="'.$base.$path.'"'), "$url social card or canonical mismatch");
         if (!$amp) expect(str_contains($html, 'rel="amphtml" href="'.$base.$path.'?amp=1"'), "$url missing AMP link");
         preg_match_all('~<script[^>]+type="application/(ld\+)?json"[^>]*>(.*?)</script>~is', $html, $states, PREG_SET_ORDER);
         $hasSchema = false;
@@ -130,7 +132,7 @@ foreach ($expected as $path) {
             $href = html_entity_decode($href, ENT_QUOTES | ENT_HTML5);
             if (str_starts_with($href, $base.'/')) $href = substr($href, strlen($base));
             elseif (preg_match('~^(?:https?://|mailto:|tel:)~', $href)) continue;
-            if (str_starts_with($href, '/assets/')) {
+            if (str_starts_with($href, '/assets/') || str_starts_with($href, '/icons/') || $href === '/manifest.webmanifest') {
                 $assets[explode('?', $href, 2)[0]] = true;
                 continue;
             }
@@ -159,6 +161,22 @@ while ($queue) {
 }
 $missing = array_diff($expected, array_keys($seen));
 expect(!$missing, 'Unreachable from home via regular page links: '.implode(', ', $missing));
+[$meta,$body] = request('/manifest.webmanifest');
+expect(str_contains($meta['content-type'] ?? '', 'application/manifest+json'), 'Invalid app manifest MIME type');
+$manifest = json_decode($body, true, 32, JSON_THROW_ON_ERROR);
+expect($manifest['scope']==='/' && $manifest['start_url']==='/' && $manifest['display']==='standalone','Invalid manifest');
+foreach ($manifest['icons'] as $icon) {
+    [, $bytes] = request($icon['src']);
+    $size = unpack('Nwidth/Nheight',substr($bytes,16,8));
+    expect($size['width'].'x'.$size['height']===$icon['sizes'], 'App icon dimension mismatch');
+}
+foreach ($manifest['shortcuts'] as $item) expect(in_array($item['url'],$expected,true), 'Invalid app shortcut');
+[, $image] = request('/assets/whatdatetime-share.png');
+expect(unpack('Nwidth/Nheight',substr($image,16,8))===['width'=>1200,'height'=>630], 'Social preview size');
+[, $offline] = request('/offline.html');
+expect(str_contains($offline,'noindex'), 'Offline fallback is indexable');
+[, $worker] = request('/sw.js');
+expect(str_contains($worker,'/offline.html'), 'Missing offline shell');
 foreach (array_keys($assets) as $asset) {
     [$h, $data] = request($asset);
     expect($data !== '' && !str_contains($h['content-type'] ?? '', 'text/html'), "Missing file $asset");

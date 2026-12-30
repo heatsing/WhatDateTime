@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#102b3d">
+<title>Offline world clock | WhatDateTime</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#10264b;background:#f8fbfe;font:16px/1.5 system-ui,sans-serif}
+main{width:min(100%,44rem);margin:auto;padding:clamp(1rem,4vw,2rem)}
+header{font-weight:750;letter-spacing:-.025em;font-size:1.25rem}
+h1{font-size:clamp(1.75rem,6vw,2.2rem);line-height:1.15;margin:2rem 0 .65rem}
+p{margin:.5rem 0;color:#536b8d}
+section{background:#102b3d;color:#f3f8fc;margin:1.5rem 0;border-radius:12px;padding:clamp(1rem,4vw,1.5rem)}
+small{font-size:.95rem;display:block;color:#bfd6e3}
+strong{display:block;font-size:clamp(1.9rem,7.5vw,3.25rem);line-height:1.2;margin:.35rem 0;letter-spacing:-.025em;font-variant-numeric:tabular-nums}
+label{display:block;border-top:1px solid #537b91;padding-top:1rem;margin:1rem 0 .6rem}
+button,select{font:inherit;min-height:46px;border-radius:6px;cursor:pointer;padding:.6rem .9rem}
+select{width:100%;margin-top:.5rem;background:#1b4054;color:white;border:1px solid #678797}
+button{background:#0058b0;color:white;border:none;font-weight:600}
+:focus-visible{outline:3px solid #fdba82;outline-offset:4px}
+</style>
+</head>
+<body>
+<main>
+<header>WhatDateTime</header>
+<h1>You’re offline</h1>
+<p>Check the current time in another city using your device’s clock. Reconnect to calculate dates or convert a specific time.</p>
+<section id="clocks" aria-label="Compare current times" hidden>
+  <small>Your local time</small>
+  <strong id="localTime"></strong>
+  <small id="localDate"></small>
+  <label>Compare with
+    <select id="city">
+      <option value="Europe/London">London</option>
+      <option value="America/New_York">New York</option>
+      <option value="America/Los_Angeles">Los Angeles</option>
+      <option value="America/Chicago">Chicago</option>
+      <option value="Europe/Paris">Paris</option>
+      <option value="Asia/Dubai">Dubai</option>
+      <option value="Asia/Kolkata">Mumbai</option>
+      <option value="Asia/Singapore">Singapore</option>
+      <option value="Asia/Shanghai">Shanghai</option>
+      <option value="Asia/Tokyo">Tokyo</option>
+      <option value="Australia/Sydney">Sydney</option>
+      <option value="UTC">UTC</option>
+    </select>
+  </label>
+  <strong id="cityTime"></strong>
+  <small id="cityDate"></small>
+</section>
+<noscript>Reconnect and reload this page to continue.</noscript>
+<button id="retry" type="button">Try again</button>
+</main>
+<script>
+(() => {
+  const byId = id => document.getElementById(id);
+  const city = byId('city');
+  byId('retry').onclick = () => location.pathname === '/offline.html' ? location.assign('/') : location.reload();
+  const clocks = byId('clocks');
+  const format = timeZone => [
+    new Intl.DateTimeFormat('en-US', {timeZone, timeStyle:'medium'}),
+    new Intl.DateTimeFormat('en-US', {timeZone, dateStyle:'full'})
+  ];
+  const local = format();
+  if (local[0].resolvedOptions().timeZone === city.value) city.value = 'America/New_York';
+  let other;
+  function update() {
+    const now = new Date();
+    byId('localTime').textContent = local[0].format(now);
+    byId('localDate').textContent = local[1].format(now);
+    byId('cityTime').textContent = other[0].format(now);
+    byId('cityDate').textContent = other[1].format(now);
+  }
+  function select() { other = format(city.value); update(); }
+  city.addEventListener('change', select);
+  select();
+  clocks.hidden = false;
+  setInterval(() => { if (!document.hidden) update(); }, 1000);
+})();
+</script>
+</body>
+</html>

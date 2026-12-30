@@ -1,0 +1,23 @@
+{
+  "id": "/",
+  "name": "WhatDateTime – Date & Time Tools",
+  "short_name": "WhatDateTime",
+  "description": "Compare local times, calculate dates and check clocks around the world.",
+  "lang": "en-US",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f8fbfe",
+  "theme_color": "#102b3d",
+  "categories": ["utilities", "productivity"],
+  "icons": [
+    {"src": "/icons/icon-192.png", "type": "image/png", "sizes": "192x192", "purpose": "any"},
+    {"src": "/icons/icon-512.png", "type": "image/png", "sizes": "512x512", "purpose": "any"},
+    {"src": "/icons/maskable-512.png", "type": "image/png", "sizes": "512x512", "purpose": "maskable"}
+  ],
+  "shortcuts": [
+    {"name": "Time Zone Converter", "url": "/timezone-converter"},
+    {"name": "Date Calculator", "url": "/calculators/date-calculator"},
+    {"name": "World Clock", "url": "/time"}
+  ]
+}

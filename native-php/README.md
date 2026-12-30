@@ -62,3 +62,9 @@ php tests/site.php
 ~~~
 
 最后一项在回环地址自动启动并关闭独立服务，需要允许 CLI 启动子进程。它检查站点地图、页面、内链、无 JavaScript 表单、API 与跳转。AMP 官方验证器另行执行，未打入源码包。这些测试仅检查本地构建，不能确认线上状态或搜索引擎收录。
+
+## V1.1 分发与离线功能
+
+普通页面与 AMP 页面共用 views/metadata.php 的规范分享链接、1200 × 630 分享图、应用图标和 Google Fonts 样式。服务器使用正式环境时启用 Google Fonts，字体加载失败时使用自托管字体。AMP 保持独立文档，普通页面通过 rel="amphtml" 关联。
+
+PWA 的静态清单位于 public/manifest.webmanifest，Service Worker 只由正式环境的普通页面注册。发布时保留 public/.htaccess 中的清单 MIME 类型和缓存规则。更新离线页应同时递增 public/sw.js 的缓存版本。断网时可使用本地世界时钟，完整计算需要联网。HTTP/3 由提供 HTTPS 的主机或 CDN 处理。
