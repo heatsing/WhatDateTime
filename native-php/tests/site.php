@@ -223,6 +223,37 @@ $home = api(['tool'=>'clock','zone'=>'Asia/Shanghai','home'=>true]);
 expect(count($home['homepage']['answers'] ?? []) === 6 && count($home['homepage']['cities'] ?? []) === 3, 'Home API');
 $conv = api(['tool'=>'timezone','mode'=>'custom','fromZone'=>'America/New_York','toZone'=>'Europe/London','start'=>'2026-12-28T15:00']);
 expect(($conv['result']['result']['local'] ?? '') === '2026-12-28T20:00', 'Time zone API');
+$modes = [
+    'week-number'=>['day-of-week', 'Week Number Calculator', 'date=2021-01-01', 'Week 53 of 2020'],
+    'anniversary'=>['age-calculator', 'Anniversary Calculator', 'birth=2020-02-29&asof=2023-02-28', '3 years'],
+    'leap-year'=>['weeks-in-year', 'Leap Year Calculator', 'year=1900', '1900 is not a leap year'],
+];
+foreach (['/', '/?amp=1'] as $url) {
+    [, $html] = request($url);
+    $header = explode('</header>', $html, 2)[0];
+    expect((bool)preg_match('~<a [^>]*href="/timezone-converter"[^>]*>TIME ZONES</a>~', $header), "$url missing Time Zones");
+    preg_match('~<summary>CALCULATORS</summary>(.*?)</details>~s', $header, $menu);
+    preg_match_all('~<a href="([^"]+)">([^<]+)</a>~', $menu[1] ?? '', $entries);
+    expect($entries[2] === ['Age Calculator','Business Days Calculator',...array_column($modes,1)], "$url calculator menu");
+    expect(array_slice($entries[1],0,2) === ['/calculators/age-calculator','/calculators/business-days'], "$url calculator links");
+    foreach ($modes as $mode=>[$slug,$label]) {
+        expect(str_contains($menu[1] ?? '', 'href="/calculators/'.$slug.'?calc='.$mode.'">'.$label.'</a>'), "$url link to $mode");
+    }
+}
+foreach ($modes as $mode=>[$slug,$label,$body,$answer]) {
+    $key = 'calculators/'.$slug;
+    $path = '/'.$key.'?calc='.$mode;
+    [, $html] = request($path);
+    expect(str_contains($html, '<h1>'.$label.'</h1>') && str_contains($html, 'rel="canonical" href="'.$base.'/'.$key.'"'), "Mode $mode");
+    [, $html] = request($path,200,'POST',$body,'application/x-www-form-urlencoded');
+    expect(str_contains($html, 'data-answer>'.$answer.'<'), "Server form $mode");
+    $reset = api(['resetSlug'=>$key,'tool'=>$mode,'zone'=>'Asia/Shanghai']);
+    expect(($reset['input']['tool'] ?? null)===$mode, "Reset $mode");
+    [, $search] = request('/api/search?q='.rawurlencode($label));
+    expect((json_decode($search,true)[0]['path'] ?? '') === $path, "Search $mode");
+}
+[, $html] = request('/calculators/business-days?calc=anniversary');
+expect(str_contains($html,'<h1>Business Days Calculator</h1>'), 'Unrelated mode selected on wrong tool');
 foreach ($pages as $key=>$page) {
     if (!isset($page['calculator']) || $key === 'timezone-converter') continue;
     $reset = api(['resetSlug'=>$key,'zone'=>'Asia/Shanghai']);

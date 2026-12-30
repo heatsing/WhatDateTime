@@ -134,7 +134,7 @@ final class Tools
 
     private static function integer(mixed $raw, int $min, int $max): int
     {
-        if (!is_scalar($raw) || !preg_match('/^[0-9]+$/D', (string)$raw) || (int)$raw < $min || (int)$raw > $max) {
+        if (!is_scalar($raw) || is_bool($raw) || !preg_match('/^[0-9]+$/D', (string)$raw) || (int)$raw < $min || (int)$raw > $max) {
             throw new InvalidArgumentException("Enter a whole number from $min to $max.");
         }
         return (int)$raw;
@@ -179,11 +179,76 @@ final class Tools
         return $defaults;
     }
 
+    private static function weekNumber(DateTimeImmutable $date): array
+    {
+        $monday = $date->modify('monday this week');
+        $sunday = $monday->modify('+6 days');
+        // The first and last ISO weeks can cross calendar years.
+        $week = $date->format('W');
+        $year = sprintf('%04d', (int)$date->format('o'));
+        $answer = "Week $week of $year";
+        $formula = $monday->format('D, M j, Y') . ' – ' . $sunday->format('D, M j, Y');
+        return ['answer' => $answer, 'formula' => $formula,
+            'copyText' => $date->format('F j, Y') . " falls in $answer ($formula).",
+            'table' => [['Selected date', $date->format('l, F j, Y')], ['ISO week date', "$year-W$week-" . $date->format('N')]],
+            'rules' => 'ISO weeks run from Monday to Sunday. Week 1 contains the first Thursday of the year.'];
+    }
+
+    private static function anniversary(DateTimeImmutable $event, DateTimeImmutable $asof): array
+    {
+        if ($event > $asof) throw new InvalidArgumentException('Choose an as-of date on or after the event date.');
+        $elapsed = (int)$asof->format('Y') - (int)$event->format('Y');
+        // Always shift the original event, so February 29 returns in later leap years.
+        $thisYear = Calculator::relative($event, $elapsed, 'year', 'future');
+        $years = $elapsed - (int)($asof < $thisYear);
+        $today = $elapsed > 0 && $thisYear == $asof;
+        $nextNumber = $today ? $years : $years + 1;
+        $next = (int)$event->format('Y') + $nextNumber <= 9999
+            ? Calculator::relative($event, $nextNumber, 'year', 'future') : null;
+        $answer = $years . ($years === 1 ? ' year' : ' years');
+        if ($next) {
+            $days = $asof->diff($next)->days;
+            $formula = $today ? 'The anniversary is today, ' . $next->format('F j, Y') . '.'
+                : 'The next anniversary is ' . $next->format('F j, Y') . ', ' . $days . ($days === 1 ? ' day away.' : ' days away.');
+        } else {
+            $formula = 'The next anniversary falls after year 9999.';
+        }
+        $range = $event->format('M j, Y') . ' – ' . $asof->format('M j, Y');
+        $result = ['answer' => $answer, 'formula' => $formula, 'copyText' => "$range ($answer). $formula",
+            'table' => [['Date range', $range], ['Total days elapsed', $event->diff($asof)->days],
+                ['Days until anniversary', $days ?? 'Outside supported range']]];
+        if ($event->format('m-d') === '02-29') $result['rules'] = 'February 29 anniversaries fall on February 28 in non-leap years.';
+        return $result;
+    }
+
+    private static function leapYear(int $year): array
+    {
+        $leap = checkdate(2, 29, $year);
+        $next = $year + 1;
+        while (!checkdate(2, 29, $next)) $next++;
+        $answer = $year . ($leap ? ' is a leap year' : ' is not a leap year');
+        $formula = match (true) {
+            $year % 400 === 0 => "$year is divisible by 400, so February has 29 days.",
+            $year % 100 === 0 => "$year is divisible by 100 but not by 400, so February has 28 days.",
+            $leap => "$year is divisible by 4 and is not a century year, so February has 29 days.",
+            default => "$year is not divisible by 4, so February has 28 days.",
+        };
+        return ['answer' => $answer, 'formula' => $formula,
+            'copyText' => "$answer. $formula The next leap year is $next.",
+            'table' => [['Days in February', $leap ? 29 : 28], ['Days in year', $leap ? 366 : 365], ['Next leap year', $next]],
+            'rules' => 'In the Gregorian calendar, every fourth year is a leap year. Century years must also be divisible by 400.'];
+    }
+
     public static function run(array $in): array
     {
         $tool = (string)($in['tool'] ?? 'relative');
         $zone = (string)($in['zone'] ?? 'UTC');
         Calculator::zone($zone);
+        if ($tool === 'week-number') return self::weekNumber(Calculator::calendar((string)($in['date'] ?? '')));
+        if ($tool === 'anniversary') return self::anniversary(
+            Calculator::calendar((string)($in['birth'] ?? '')), Calculator::calendar((string)($in['asof'] ?? ''))
+        );
+        if ($tool === 'leap-year') return self::leapYear(self::integer($in['year'] ?? '', 1, 9999));
         if ($tool === 'clock') {
             $now = new DateTimeImmutable('now', Calculator::zone($zone));
             $year = $now->format('Y');

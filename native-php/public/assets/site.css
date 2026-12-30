@@ -644,6 +644,13 @@ body {margin:0;color:var(--color--text);background:var(--color--background);font
 .nav-group summary{display:flex;gap:.45rem;align-items:center;list-style:none;padding:.5rem 0;cursor:pointer}
 .nav-group summary::-webkit-details-marker{display:none}
 .nav-group summary::after{content:"";border-inline:.25rem solid transparent;border-top:.32rem solid currentColor}
+.nav-link{display:flex;align-items:center;min-height:44px;font-size:.9375rem;text-decoration:none;color:var(--color--text)}
+.nav-link:hover,.nav-link[aria-current="page"]{color:var(--color--primary)}
+#main-menu .nav-group:first-child summary,.nav-link{font-weight:700}
+#main-menu .nav-group:first-child a{display:flex;align-items:center;min-height:48px;text-transform:uppercase;line-height:1.3;padding:.7rem .9rem}
+@media(min-width:801px){
+ #main-menu .nav-group:first-child ul{width:max-content;min-width:17.5rem;padding:.35rem}
+}
 .nav-group[open] summary::after{transform:rotate(180deg)}
 .nav-group summary:hover,.nav-group[open] summary,.wordmark:hover{color:var(--color--primary)}
 .nav-group ul,.search-panel{background:#fff;border:1px solid var(--color--border);border-radius:7px;box-shadow:0 7px 25px #10264b13;z-index:15}
@@ -670,7 +677,7 @@ body {margin:0;color:var(--color--text);background:var(--color--background);font
  .menu-toggle{display:grid;order:2;margin-left:0}
  #main-menu{display:none;position:absolute;top:100%;left:0;right:0;z-index:12;background:white;border-block:1px solid var(--color--border);padding:.45rem var(--gutter);box-shadow:0 12px 25px #10264b13;max-height:76vh;overflow:auto}
  #main-menu.open{display:block}
- .nav-group summary{justify-content:space-between;font-size:1rem}
+ .nav-group summary,.nav-link{justify-content:space-between;font-size:1rem}
  .nav-group ul{position:static;box-shadow:none;min-width:0;max-height:none;background:var(--color--background);overflow:visible}
  .footer-inner{gap:1rem}
  .footer-inner .wordmark{flex-basis:100%}

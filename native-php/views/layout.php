@@ -6,10 +6,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title><?= h($page['title']) ?></title>
 <meta name="description" content="<?=h($page['description'])?>">
-<meta name="robots" content="<?= $site->preview ? 'noindex,nofollow' : (($kind==='error' || $submission!==null) ? 'noindex,follow' : 'index,follow,max-image-preview:large') ?>">
+<meta name="robots" content="<?= $site->preview ? 'noindex,nofollow' : (($kind==='error' || $submission!==null || !empty($page['isMode'])) ? 'noindex,follow' : 'index,follow,max-image-preview:large') ?>">
 <?php if ($kind!=='error'): ?>
 <link rel="canonical" href="<?=h($canonical)?>">
-<link rel="amphtml" href="<?=h($canonical)?>?amp=1">
+<?php if (empty($page['isMode'])): ?><link rel="amphtml" href="<?=h($canonical)?>?amp=1"><?php endif; ?>
 <?php $preview = $site->preview; require __DIR__.'/metadata.php'; ?>
 <script type="application/ld+json"><?=jsonForPage(pageSchema($page,$canonical,$crumbs))?></script>
 <?php endif; ?>

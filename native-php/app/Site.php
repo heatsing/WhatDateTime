@@ -9,6 +9,50 @@ final class Site
 {
     public const DOMAIN = 'https://whatdatetime.com';
     public const API = '/api/calculate';
+    // Each mode shares the canonical URL of a related tool.
+    private const MODES = [
+        'week-number'=>[
+            'slug'=>'calculators/day-of-week',
+            'h1'=>'Week Number Calculator',
+            'intro'=>'Choose a date to find its ISO week number, week-year and Monday to Sunday date range.',
+            'guide'=>'<h2>Which week is January 1 in?</h2><p>ISO weeks start on Monday. Week 1 contains the first Thursday of the year. For example, January 1, 2021 fell on a Friday in week 53 of 2020. Week 1 of 2021 began on January 4.</p>',
+        ],
+        'anniversary'=>[
+            'slug'=>'calculators/age-calculator',
+            'h1'=>'Anniversary Calculator',
+            'intro'=>'Enter the original event date and a date to count up to. See how many years have passed and how many days are left until your anniversary.',
+            'guide'=>'<h2>How anniversaries are counted</h2><p>The first anniversary is one year after the event. If the date you choose is an anniversary, the countdown shows zero days. For a February 29 event, this calculator uses February 28 in years without a leap day.</p>',
+        ],
+        'leap-year'=>[
+            'slug'=>'calculators/weeks-in-year',
+            'h1'=>'Leap Year Calculator',
+            'intro'=>'Enter a year to check whether February has 29 days and find the next leap year.',
+            'guide'=>'<h2>Why was 2000 a leap year but 1900 was not?</h2><p>Under the Gregorian calendar, a year divisible by 4 is a leap year unless it is also divisible by 100. Century years must be divisible by 400. That gives 2000 an extra day, while 1900 and 2100 have 365 days each.</p>',
+        ],
+    ];
+    public static function calculatorLinks(): array
+    {
+        $links = [
+            '/calculators/age-calculator'=>'Age Calculator',
+            '/calculators/business-days'=>'Business Days Calculator',
+        ];
+        foreach (self::MODES as $tool=>$mode) {
+            $links['/'.$mode['slug'].'?calc='.$tool] = $mode['h1'];
+        }
+        return $links;
+    }
+    public static function calculatorMode(array $page, string $tool): array
+    {
+        $mode = self::MODES[$tool] ?? null;
+        if (!$mode || $mode['slug'] !== $page['slug']) return $page;
+        return [
+            'kind'=>'calculator', 'calculator'=>$tool, 'isMode'=>true, 'slug'=>$mode['slug'],
+            'h1'=>$mode['h1'], 'title'=>$mode['h1'].' | WhatDateTime',
+            'intro'=>$mode['intro'], 'description'=>$mode['intro'],
+            'guide'=>'<section class="wdt-tool-guide">'.$mode['guide'].'</section>',
+            'faq'=>[], 'related'=>['/'.$page['slug']=>$page['h1']]+($page['related'] ?? []),
+        ];
+    }
     public const QUICK = [
         '30-days-from-today'=>[30,'day','future','30 days from today'],
         '90-days-from-today'=>[90,'day','future','90 days from today'],
@@ -94,6 +138,7 @@ final class Site
         if (isset($in['resetSlug'])) {
             $page=$this->pages[$in['resetSlug']]??null;
             if (empty($page['calculator'])) throw new InvalidArgumentException('Unknown calculator.');
+            $page=self::calculatorMode($page,(string)($in['tool']??''));
             $in=Tools::defaults($page,(string)($in['zone']??'UTC'));
         }
         $tool=$in['tool']??'';
@@ -107,7 +152,7 @@ final class Site
             $result=Tools::run($in);
             return ['result'=>$result,'homepage'=>!empty($in['home'])?$this->dashboard($result):null];
         }
-        if (!in_array($tool,array_column($this->pages,'calculator'),true)) throw new InvalidArgumentException('Choose a calculator.');
+        if (!isset(self::MODES[$tool]) && !in_array($tool,array_column($this->pages,'calculator'),true)) throw new InvalidArgumentException('Choose a calculator.');
         $result=Tools::run($in);
         if ($tool==='timezone') return ['result'=>$result];
         [$html,$details]=View::parts($result);
@@ -125,6 +170,9 @@ final class Site
         }
         if ($result=\Legacy::target(str_replace(' ','-',$q))) return [['label'=>ucfirst($q),'path'=>$result]];
         $out=[];
+        foreach (self::calculatorLinks() as $path=>$label) {
+            if (str_contains($path,'?calc=') && str_contains(strtolower($label),$q)) $out[]=compact('label','path');
+        }
         foreach ($this->pages as $p) {
             $key=strtolower($p['h1'].' '.str_replace(['-','/'],' ',$p['slug']));
             if (str_contains($key,$q)) $out[]=['label'=>$p['h1'],'path'=>'/'.$p['slug']];

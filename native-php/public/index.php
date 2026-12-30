@@ -68,8 +68,9 @@ if (($_GET['amp']??null)==='1' && $page['kind']!=='error') {
 }
 $input=null;
 if ($page['kind']==='calculator') {
+    if (is_string($_GET['calc']??null)) $page=Site::calculatorMode($page,$_GET['calc']);
     if ($method==='POST') $input=$_POST;
     elseif (($_GET['calculate']??null)==='1') $input=$_GET;
 }
-if (!$site->preview && $input!==null) header('X-Robots-Tag: noindex, follow');
+if (!$site->preview && ($input!==null || !empty($page['isMode']))) header('X-Robots-Tag: noindex, follow');
 echo renderPage($site,$page,$input);

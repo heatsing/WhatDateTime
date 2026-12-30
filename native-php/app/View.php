@@ -164,6 +164,7 @@ final class View
         foreach ($cities as $city) $zones[$city['zone']] ??= $city['name'] . ' — ' . $city['zone'];
         if (!isset($zones[$in['zone']])) $zones[$in['zone']] = $in['zone'];
         $tool = $in['tool'];
+        $dateOnly = in_array($tool, ['week-number', 'anniversary', 'leap-year'], true);
         $dateDifference = $tool === 'difference' && isset($in['includeTime']);
         $html = '<form data-calculator method="post"><input type="hidden" name="wdt_action" value="calculate"><input type="hidden" name="tool" value="' . self::e($tool) . '"><input type="hidden" name="mode" value="' . self::e($in['mode']) . '"><div class="inputs">';
         if (in_array($tool, ['relative', 'date', 'business-days', 'weeks-and-days-ago'], true)) {
@@ -193,18 +194,20 @@ final class View
             $html .= self::input('start', 'Start', strlen($in['start']) === 10 ? 'date' : 'datetime-local', $in['start']) . self::input('end', 'End', strlen($in['end']) === 10 ? 'date' : 'datetime-local', $in['end']);
         } elseif ($tool === 'age') {
             $html .= self::input('birth', 'Birth date', 'date', $in['birth']) . self::input('asof', 'Calculate age on', 'date', $in['asof']);
-        } elseif (in_array($tool, ['day-of-week', 'half-birthday'], true)) {
+        } elseif ($tool === 'anniversary') {
+            $html .= self::input('birth', 'Event date', 'date', $in['birth']) . self::input('asof', 'As of', 'date', $in['asof']);
+        } elseif (in_array($tool, ['day-of-week', 'half-birthday', 'week-number'], true)) {
             $html .= self::input('date', 'Date', 'date', $in['date']);
         } else {
             $html .= self::input('year', 'Year', 'number', $in['year'], 'min="1" max="9999" step="1"');
-            if ($tool !== 'weeks-in-year') $html .= self::select('month', 'Month', array_combine(range(1, 12), ['January','February','March','April','May','June','July','August','September','October','November','December']), $in['month']);
+            if (!in_array($tool, ['weeks-in-year', 'leap-year'], true)) $html .= self::select('month', 'Month', array_combine(range(1, 12), ['January','February','March','April','May','June','July','August','September','October','November','December']), $in['month']);
         }
-        if ($tool !== 'timezone') $html .= self::select('zone', 'Time zone', $zones, $in['zone']);
-        else $html .= '<input type="hidden" name="zone" value="' . self::e($in['fromZone']) . '">';
+        if ($tool === 'timezone') $html .= '<input type="hidden" name="zone" value="' . self::e($in['fromZone']) . '">';
+        elseif (!$dateOnly) $html .= self::select('zone', 'Time zone', $zones, $in['zone']);
         if (in_array($tool, ['relative', 'date', 'business-days', 'timezone', 'countdown', 'difference', 'weeks-and-days-ago'], true)) $html .= self::select('occurrence', $dateDifference ? 'Start repeated hour (DST)' : 'Repeated hour (DST)', ['earlier' => 'Earlier occurrence', 'later' => 'Later occurrence'], $in['occurrence']);
         if ($tool === 'difference') $html .= self::select('endOccurrence', 'End repeated hour (DST)', ['earlier' => 'Earlier occurrence', 'later' => 'Later occurrence'], $in['endOccurrence'] ?? 'earlier');
         if ($dateDifference) $html .= '</div></fieldset>';
-        $html .= '</div><div class="actions"><button type="submit">' . ($tool === 'countdown' ? 'Start countdown' : 'Calculate') . '</button><button type="button" class="secondary" data-reset>Reset to current time</button><button type="button" class="secondary" data-copy>Copy result</button>';
+        $html .= '</div><div class="actions"><button type="submit">' . ($tool === 'countdown' ? 'Start countdown' : 'Calculate') . '</button><button type="button" class="secondary" data-reset>' . ($dateOnly ? 'Reset' : 'Reset to current time') . '</button><button type="button" class="secondary" data-copy>Copy result</button>';
         if ($tool === 'timezone') $html .= '<button type="button" class="secondary" data-nine-am>Today at 9 AM</button>';
         if ($tool === 'countdown') $html .= '<button type="button" class="secondary" data-save>Save target</button><button type="button" class="secondary" data-share>Copy share link</button><button type="button" class="secondary" data-clear>Clear and reset</button>';
         return $html . '</div><p data-error role="alert"></p><p data-status role="status" class="muted"></p></form>';

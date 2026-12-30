@@ -56,6 +56,7 @@ app/Legacy.php 与 data/legacy.json 覆盖 10,154 个已核对的旧地址。按
 
 ~~~sh
 php tests/calculations.php
+php tests/calendar-modes.php
 php tests/pairs.php
 php tests/legacy.php
 php tests/site.php
@@ -68,3 +69,15 @@ php tests/site.php
 普通页面与 AMP 页面共用 views/metadata.php 的规范分享链接、1200 × 630 分享图、应用图标和 Google Fonts 样式。服务器使用正式环境时启用 Google Fonts，字体加载失败时使用自托管字体。AMP 保持独立文档，普通页面通过 rel="amphtml" 关联。
 
 PWA 的静态清单位于 public/manifest.webmanifest，Service Worker 只由正式环境的普通页面注册。发布时保留 public/.htaccess 中的清单 MIME 类型和缓存规则。更新离线页应同时递增 public/sw.js 的缓存版本。断网时可使用本地世界时钟，完整计算需要联网。HTTP/3 由提供 HTTPS 的主机或 CDN 处理。
+
+## 计算器与时区导航
+
+顶部 CALCULATORS 下拉包含年龄、工作日、ISO 周数、纪念日和闰年计算。TIME ZONES 直达 /timezone-converter。普通版与 AMP 共用 app/Site.php 中的菜单链接。
+
+后三个计算器通过现有地址的 calc 参数打开，使用对应页面的规范网址。独立模式和计算结果均标记 noindex，不进入站点地图。
+
+| 工具 | 入口 | 核对示例 |
+| --- | --- | --- |
+| Week Number Calculator | /calculators/day-of-week?calc=week-number | 2021-01-01 属于 2020 年第 53 周 |
+| Anniversary Calculator | /calculators/age-calculator?calc=anniversary | 2 月 29 日的纪念日在平年按 2 月 28 日计算 |
+| Leap Year Calculator | /calculators/weeks-in-year?calc=leap-year | 1900 年为平年，2000 年为闰年 |
