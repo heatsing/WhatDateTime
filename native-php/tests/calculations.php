@@ -281,6 +281,18 @@ check('edge','half birthday leap clamp', static fn()=>same(
     runTool('half-birthday', ['date'=>'2027-08-31'])['result']['local'],'2028-02-29T00:00','August 31 plus six months'
 ));
 check('edge','negative age rejected', static fn()=>rejects(static fn()=>runTool('age',['birth'=>'2000-01-02','asof'=>'2000-01-01'])));
+foreach ([
+    ['2024-02-28','2024-02-28',0,'0 weeks','0','0','0'],
+    ['2024-02-28','2024-03-07',8,'1 week and 1 day','192','11,520','691,200'],
+    ['2026-03-08','2026-03-09',1,'0 weeks and 1 day','24','1,440','86,400'],
+    ['2026-03-08','2026-03-15',7,'1 week','168','10,080','604,800'],
+    ['2000-01-01','2025-01-01',9132,'1,304 weeks and 4 days','219,168','13,150,080','789,004,800'],
+] as [$birth,$asof,$days,$weeks,$hours,$minutes,$seconds]) {
+    check('age', "$birth to $asof", static function () use ($birth,$asof,$days,$weeks,$hours,$minutes,$seconds) {
+        $age = runTool('age', ['birth'=>$birth, 'asof'=>$asof, 'zone'=>NY]);
+        same(array_column($age['table'],1), [$days,$weeks,$hours,$minutes,$seconds], 'age conversions');
+    });
+}
 check('edge','form escapes user text', static function () use ($cities) {
     $input = Tools::defaults(['kind'=>'calculator','calculator'=>'countdown']);
     $input['name'] = '"><script>unexpected()</script>';

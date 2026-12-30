@@ -380,9 +380,21 @@ final class Tools
             $asof = Calculator::calendar((string)($in['asof'] ?? ''));
             if ($birth > $asof) throw new InvalidArgumentException('The birth date must not be after the as-of date.');
             $age = $birth->diff($asof);
-            $answer = "$age->y years, $age->m months, $age->d days";
+            $count = static fn(int $n, string $unit): string => number_format($n) . ' ' . $unit . ($n === 1 ? '' : 's');
+            $answer = implode(', ', [$count($age->y, 'year'), $count($age->m, 'month'), $count($age->d, 'day')]);
             $formula = $birth->format('F j, Y') . ' → ' . $asof->format('F j, Y') . ": $answer.";
-            return ['answer' => $answer, 'formula' => $formula, 'copyText' => $formula, 'table' => [['Total calendar days', $age->days]]];
+            $days = $age->days;
+            $weeks = $count(intdiv($days, 7), 'week');
+            if ($days % 7) $weeks .= ' and ' . $count($days % 7, 'day');
+            return ['answer' => $answer, 'formula' => $formula, 'copyText' => $formula,
+                'table' => [
+                    ['Total calendar days', $days],
+                    ['Weeks and days', $weeks],
+                    ['Total hours', number_format($days * 24)],
+                    ['Total minutes', number_format($days * 1440)],
+                    ['Total seconds', number_format($days * 86400)],
+                ],
+                'rules' => 'Hours, minutes, and seconds use 24 hours per calendar day. The calculation uses dates only.'];
         }
         if (in_array($tool, ['day-of-week', 'half-birthday'], true)) {
             $date = Calculator::calendar((string)($in['date'] ?? ''));
