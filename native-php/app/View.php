@@ -19,14 +19,22 @@ final class View
         $value = '<div class="clock-value" data-clock>' . self::e($state['answer']) . '</div>'
                . '<p data-clock-date>' . self::e($result['date']) . '</p>';
         $offset = 'UTC' . $result['offset'];
+        $cityClock = isset($state['city']);
         $display = $home
             ? '<p data-clock-zone>' . self::e($zones[$result['zone']] . ' · ' . $offset) . '</p>' . $value
             : $value . '<p data-clock-zone>' . self::e($result['zone'] . ' (' . $offset . ')') . '</p>';
-        $html = '<section class="panel" data-clock-root data-endpoint="' . self::e($endpoint) . '"'
+        if ($cityClock) {
+            $display = '<p data-clock-zone>' . self::e($result['abbreviation'] . ' · ' . $offset) . '</p>' . $value;
+        }
+        $html = '<section class="' . ($cityClock ? 'city-clock' : 'panel') . '" data-clock-root data-endpoint="' . self::e($endpoint) . '"'
               . ' data-fixed="' . ($fixed ? 'true' : 'false') . '"' . ($home ? ' data-home-clock' : '') . '>'
+              . ($cityClock ? '<div class="city-face">' : '')
               . '<div class="clock-layout"><div>' . $display . '</div>'
               . '<svg class="analog-clock" viewBox="0 0 220 220" aria-hidden="true">'
               . '<circle cx="110" cy="110" r="104" fill="white" stroke="#536b8d" stroke-width="2"/>';
+        if ($cityClock) {
+            $html .= '<circle cx="110" cy="110" r="97" fill="none" stroke="#7295aa" pathLength="60" stroke-dasharray=".10 .90" stroke-width="4"/>';
+        }
         for ($number = 1; $number <= 12; $number++) {
             $angle = $number * M_PI / 6;
             $html .= '<text x="' . (110 + 84 * sin($angle)) . '" y="' . (115 - 84 * cos($angle)) . '" text-anchor="middle" fill="#10264b" font-size="15">' . $number . '</text>';
@@ -35,7 +43,7 @@ final class View
         $html .= '<circle cx="110" cy="110" r="4" fill="#b42318"/></svg></div><div class="actions">';
         if (!$fixed) $html .= self::select('clock-zone', 'Location / time zone', $zones, $result['zone']);
         $html .= '<button type="button" class="secondary" data-clock-format aria-label="Use 24-hour format">'
-               . ($home ? 'Use 24h' : 'Use 24-hour format') . '</button>'
+               . ($home || $cityClock ? 'Use 24h' : 'Use 24-hour format') . '</button>'
                . '<button type="button" class="secondary" data-clock-copy aria-label="Copy time">'
                . ($home ? 'Copy' : 'Copy time') . '</button></div>';
         if ($home) {
@@ -46,32 +54,38 @@ final class View
         }
         $html .= '<p data-clock-status role="status" class="muted">Reference zone shown above. The clock synchronizes after loading.</p>'
                . '<script type="application/json" data-clock-state>' . json_encode($state, JSON_HEX_TAG | JSON_HEX_AMP | JSON_THROW_ON_ERROR) . '</script>';
-        if ($fixed) $html .= '<div data-clock-facts>' . self::table($state['facts'], ['Time-zone fact', 'Value']) . '</div>';
-        if (isset($state['city'])) $html .= '<div data-city-details>' . self::cityDetails($state) . '</div>';
+        if ($cityClock) $html .= '</div><div data-city-details>' . self::cityDetails($state) . '</div>';
+        if ($fixed) $html .= self::cityFacts($state);
         return $html . '</section>';
+    }
+    public static function cityFacts(array $state): string
+    {
+        return '<section data-clock-facts><h2>Time zone and clock changes</h2>'
+            . self::table($state['facts'], ['Time-zone fact', 'Value']) . '</section>';
     }
     public static function cityDetails(array $state): string
     {
-        $html = '<h2>Compare current city times</h2><div class="paired-clocks">';
+        $source = $state['city'];
+        $html = '<section class="city-comparison"><h2>Compare current city times</h2><div class="city-times">';
         foreach ($state['comparisons'] as $city) {
             $moment = $city['result'];
             $html .= '<div data-comparison-clock data-offset="' . self::e($moment['offsetMinutes']) . '"><a href="/time/' . self::e($city['slug']) . '">' . self::e($city['name']) . '</a>'
                 . '<p data-comparison-time>' . self::e($moment['time']) . '</p><p data-comparison-date>' . self::e($moment['date']) . '</p>'
-                . '<p>' . self::e($city['difference']) . '</p><p>' . self::e($moment['zone'] . ' (UTC' . $moment['offset'] . ')') . '</p></div>';
+                . '<p class="city-gap">' . self::e($city['difference']) . '</p>'
+                . '<p class="city-zone">' . self::e($moment['abbreviation'] . ' · UTC' . $moment['offset']) . '</p>'
+                . '<a class="city-convert" href="/timezone-converter#' . $source['slug'] . '-to-' . $city['slug'] . '">'
+                . self::e($source['name'] . ' to ' . $city['name']) . ' <span aria-hidden="true">→</span></a></div>';
         }
-        return $html . '</div>' . self::cityOffice($state);
+        return $html . '</div></section>' . self::cityOffice($state);
     }
     public static function cityOffice(array $state): string
     {
         $source = $state['city'];
-        $links = [];
-        foreach ($state['comparisons'] as $city) {
-            $links['/timezone-converter#'.$source['slug'].'-to-'.$city['slug']] = $source['name'].' to '.$city['name'];
-        }
-        $links['/timezone-converter#from='.$source['slug']] = 'Convert from '.$source['name'];
-        return '<h2>9 AM–5 PM in ' . self::e($source['name']) . '</h2><p>Wall-clock conversions for ' . self::e($state['result']['date']) . '. This does not imply that today is a working day.</p>'
+        $city = self::e($source['name']);
+        return '<section class="city-office"><h2>9 AM–5 PM in ' . $city . '</h2>'
+            . '<p>Local times for ' . self::e($state['result']['date']) . ' in ' . $city . '.</p>'
             . self::table($state['office'], ['City', '9 AM source time', '5 PM source time'])
-            . '<section class="wdt-directory"><h2>Convert '.self::e($source['name']).' time</h2>'.listLinks($links).'</section>';
+            . '<a class="city-convert" href="/timezone-converter#from=' . $source['slug'] . '">Convert from ' . $city . ' <span aria-hidden="true">→</span></a></section>';
     }
     public static function table(array $rows, array $head = ['Input', 'Result']): string
     {

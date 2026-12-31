@@ -149,6 +149,7 @@ foreach ($expected as $path) {
         expect(str_contains($html,'class="footer-inner"') && str_contains($html,'class="footer-brand"') &&
             !str_contains($html,'>All tools</a>') && !str_contains($html,'Date calculators and world clocks'), "$url simplified footer");
         expect(!str_contains($html,'/countdown"') && !str_contains($html,'Popular Countdowns'), "$url no retired countdown");
+        expect(!str_contains($html,'<h2>Related tools</h2>'), "$url no standalone related tools");
         preg_match('~<main\b[^>]*>(.*)</main>\s*<footer class="site-footer">~s', $html, $matches);
         $main = $matches[1] ?? '';
         expect(substr_count($html,'class="home-directory"')===1 && substr_count($main,'id="all-tools"')===1, "$url one tool directory");
@@ -174,6 +175,11 @@ foreach ($expected as $path) {
         }
         if ($path==='/countries' || in_array(substr($path,1),$regions,true)) {
             expect(str_contains($html,'id="ct-list"') && str_contains($html,'class="ct-regions"'), "$url country and region directory");
+            if ($path==='/europe') {
+                expect(str_contains($html,'53 countries and territories') && str_contains($html,'>Cyprus</strong>'), "$url Europe coverage");
+                expect(str_contains($html,'>Barcelona</strong>') && str_contains($html,'>Saint Petersburg</strong>'), "$url regional clocks");
+            }
+            expect(str_contains($html,'<dialog class="ct-detail"')===!$amp, "$url live directory only");
             if ($path==='/countries') expect(str_contains($html,'247 countries and territories'), "$url country count");
             else foreach ($cities as $city) if ($path==='/'.$city['region']) {
                 expect(str_contains($html,'href="/time/'.$city['slug'].'"'), "$url missing ".$city['name']);

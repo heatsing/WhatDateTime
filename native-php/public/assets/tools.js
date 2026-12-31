@@ -40,7 +40,7 @@
       const option = Array.from(select?.options ?? []).find(entry => entry.value === state.result.zone);
       root.querySelector('[data-clock-zone]').textContent = home
         ? `${option?.label || state.result.zone} · UTC${state.result.offset}`
-        : `${state.result.zone} (UTC${state.result.offset})`;
+        : state.city ? `${state.result.abbreviation} · UTC${state.result.offset}` : `${state.result.zone} (UTC${state.result.offset})`;
       const angles = { hour: date.getUTCHours() % 12 * 30 + date.getUTCMinutes() / 2, minute: date.getUTCMinutes() * 6 + date.getUTCSeconds() / 10, second: date.getUTCSeconds() * 6 };
       for (const [name, angle] of Object.entries(angles)) root.querySelector(`[data-hand="${name}"]`).setAttribute('transform', `rotate(${angle} 110 110)`);
       for (const city of root.querySelectorAll('[data-comparison-clock]')) {
@@ -74,7 +74,7 @@
         status.dataset.state = 'ready'; status.textContent = 'Clock synchronized in the selected time zone.';
       } catch { if (requestVersion === version) { status.dataset.state = 'error'; status.textContent = 'Could not synchronize. The clock is continuing from its last server reference.'; } }
     };
-    root.querySelector('[data-clock-format]').addEventListener('click', event => { hour12 = !hour12; const hours = hour12 ? '24' : '12'; event.currentTarget.textContent = home ? `Use ${hours}h` : `Use ${hours}-hour format`; event.currentTarget.setAttribute('aria-label', `Use ${hours}-hour format`); tick(); });
+    root.querySelector('[data-clock-format]').addEventListener('click', event => { hour12 = !hour12; const hours = hour12 ? '24' : '12'; event.currentTarget.textContent = home || state.city ? `Use ${hours}h` : `Use ${hours}-hour format`; event.currentTarget.setAttribute('aria-label', `Use ${hours}-hour format`); tick(); });
     root.querySelector('[data-clock-copy]').addEventListener('click', async () => {
       try { await navigator.clipboard.writeText(`${clock.textContent}, ${root.querySelector('[data-clock-date]').textContent} (${state.result.zone})`); status.dataset.state = 'notice'; status.textContent = 'Time copied.'; track('calculator_copy', 'clock'); }
       catch { status.dataset.state = 'error'; status.textContent = 'Select the displayed time to copy it.'; }

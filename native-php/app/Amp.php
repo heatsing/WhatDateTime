@@ -97,7 +97,7 @@ h2{font-size:25px;margin:1.25em 0 .45em}
 h3{font-size:20px}
 p{margin:.5em 0 1em}
 .intro,.note,small{color:#4d6790}
-<?php if ($isTool || $slug === '' || $slug === 'calendar' || $utility): ?>
+<?php if ($isTool || $slug === '' || $slug === 'calendar' || $utility || isset($page['city'])): ?>
 main>h1,main>.intro{text-align:center;text-wrap:balance}
 <?php endif; ?>
 <?php if ($isTool): ?>
@@ -152,12 +152,7 @@ details{border-bottom:1px solid #d3e1f1;padding:14px 0}
 summary{cursor:pointer;font-weight:600}
 table{border-collapse:collapse;width:100%;font-size:16px;table-layout:fixed}
 td,th{padding:8px;text-align:left;border-bottom:1px solid #d3e1f1}
-<?php if (isset($page['city'])): ?>
-.table-scroll{max-width:100%;overflow-x:auto}
-.table-scroll table{min-width:25rem;table-layout:auto}
-.wdt-directory ul{padding-inline-start:1.3rem}
-.wdt-directory a{display:inline-block;padding-block:.35rem}
-<?php endif; ?>
+
 /* Native AMP details can be open together. Stack their lists in document order. */
 @media(min-width:1025px){
  nav:has(details[open]~details[open]){display:grid;grid-template-columns:minmax(0,1fr);gap:0;padding-block:6px}
@@ -190,6 +185,7 @@ td,th{padding:8px;text-align:left;border-bottom:1px solid #d3e1f1}
  .cities small{display:inline;margin-left:6px}
  input[type=date],input[type=time]{padding-inline:5px}
 }
+<?php if (isset($page['city'])) readfile(__DIR__.'/../public/assets/city-clock.css'); ?>
 <?php if ($slug === '') readfile(__DIR__.'/../public/assets/home.css'); ?>
 <?php if (isset($page['widget'])) readfile(__DIR__.'/../public/assets/widget-guide.css'); ?>
 <?php if ($utility && $slug !== 'online-timer' && !isset($page['widget'])) readfile(__DIR__.'/../public/assets/'.$utility.'.css'); ?>
@@ -276,15 +272,10 @@ td,th{padding:8px;text-align:left;border-bottom:1px solid #d3e1f1}
         $source = $state['city'];
         $instant = Calculator::instant($state['result']['instant']);
         $here = $instant->setTimezone(new DateTimeZone($source['zone']));
-        $html = self::clock($here, '/time/'.$source['slug'], $source['name'])
-            . '<h2>Compare current city times</h2><p class="note">Local times at ' . $instant->format('H:i') . ' UTC on ' . $instant->format('j M Y') . '</p><div class="cities">';
-        foreach ($state['comparisons'] as $city) {
-            $local = $instant->setTimezone(new DateTimeZone($city['result']['zone']));
-            $html .= '<a href="/time/' . self::e($city['slug']) . '"><span>' . self::e($city['name']) . '<small>' . self::e($city['difference']) . '</small></span>'
-                . '<time datetime="' . $local->format('c') . '">' . $local->format('g:i A') . '<small>' . $local->format('D, M j') . '</small></time></a>';
-        }
         $region = $source['region'];
-        return $html . '</div>' . View::cityOffice($state) . '<h2>More city clocks</h2>'
+        return self::clock($here, '/time/'.$source['slug'], $source['name'])
+            . View::cityDetails($state) . View::cityFacts($state)
+            . '<h2>More city clocks</h2>'
             . self::tools([$region=>ucwords(str_replace('-', ' ', $region)), 'countries'=>'World Clock']);
     }
 

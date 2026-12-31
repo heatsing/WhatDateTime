@@ -96,15 +96,15 @@ final class Site
         $this->cities = self::load('cities');
         $this->bySlug = array_column($this->cities,null,'slug');
         foreach ($this->cities as $city) {
-            ['slug'=>$id,'name'=>$name,'country'=>$country,'zone'=>$zone] = $city;
+            ['slug'=>$id,'name'=>$name,'country'=>$country] = $city;
             $slug = "time/$id";
             $this->pages[$slug] = [
                 'kind'=>'hub','hubKind'=>'city','slug'=>$slug,'city'=>$id,'content'=>'',
                 'title'=>"Current Local Time in $name, $country | WhatDateTime",
                 'h1'=>"Current Time in $name, $country",
                 'description'=>"See the current time in $name, $country. Check the date, UTC offset, upcoming clock changes and local working hours.",
-                'intro'=>"Check $name's local time in $zone, UTC offset and clock-change schedule. Compare city clocks and convert 9 AM–5 PM working hours.",
-                'faq'=>[], 'related'=>$this->pages['countries']['related'],
+                'intro'=>"Compare {$name}’s local time and working hours with other cities.",
+                'faq'=>[],
             ];
         }
     }

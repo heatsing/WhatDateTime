@@ -44,6 +44,8 @@ $isDirectory = $kind==='hub' && !isset($page['city']);
 <?php elseif ($slug==='holidays'): ?>
 <link rel="stylesheet" href="/assets/holidays.css">
 <script defer src="/assets/holidays.js"></script>
+<?php elseif (isset($page['city'])): ?>
+<link rel="stylesheet" href="/assets/city-clock.css">
 <?php elseif ($isDirectory): ?>
 <link rel="stylesheet" href="/assets/countries.css">
 <script defer src="/assets/countries.js"></script>
@@ -64,7 +66,7 @@ $isDirectory = $kind==='hub' && !isset($page['city']);
 <?php require __DIR__.'/navigation.php'; ?>
 <main id="content" class="wdt-main">
 <?php if ($isHome): require __DIR__.'/home.php'; else: ?>
-<div class="wdt-page-heading<?= (in_array($kind,['calculator','calendar','utility'],true) || $isDirectory) ? ' centered-heading' : '' ?>">
+<div class="wdt-page-heading<?= in_array($kind,['calculator','calendar','utility','hub'],true) ? ' centered-heading' : '' ?>">
 <?php if ($crumbs): ?>
 <nav aria-label="Breadcrumb" class="breadcrumb">
 <?php foreach ($crumbs as $path=>$label): ?>
@@ -99,9 +101,7 @@ if ($kind==='calculator') {
 } elseif ($kind==='error') {
     echo listLinks(['/'=>'Home','/date-calculator'=>'Date Calculator','/timezone-converter'=>'Time Zone Converter','/countries'=>'World Clock']);
 }
-if ($kind!=='calculator' && !empty($page['related'])): ?>
-<section class="wdt-related related-tools"><h2>Related tools</h2><nav aria-label="Related tools"><?= listLinks($page['related']) ?></nav></section>
-<?php endif; if (empty($age->result)) echo $page['content']??''; endif; ?>
+if (empty($age->result)) echo $page['content']??''; endif; ?>
 <?php if ($page['faq'] && empty($age->result)): ?>
 <section class="wdt-faq"><h2>Frequently asked questions</h2>
 <?php foreach ($page['faq'] as $faq): ?>

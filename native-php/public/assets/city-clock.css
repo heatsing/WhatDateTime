@@ -1,0 +1,113 @@
+/* City pages use the same clock palette as the home page. */
+.city-face {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(9rem,28%);
+  align-items:center;
+  padding:clamp(1.3rem,2.4vw,2rem) clamp(1.5rem,4vw,4rem);
+  color:var(--wdt-instrument-reading);
+  background:var(--wdt-instrument-ink);
+  border-radius:.75rem;
+  box-shadow:0 10px 24px #102b3d16;
+}
+.wdt-main .city-face .clock-layout{display:contents}
+.city-face [data-clock-zone] {
+  display:flex;align-items:center;gap:.55rem;
+  margin:0 0 .5rem;
+  color:var(--wdt-instrument-secondary);
+  font:500 .95rem/1.4 var(--wdt-data-font);
+}
+.city-face [data-clock-zone]::before{content:"";width:.5rem;height:.5rem;background:var(--wdt-instrument-signal);border-radius:50%}
+.wdt-main .city-face .clock-value {
+  font:600 clamp(2rem,8.5cqi,5.75rem)/1.05 var(--font-family--display);
+  letter-spacing:-.015em;
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;
+}
+.city-face [data-clock-date]{padding-top:.4rem;color:var(--wdt-instrument-secondary);font-size:clamp(1rem,2.15vw,1.25rem);margin:0}
+.wdt-main .city-face .clock-layout .analog-clock {
+  width:min(100%,14.5rem);height:auto;aspect-ratio:1;
+  grid-column:2;grid-row:1/3;justify-self:center;margin:0;
+}
+.city-face .analog-clock circle:first-child{fill:#173b51;stroke:var(--wdt-instrument-line);stroke-width:1.5}
+.city-face .analog-clock text{fill:var(--wdt-instrument-secondary)}
+.city-face [data-hand]{stroke:var(--wdt-instrument-reading)}
+.city-face [data-hand=second]{stroke:var(--wdt-instrument-signal);stroke-width:1.5}
+.city-face .analog-clock circle:last-child{fill:var(--wdt-instrument-signal)}
+.city-face .actions{margin:.9rem 0 0;gap:.6rem;grid-column:1}
+.city-face .actions button{border:1px solid var(--wdt-instrument-line);color:inherit;background:#193c51;border-radius:.4rem;padding:.45rem 1rem;font-weight:600}
+.city-face .actions button:hover{background:#25516b}
+.city-face .actions button:focus-visible{outline-color:var(--wdt-instrument-signal)}
+.city-face [data-clock-status]{grid-column:1/-1;color:var(--wdt-instrument-secondary);margin:.5rem 0 0}
+.city-face [data-clock-status]:not([data-state]){display:none}
+.city-comparison h2,.city-office h2,[data-clock-facts] h2{margin:1.75rem 0 .8rem}
+.city-times {
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  background:#fff;
+  border:1px solid #d8e1ed;
+  border-radius:.65rem;
+}
+.city-times [data-comparison-clock]{display:flex;align-items:flex-start;flex-direction:column;min-width:0;padding:clamp(.95rem,1.5vw,1.6rem);overflow-wrap:anywhere}
+.city-times [data-comparison-clock]+[data-comparison-clock]{border-left:1px solid #d8e1ed}
+.city-times a:first-child{font-size:1.125rem;font-weight:650}
+.city-times a,.city-convert{text-decoration:none}
+.city-times a:hover,.city-convert:hover{text-decoration:underline}
+.city-times p{margin:0}
+.city-times [data-comparison-time] {
+  font-family:var(--font-family--display,"Source Sans 3",SourceSans,Arial,sans-serif);
+  font-weight:600;font-variant-numeric:tabular-nums;
+  font-size:clamp(1.38rem,2.35vw,2.25rem);line-height:1.2;margin:.35rem 0 .2rem;
+}
+.city-times [data-comparison-date],.city-zone,.city-office>p{color:#49637e;font-size:.9375rem}
+.city-times .city-gap{margin:.7rem 0 .1rem;font-weight:600}
+.city-times .city-zone{margin-bottom:.85rem}
+.city-convert{display:inline-block;font-weight:600;padding-top:.6rem}
+.city-times .city-convert{margin-top:auto;width:100%;border-top:1px solid #e4ebf4}
+.city-office>p{margin:-.35rem 0 .75rem}
+.city-office .table-scroll,[data-clock-facts] .table-scroll{border:1px solid #d8e1ed;background:white;border-radius:.6rem;overflow:auto}
+.city-office table,[data-clock-facts] table{width:100%;table-layout:auto;border-collapse:collapse;font-size:1rem}
+.city-office :is(th,td),[data-clock-facts] :is(th,td){border:0;text-align:left;padding:.6rem 1rem}
+.city-office th,[data-clock-facts] th{background:#edf5fc}
+.city-office tbody tr+tr,[data-clock-facts] tbody tr+tr{border-top:1px solid #e2e9f1}
+.city-office td:first-child,[data-clock-facts] td:first-child{font-weight:600}
+.wdt-clock .wdt-tool-guide p{max-width:none}
+.wdt-clock+.wdt-directory .tool-links{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:0}
+.wdt-clock+.wdt-directory .tool-links a{text-decoration:none}
+.wdt-clock+.wdt-directory .tool-links a:hover{text-decoration:underline}
+@media(max-width:1050px){
+  .city-times{grid-template-columns:minmax(0,1fr)}
+  .city-times [data-comparison-clock]+[data-comparison-clock]{border:0;border-top:1px solid #d8e1ed}
+  .city-times [data-comparison-time]{font-size:1.7rem}
+  .city-times [data-comparison-clock]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.15rem .6rem}
+  .city-times .city-gap,.city-times .city-zone,.city-times [data-comparison-time]{margin:0}
+  .city-times [data-comparison-time],.city-times .city-zone{text-align:right}
+  .city-times .city-convert{grid-column:1/-1;margin-top:.5rem}
+  .city-office :is(th,td),[data-clock-facts] :is(th,td){padding:.55rem .7rem}
+}
+@media(max-width:900px){
+  .city-office table,.city-office tbody,.city-office tr,.city-office td,
+  [data-clock-facts] table,[data-clock-facts] tbody,[data-clock-facts] tr,[data-clock-facts] td{display:block;min-width:0}
+  .city-office thead,[data-clock-facts] thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .city-office thead th,[data-clock-facts] thead th{display:block;padding:0}
+  .city-office tr,[data-clock-facts] tr{padding:.7rem .9rem}
+  .city-office td,[data-clock-facts] td{padding:0;overflow-wrap:anywhere}
+  .city-office td:first-child{font-size:1.125rem}
+  .city-office td+td::before{display:block;font-size:.875rem;color:#536b83;margin:.45rem 0 .1rem}
+  .city-office td:nth-child(2)::before{content:"9 AM source time"}
+  .city-office td:nth-child(3)::before{content:"5 PM source time"}
+  [data-clock-facts] td:first-child{color:#49637e;font-size:.9375rem}
+}
+@media(max-width:800px){
+  .wdt-clock+.wdt-directory .tool-links{grid-template-columns:minmax(0,1fr)}
+  .city-face{display:block;padding:1.3rem .7rem;text-align:center}
+  .city-face [data-clock-zone]{justify-content:center;font-size:.82rem}
+  .wdt-main .wdt-clock .city-face .clock-layout .analog-clock{display:none}
+  .wdt-main .wdt-clock .city-face .clock-value{font-size:clamp(1.3rem,16.3cqi,3.75rem)}
+  .city-face .actions{justify-content:center;gap:.45rem}
+  .wdt-main .city-face .actions button{flex:0 1 auto;padding-inline:clamp(.45rem,2.5vw,1rem)}
+  .city-times [data-comparison-clock]{display:flex}
+  .city-times .city-gap{margin-top:.35rem}
+  .city-times .city-zone{text-align:left}
+  .city-times .city-convert{margin-top:.6rem}
+  .city-times [data-comparison-time]{font-size:clamp(1.22rem,7vw,1.9rem)}
+  .city-comparison h2,.city-office h2,[data-clock-facts] h2{margin-top:1.4rem}
+}
