@@ -1,6 +1,7 @@
 <?php
 // Local server: php -S 127.0.0.1:8090 -t public router.php
 $asset=explode('?',$_SERVER['REQUEST_URI'],2)[0];
+if ($asset==='/favicon.ico') return false;
 if (in_array($asset, ['/sw.js','/offline.html','/manifest.webmanifest'],true)) {
     header('Cache-Control: no-cache');
     header('Content-Type: '.match($asset) {

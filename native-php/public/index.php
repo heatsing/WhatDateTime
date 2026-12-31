@@ -12,15 +12,28 @@ $method=$_SERVER['REQUEST_METHOD']??'GET';
 header('X-Content-Type-Options: nosniff');
 header('Referrer-Policy: strict-origin-when-cross-origin');
 header('Cache-Control: private, no-store');
+// The hosting layer normally handles this alias. Never return a preview on www.
+if (preg_match('~^www\.whatdatetime\.com(?::[0-9]+)?$~iD', $_SERVER['HTTP_HOST'] ?? '')) {
+    header('Location: '.Site::DOMAIN.'/'.ltrim($_SERVER['REQUEST_URI'] ?? '/','/'), true, $method==='POST'?308:301);
+    exit;
+}
 if ($site->preview) header('X-Robots-Tag: noindex, nofollow');
 if (!in_array($method,['GET','HEAD','POST'],true)) {
     header('Allow: GET, HEAD, POST'); http_response_code(405); exit;
 }
-if ($slug==='wp-admin') {
+if ($slug==='wp-admin' || ($slug==='' && Legacy::retiredHomeQuery($_GET))) {
     http_response_code(410);
     header('X-Robots-Tag: noindex');
     header('Content-Type: text/plain; charset=utf-8');
     echo 'Gone';
+    exit;
+}
+if (Legacy::sitemapAlias($slug) || ($slug==='sitemap.xml' && $path!=='/sitemap.xml')) {
+    header('Location: /sitemap.xml', true, 301);
+    exit;
+}
+if ($slug==='robots.txt' && $path!=='/robots.txt') {
+    header('Location: /robots.txt', true, 301);
     exit;
 }
 if ($target=Legacy::target($slug)) {
@@ -38,7 +51,14 @@ if ($slug==='robots.txt') {
 if ($slug==='sitemap.xml') {
     header('Content-Type: application/xml; charset=utf-8');
     echo '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">';
-    foreach ($site->canonicalPaths() as $url) echo '<url><loc>'.Site::DOMAIN.htmlspecialchars($url, ENT_XML1).'</loc></url>';
+    foreach ($site->canonicalPaths() as $url) {
+        echo '<url><loc>'.Site::DOMAIN.htmlspecialchars($url, ENT_XML1).'</loc>';
+        // Significant page revisions only. Never use the ticking clock or request time.
+        if (str_starts_with($url, '/time/') || in_array($url, ['/data-sources','/contact-and-corrections'], true)) {
+            echo '<lastmod>2026-12-31</lastmod>';
+        }
+        echo '</url>';
+    }
     echo '</urlset>';exit;
 }
 if ($slug==='api/calculate' || $slug==='api/search') {
@@ -72,6 +92,13 @@ if (!$page) {
 }
 header('Content-Type: text/html; charset=utf-8');
 if ($page['kind']==='calculator' && is_string($_GET['calc']??null)) $page=Site::calculatorMode($page,$_GET['calc']);
+if ($page['kind']==='calculator' && isset($_GET['calc']) && empty($page['isMode'])
+    && $method!=='POST' && ($_GET['calculate']??null)!=='1') {
+    $query = $_GET;
+    unset($query['calc']);
+    header('Location: /'.$slug.($query ? '?'.http_build_query($query, '', '&', PHP_QUERY_RFC3986) : ''), true, 301);
+    exit;
+}
 if (($_GET['amp']??null)==='1' && $page['kind']!=='error' && $method!=='POST' && ($_GET['calculate']??null)!=='1') {
     require_once dirname(__DIR__).'/app/Amp.php';
     echo Amp::render($page,$site->cities,Site::DOMAIN,$site->preview);exit;

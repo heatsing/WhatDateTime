@@ -115,22 +115,62 @@ final class Tools
     {
         $state = self::run(['tool' => 'clock', 'zone' => $city['zone']]);
         $instant = Calculator::instant($state['result']['instant']);
-        $date = substr($state['result']['local'], 0, 10);
-        $targets = array_values(array_filter($cities, fn($other) => $other['slug'] !== $city['slug']));
-        usort($targets, fn($a, $b) => ($b['priority'] ?? 0) <=> ($a['priority'] ?? 0));
-        $state['city'] = $city; $state['comparisons'] = []; $state['office'] = [];
-        $start = Calculator::wallTimes($date . 'T09:00', $city['zone'])[0] ?? null;
-        $end = Calculator::wallTimes($date . 'T17:00', $city['zone'])[0] ?? null;
-        foreach (array_slice($targets, 0, 3) as $target) {
-            $zone = Calculator::zone($target['zone']);
-            $state['comparisons'][] = ['name' => $target['name'], 'slug' => $target['slug'], 'result' => Calculator::display($instant->setTimezone($zone))];
-            $state['office'][] = [$target['name'], $start ? $start->setTimezone($zone)->format('g:i A — M j, Y T') : 'Skipped local starting time', $end ? $end->setTimezone($zone)->format('g:i A — M j, Y T') : 'Skipped local ending time'];
-        }
-        $throughYear = (int)substr($date, 0, 4) + 1;
+        $state += self::cityComparisons($city, $cities, $instant);
+        $throughYear = (int)substr($state['result']['local'], 0, 4) + 1;
         $until = Calculator::calendar($throughYear . '-12-31')->getTimestamp() + 86400;
         $changes = ZoneRules::clockRows(Calculator::zone($city['zone']), $instant->getTimestamp(), $until);
         $next = $changes[1] ?? null;
         $state['facts'][] = ['Next clock change', $next ? gmdate('Y-m-d H:i', $next['ts']) . ' UTC; new offset ' . $next['offset'] / 3600 . ' hours' : 'No transition listed through ' . $throughYear];
+        return $state;
+    }
+
+    /** Two nearby clocks and one international reference, each at a different current offset. */
+    public static function cityComparisons(array $city, array $cities, DateTimeImmutable $instant): array
+    {
+        static $points;
+        $points ??= json_decode(file_get_contents(__DIR__.'/../data/map-points.json'), true, 8, JSON_THROW_ON_ERROR);
+        $local = $instant->setTimezone(Calculator::zone($city['zone']));
+        $date = $local->format('Y-m-d');
+        $all = array_column($cities, null, 'slug');
+        $reference = match ($city['region']) {
+            'europe', 'africa' => 'new-york',
+            'oceania' => 'tokyo',
+            default => 'london',
+        };
+        [$lat, $lon] = array_map('deg2rad', $points[$city['slug']]);
+        $distance = [];
+        foreach ($all as $id => $place) {
+            if ($place['zone'] === $city['zone'] || $id === $reference) continue;
+            [$y, $x] = array_map('deg2rad', $points[$id]);
+            // Haversine distance ordering also works across the date line.
+            $distance[$id] = sin(($y - $lat) / 2) ** 2 + cos($lat) * cos($y) * sin(($x - $lon) / 2) ** 2;
+        }
+        asort($distance);
+        $used = [$local->getOffset() => true];
+        $referenceOffset = Calculator::zone($all[$reference]['zone'])->getOffset($instant);
+        $used[$referenceOffset] = true;
+        $targets = [];
+        foreach ($distance as $id => $_) {
+            $offset = Calculator::zone($all[$id]['zone'])->getOffset($instant);
+            if (isset($used[$offset])) continue;
+            $used[$offset] = true;
+            $targets[] = $all[$id];
+            if (count($targets) === 2) break;
+        }
+        $targets[] = $all[$reference];
+        $state = ['city'=>$city, 'comparisons'=>[], 'office'=>[]];
+        $start = Calculator::wallTimes($date . 'T09:00', $city['zone'])[0] ?? null;
+        $end = Calculator::wallTimes($date . 'T17:00', $city['zone'])[0] ?? null;
+        foreach ($targets as $target) {
+            $zone = Calculator::zone($target['zone']);
+            $other = $instant->setTimezone($zone);
+            $delta = ($other->getOffset() - $local->getOffset()) / 60;
+            $minutes = abs((int)$delta);
+            $gap = trim(($minutes >= 60 ? intdiv($minutes, 60).' h ' : '').($minutes % 60 ? ($minutes % 60).' min' : ''));
+            $state['comparisons'][] = ['name'=>$target['name'], 'slug'=>$target['slug'], 'result'=>Calculator::display($other),
+                'difference'=>$gap.($delta > 0 ? ' ahead of ' : ' behind ').$city['name']];
+            $state['office'][] = [$target['name'], $start ? $start->setTimezone($zone)->format('g:i A — M j, Y T') : 'Skipped local starting time', $end ? $end->setTimezone($zone)->format('g:i A — M j, Y T') : 'Skipped local ending time'];
+        }
         return $state;
     }
 

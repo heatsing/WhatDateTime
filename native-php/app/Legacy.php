@@ -40,6 +40,23 @@ final class Legacy
         return self::ALIASES[$slug][1] ?? 301;
     }
 
+    /** Only retired sitemap entry points, never arbitrary XML resources. */
+    public static function sitemapAlias(string $slug): bool
+    {
+        return in_array($slug, ['sitemap_index.xml','sitemap-index.xml','wp-sitemap.xml','sitemap-core.xml','sitemap-city-hubs.xml'], true)
+            || preg_match('~^sitemap-[0-9]{1,2}\.xml$~D', $slug) === 1;
+    }
+
+    /** Old CMS permalinks and feeds must not silently render the live homepage. */
+    public static function retiredHomeQuery(array $query): bool
+    {
+        foreach (['p','page_id','attachment_id'] as $key) {
+            if (is_string($query[$key] ?? null) && preg_match('/^[1-9][0-9]*$/D', $query[$key])) return true;
+        }
+        return isset($query['s']) || isset($query['rest_route']) || isset($query['feed'])
+            || in_array($query['preview'] ?? null, ['true','1'], true);
+    }
+
     public static function target(string $slug): ?string
     {
         if (isset(self::ALIASES[$slug])) return self::ALIASES[$slug][0];

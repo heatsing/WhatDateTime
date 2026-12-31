@@ -52,11 +52,14 @@ app/Legacy.php 与 data/legacy.json 覆盖 10,154 个已核对的旧地址。按
 | 工作日及其目录 | 1,002 | /business-days |
 | 指定起止日期 | 500 | /time-difference |
 
+旧编号站点地图、旧站点地图索引与 WordPress 主站点地图永久跳转到 /sitemap.xml。未匹配的 XML 文件仍返回 404。已退役的 WordPress 文章 ID、附件、搜索、预览和订阅请求不再呈现首页。新的城市时钟使用地图坐标和实际时差选择比较城市，普通页面、AMP 和刷新接口共用同一组换算。更新站点地图的 lastmod 时只记录有实质变化的页面日期，不能随当前时间或常规部署刷新。
+
 ## 本地回归测试
 
 ~~~sh
 php tests/calculations.php
 php tests/calendar-modes.php
+php tests/city-clocks.php
 php tests/pairs.php
 php tests/legacy.php
 php tests/site.php

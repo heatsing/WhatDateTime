@@ -20,7 +20,7 @@ final class Converter
         return htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
     }
 
-    public static function guide(): string
+    public static function guide(bool $amp = false): string
     {
         $shortcuts = ['EST-PST', 'PST-EST', 'EST-IST', 'IST-EST', 'PST-IST', 'GMT-IST', 'EST-GMT', 'UTC-EST', 'CST-EST', 'EST-CET'];
         $clocks = [
@@ -47,12 +47,21 @@ final class Converter
         <p>When it’s 6:00 PM on Monday in New York, it’s already Tuesday morning in Tokyo and Sydney. At 9:00 AM on Monday in Los Angeles, it’s early Tuesday in Auckland. Check the date under each clock before you send a calendar invitation.</p>
 
         <h2>Popular time zone conversions</h2>
+        <?php if ($amp): ?>
+        <p>Choose a pair to see the current time in both zones in the full converter.</p>
+        <form action="/timezone-converter" method="get" target="_top">
+          <input type="hidden" name="calculate" value="1">
+          <input type="hidden" name="now" value="1">
+          <input type="hidden" name="convert_zone" value="calculate">
+        <?php else: ?>
         <p>Choose a pair to update both clocks and the hour-by-hour table above. The date and time you entered stay the same.</p>
+        <?php endif; ?>
         <ul class="tzc-shortcuts">
           <?php foreach ($shortcuts as $pair): ?>
-            <li><button type="submit" form="tzc-form" name="shortcut" value="<?= self::e($pair) ?>"><?= self::e(str_replace('-', ' to ', $pair)) ?></button></li>
+            <li><button type="submit"<?= $amp ? '' : ' form="tzc-form"' ?> name="shortcut" value="<?= self::e($pair) ?>"><?= self::e(str_replace('-', ' to ', $pair)) ?></button></li>
           <?php endforeach; ?>
         </ul>
+        <?php if ($amp): ?></form><?php endif; ?>
 
         <h2>Live clocks by city</h2>
         <p>Open a city clock to see the current local time and date, or browse the <a href="/countries">world clock</a>.</p>

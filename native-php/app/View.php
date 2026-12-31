@@ -55,10 +55,23 @@ final class View
         $html = '<h2>Compare current city times</h2><div class="paired-clocks">';
         foreach ($state['comparisons'] as $city) {
             $moment = $city['result'];
-            $html .= '<div data-comparison-clock data-offset="' . self::e($moment['offsetMinutes']) . '"><a href="/time/' . self::e($city['slug']) . '">' . self::e($city['name']) . '</a><p data-comparison-time>' . self::e($moment['time']) . '</p><p data-comparison-date>' . self::e($moment['date']) . '</p><p>' . self::e($moment['zone'] . ' (UTC' . $moment['offset'] . ')') . '</p></div>';
+            $html .= '<div data-comparison-clock data-offset="' . self::e($moment['offsetMinutes']) . '"><a href="/time/' . self::e($city['slug']) . '">' . self::e($city['name']) . '</a>'
+                . '<p data-comparison-time>' . self::e($moment['time']) . '</p><p data-comparison-date>' . self::e($moment['date']) . '</p>'
+                . '<p>' . self::e($city['difference']) . '</p><p>' . self::e($moment['zone'] . ' (UTC' . $moment['offset'] . ')') . '</p></div>';
         }
-        $html .= '</div><h2>9 AM–5 PM in ' . self::e($state['city']['name']) . '</h2><p>Wall-clock conversions for ' . self::e($state['result']['date']) . '. This does not imply that today is a working day.</p>';
-        return $html . self::table($state['office'], ['City', '9 AM source time', '5 PM source time']);
+        return $html . '</div>' . self::cityOffice($state);
+    }
+    public static function cityOffice(array $state): string
+    {
+        $source = $state['city'];
+        $links = [];
+        foreach ($state['comparisons'] as $city) {
+            $links['/timezone-converter#'.$source['slug'].'-to-'.$city['slug']] = $source['name'].' to '.$city['name'];
+        }
+        $links['/timezone-converter#from='.$source['slug']] = 'Convert from '.$source['name'];
+        return '<h2>9 AM–5 PM in ' . self::e($source['name']) . '</h2><p>Wall-clock conversions for ' . self::e($state['result']['date']) . '. This does not imply that today is a working day.</p>'
+            . self::table($state['office'], ['City', '9 AM source time', '5 PM source time'])
+            . '<section class="wdt-directory"><h2>Convert '.self::e($source['name']).' time</h2>'.listLinks($links).'</section>';
     }
     public static function table(array $rows, array $head = ['Input', 'Result']): string
     {

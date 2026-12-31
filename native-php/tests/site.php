@@ -69,7 +69,7 @@ function request(string $path, int $expected = 200, string $method = 'GET', stri
         $headers[strtolower($name)] = trim($value);
     }
     expect($status === $expected, "$method $path returned $status instead of $expected");
-    if (!preg_match('~^/(?:assets/|icons/|manifest\.webmanifest$|sw\.js$|offline\.html$)~', $path)) {
+    if (!preg_match('~^/(?:assets/|icons/|favicon\.ico$|manifest\.webmanifest$|sw\.js$|offline\.html$)~', $path)) {
         if (!$production) expect(str_contains($headers['x-robots-tag'] ?? '', 'noindex'), "$path missing preview robots header");
         expect(!preg_match('~(?:<b>)?(?:Warning|Deprecated|Fatal error|Notice)(?:</b>)?:\s+.+? on line ~i', $html), "PHP error in $path");
     }
@@ -126,6 +126,14 @@ $regions = ['africa','asia','europe','north-america','south-america','oceania'];
 sort($paths);
 sort($expected);
 expect($paths === $expected && count(array_unique($paths)) === 121, 'Sitemap must list exactly the 121 canonical paths');
+[$public,$allow] = request('/robots.txt',production:true);
+expect(!isset($public['x-robots-tag']) && !str_contains($allow,'Disallow: /') && str_contains($allow, "Sitemap: $base/sitemap.xml"), "Production robots");
+foreach ($expected as $clean) {
+    [$indexHeaders,$doc] = request($clean,production:true);
+    expect(!str_contains($indexHeaders['x-robots-tag'] ?? '', 'noindex') &&
+        str_contains($doc, 'name="robots" content="index,follow') &&
+        str_contains($doc, 'rel="canonical" href="'.$base.$clean.'"'), "Blocked or noncanonical $clean");
+}
 expect(count($cities) === 82 && count($pages) === 36, 'Unexpected inventory');
 $assets = $ids = $fragments = $links = $graph = [];
 $anchorCount = 0;
@@ -356,10 +364,27 @@ foreach (['GET','POST'] as $method) {
     [, $html] = request('/Calendar-Generator'.$query,200,$method,$query===''?'month=2&year=2028':'','application/x-www-form-urlencoded');
     expect(str_contains($html,'<h2 data-answer>February 2028</h2>') && str_contains($html,'datetime="2028-02-29"'), "$method generator leap month");
 }
-foreach (['/wp-admin', '/wp-admin/?timestamp=1798651706696'] as $retiredAdmin) {
-    [$head,$body] = request($retiredAdmin,410);
-    expect(($head['x-robots-tag']??'')==='noindex' && trim($body)==='Gone', 'Retired WordPress admin');
+foreach (['/sitemap-4.xml','/sitemap-0.xml','/sitemap-index.xml','/sitemap_index.xml','/wp-sitemap.xml','/sitemap-core.xml','/sitemap-city-hubs.xml','/sitemap.xml/'] as $previous) {
+    [$header] = request($previous,301,production:true);
+    expect(($header['location']??'')==='/sitemap.xml', "$previous must point to current sitemap");
 }
+[$iconHeaders,$iconData] = request('/favicon.ico');
+expect(str_starts_with($iconData,"\0\0\1\0\1\0") && substr($iconData,22)===file_get_contents($dir.'/public/icons/icon-192.png'), 'Missing favicon');
+foreach (['/wp-admin', '/wp-admin/?timestamp=1798651706696','/?p=123','/?page_id=42','/?attachment_id=12','/?s=clock','/?rest_route=/','/?feed=rss2','/?preview=true'] as $retiredAdmin) {
+    [$head,$body] = request($retiredAdmin,410);
+    expect(($head['x-robots-tag']??'')==='noindex' && trim($body)==='Gone', "Retired CMS request $retiredAdmin");
+}
+foreach (['/?utm_source=example','/?amp=1','/?p=partner','/?ref=homepage'] as $publicHome) {
+    [, $doc] = request($publicHome,production:true);
+    expect(str_contains($doc,'name="robots" content="index,follow') && str_contains($doc,'rel="canonical" href="'.$base.'/"'),"Homepage $publicHome");
+}
+[$invalidMode] = request('/age-calculator?calc=unknown&amp=1',301);
+expect(($invalidMode['location']??'')==='/age-calculator?amp=1','Keep AMP when removing invalid mode');
+[, $converterAmp] = request('/timezone-converter?amp=1',production:true);
+expect(!str_contains($converterAmp, 'href="/timezone-converter?calculate=') && substr_count($converterAmp,'name="shortcut"')===10,'AMP shortcuts use a form');
+[$resultHead,$resultDoc] = request('/timezone-converter?calculate=1&now=1&convert_zone=calculate&shortcut=EST-PST',production:true);
+expect(str_contains($resultHead['x-robots-tag']??'','noindex') && !str_contains($resultDoc,'rel="amphtml"')
+    && str_contains($resultDoc,'value="EST" selected') && str_contains($resultDoc,'value="PST" selected'), 'AMP converter preset works but result remains private');
 foreach (['/not-a-page','/time/fake-place','/9999-days-from-today','/sitemap-time-zone-conversions-1.xml'] as $missing) {
     [, $html] = request($missing, 404);
     expect(!str_contains($html, 'rel="canonical"') && str_contains($html, 'Page not found'), "$missing wrong error view");
@@ -432,7 +457,9 @@ foreach ($modes as $mode=>[$slug,$label,$body,$answer]) {
     [, $search] = request('/api/search?q='.rawurlencode($label));
     expect((json_decode($search,true)[0]['path'] ?? '') === $path, "Search $mode");
 }
-[, $html] = request('/business-days?calc=anniversary');
+[$wrongMode] = request('/business-days?calc=anniversary',301);
+expect(($wrongMode['location']??'')==='/business-days', 'Drop the unrelated calculator mode');
+[, $html] = request('/business-days');
 expect(str_contains($html,'<h1>Business Days Calculator</h1>'), 'Unrelated mode selected on wrong tool');
 foreach ($pages as $key=>$page) {
     if (!isset($page['calculator']) || $key === 'timezone-converter') continue;

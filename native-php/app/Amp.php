@@ -147,11 +147,17 @@ button{width:auto;cursor:pointer;background:#075bb4;color:#fff;padding-inline:22
 .pair strong{font-weight:600}
 .pair svg{display:block;margin:0 auto 8px;width:64px;height:64px}
 .tzc-shortcuts,.tzc-cities{list-style:none;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
-.tzc-shortcuts a{display:block;text-align:center;border-radius:6px;background:#f3f8f5;color:#126940;border:1px solid #c6dcd1;margin:0;width:100%;padding:6px;font-size:16px}
+.tzc-shortcuts button{display:block;text-align:center;border-radius:6px;background:#f3f8f5;color:#126940;border:1px solid #c6dcd1;margin:0;width:100%;padding:6px;font-size:16px}
 details{border-bottom:1px solid #d3e1f1;padding:14px 0}
 summary{cursor:pointer;font-weight:600}
 table{border-collapse:collapse;width:100%;font-size:16px;table-layout:fixed}
 td,th{padding:8px;text-align:left;border-bottom:1px solid #d3e1f1}
+<?php if (isset($page['city'])): ?>
+.table-scroll{max-width:100%;overflow-x:auto}
+.table-scroll table{min-width:25rem;table-layout:auto}
+.wdt-directory ul{padding-inline-start:1.3rem}
+.wdt-directory a{display:inline-block;padding-block:.35rem}
+<?php endif; ?>
 /* Native AMP details can be open together. Stack their lists in document order. */
 @media(min-width:1025px){
  nav:has(details[open]~details[open]){display:grid;grid-template-columns:minmax(0,1fr);gap:0;padding-block:6px}
@@ -224,23 +230,12 @@ td,th{padding:8px;text-align:left;border-bottom:1px solid #d3e1f1}
         } elseif ($utility) {
             $isAmpView = true;
             require __DIR__.'/../views/'.$utility.'.php';
-        } elseif (str_starts_with($slug, 'time/') || ($page['hubKind']??'')==='region') {
-            echo self::world($slug, $cities, $instant);
+        } elseif (isset($page['city'])) {
+            echo self::world($page['state']);
         }
         // Content comes from the local, curated catalog, never from form inputs.
         if ($isTool && !empty($page['guide'])) echo $page['guide'];
-        if ($slug === 'timezone-converter' && is_callable([Converter::class, 'guide'])) {
-            // AMP prohibits form-associated buttons outside the form. Use
-            // ordinary links to the same canonical calculator with presets.
-            $guide = preg_replace('~<p>Choose a pair to update[^<]+</p>~',
-                '<p>Open the full converter with both time zones selected.</p>', Converter::guide());
-            echo preg_replace_callback('~<button [^>]*value="([A-Z]+)-([A-Z]+)"[^>]*>([^<]+)</button>~',
-                static function ($parts) {
-                    $query = http_build_query(['calculate'=>1, 'wdt_action'=>'calculate', 'convert_zone'=>'calculate',
-                        'fromZone'=>$parts[1], 'toZone'=>$parts[2], 'now'=>1]);
-                    return '<a href="/timezone-converter?' . self::e($query) . '">' . self::e($parts[3]) . '</a>';
-                }, $guide);
-        }
+        if ($slug === 'timezone-converter') echo Converter::guide(true);
         if (is_string($content) && $content !== '' && ($isTool || $page['kind'] === 'trust' || isset($page['widget']) || in_array($slug, ['calendar','online-timer'], true))) echo $content;
         if (!empty($page['faq'])) {
             echo '<section class="wdt-faq"><h2>Frequently asked questions</h2>';
@@ -276,32 +271,21 @@ td,th{padding:8px;text-align:left;border-bottom:1px solid #d3e1f1}
             . '<div><dt>ISO week</dt><dd>' . $now->format('W') . '</dd></div><div><dt>Days left in year</dt><dd>' . (364 + (int)$now->format('L') - (int)$now->format('z')) . '</dd></div></dl></section>';
     }
 
-    private static function cityList(array $cities, DateTimeImmutable $instant): string
+    private static function world(array $state): string
     {
-        $html = '<p class="note">Local times at ' . $instant->format('H:i') . ' UTC on ' . $instant->format('j M Y') . '</p><div class="cities">';
-        foreach ($cities as $city) {
-            $local = $instant->setTimezone(new DateTimeZone($city['zone']));
-            $html .= '<a href="/time/' . self::e($city['slug']) . '?amp=1"><span>' . self::e($city['name']) . '<small>' . self::e($city['country']) . '</small></span>'
+        $source = $state['city'];
+        $instant = Calculator::instant($state['result']['instant']);
+        $here = $instant->setTimezone(new DateTimeZone($source['zone']));
+        $html = self::clock($here, '/time/'.$source['slug'], $source['name'])
+            . '<h2>Compare current city times</h2><p class="note">Local times at ' . $instant->format('H:i') . ' UTC on ' . $instant->format('j M Y') . '</p><div class="cities">';
+        foreach ($state['comparisons'] as $city) {
+            $local = $instant->setTimezone(new DateTimeZone($city['result']['zone']));
+            $html .= '<a href="/time/' . self::e($city['slug']) . '"><span>' . self::e($city['name']) . '<small>' . self::e($city['difference']) . '</small></span>'
                 . '<time datetime="' . $local->format('c') . '">' . $local->format('g:i A') . '<small>' . $local->format('D, M j') . '</small></time></a>';
         }
-        return $html . '</div>';
-    }
-
-    private static function world(string $slug, array $cities, DateTimeImmutable $instant): string
-    {
-        $links = [];
-        $all = array_column($cities, null, 'slug');
-        $current = $all[substr($slug, 5)] ?? null;
-        if ($current) {
-            $local = $instant->setTimezone(new DateTimeZone($current['zone']));
-            $links[$current['region']] = ucwords(str_replace('-', ' ', $current['region']));
-            $links['countries'] = 'World Clock';
-            $nearby = array_filter($cities, static fn($c) => $c['region'] === $current['region'] && $c['slug'] !== $current['slug']);
-            return self::clock($local, '/' . $slug, $current['name'])
-                . '<p><a href="/timezone-converter#from=' . self::e($current['slug']) . '">Convert ' . self::e($current['name']) . ' time</a></p>'
-                . '<h2>More city clocks</h2>' . self::tools($links) . self::cityList(array_slice($nearby, 0, 6), $instant);
-        }
-        return self::tools(['countries'=>'Current time by country']);
+        $region = $source['region'];
+        return $html . '</div>' . View::cityOffice($state) . '<h2>More city clocks</h2>'
+            . self::tools([$region=>ucwords(str_replace('-', ' ', $region)), 'countries'=>'World Clock']);
     }
 
     private static function pairSnapshot(DateTimeImmutable $instant): string
