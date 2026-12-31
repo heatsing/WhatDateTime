@@ -13,7 +13,7 @@
   },
   "los-angeles": {
     "title": "Los Angeles Time Now – PST or PDT? | WhatDateTime",
-    "description": "Check the date and time in Los Angeles, California. See whether LA is on PST or PDT and compare a 5 PM finish with Dallas and London."
+    "description": "Check the date and time in Los Angeles, California. See whether LA is on PST or PDT and what time it is in London when the LA workday ends at 5 PM."
   },
   "paris": {
     "title": "Current Local Time in Paris, France | WhatDateTime",
@@ -33,7 +33,7 @@
   },
   "toronto": {
     "title": "Current Time in Toronto, Ontario – Eastern Time | WhatDateTime",
-    "description": "See Toronto’s local time, date and current Eastern Time abbreviation. Find out when the clocks change and compare Toronto with Chicago and Denver."
+    "description": "Is Toronto on Eastern Standard Time or Eastern Daylight Time? Check the local date, current UTC offset and next clock change in Toronto, Ontario."
   },
   "berlin": {
     "title": "Berlin Time Now – CET or CEST in Germany? | WhatDateTime",
@@ -41,7 +41,7 @@
   },
   "chicago": {
     "title": "Time in Chicago, Illinois – Central Time Now | WhatDateTime",
-    "description": "Check whether Chicago is on CST or CDT and see the local date. Compare 9 AM and 5 PM in Chicago with the same moments in Toronto and Denver."
+    "description": "Check the local time in Chicago and see whether Central Time is five or six hours behind UTC today. Find the date of the next switch between CST and CDT."
   },
   "san-francisco": {
     "title": "Current Time in San Francisco, California | WhatDateTime",
@@ -49,7 +49,7 @@
   },
   "vancouver": {
     "title": "Time in Vancouver, British Columbia | WhatDateTime",
-    "description": "Find Vancouver’s local time and current UTC offset. Use the side-by-side clocks to check today’s time difference with Dallas and London."
+    "description": "Planning a call to British Columbia? Compare the live Vancouver clock with London, check the local date and see Vancouver’s current offset from UTC."
   },
   "mexico-city": {
     "title": "Current Local Time in Mexico City, Mexico | WhatDateTime",
@@ -85,7 +85,7 @@
   },
   "istanbul": {
     "title": "Istanbul Time Now – Local Time in Türkiye | WhatDateTime",
-    "description": "Find the current time in Istanbul, where the clock stays at UTC+3. Check today’s difference from Vienna and see the New York time at 9 AM in Istanbul."
+    "description": "Istanbul keeps UTC+3 year-round. See the time in Türkiye now and check how a 9 AM to 5 PM workday in Istanbul lines up with New York time today."
   },
   "cairo": {
     "title": "Time in Cairo, Egypt – Clock Changes and DST | WhatDateTime",
@@ -133,7 +133,7 @@
   },
   "washington-dc": {
     "title": "Washington DC Time Now – Eastern Time | WhatDateTime",
-    "description": "Check the live Washington DC clock to see whether the US capital is on EST or EDT. Compare a 9 AM meeting in DC with Chicago and Denver."
+    "description": "What time is it in the US capital? Check the Washington DC clock, see whether EST or EDT applies and find out when the next clock change takes place."
   },
   "boston": {
     "title": "Boston Time Now – Local Time in Massachusetts | WhatDateTime",
@@ -141,23 +141,23 @@
   },
   "miami": {
     "title": "Time in Miami, Florida – EST and EDT | WhatDateTime",
-    "description": "Check Miami’s live clock and daylight saving schedule. Compare the Eastern Time workday in Miami with local hours in Houston and London."
+    "description": "See Miami’s local date and time on Florida’s Atlantic coast. Check the current Eastern Time offset and see when a 9 AM call in Miami starts in London."
   },
   "dallas": {
     "title": "Dallas Time Now – Central Time in Texas | WhatDateTime",
-    "description": "Read the local time in Dallas and see whether CDT or CST applies today. Check the time difference with Denver before scheduling a call."
+    "description": "Read the local time in Dallas, Texas, in 12- or 24-hour format. Find out whether Central Time is on CST or CDT and when the clocks change next."
   },
   "houston": {
     "title": "Current Time in Houston, Texas – CST or CDT? | WhatDateTime",
-    "description": "See Houston’s date, Central Time offset and next daylight saving change. Find the local time in Miami when a Houston meeting starts at 9 AM."
+    "description": "What time is it in Houston right now? Check the date and Central Time offset, then compare a 5 PM deadline in Houston with the local time in London."
   },
   "denver": {
     "title": "Denver Time Now – Mountain Time in Colorado | WhatDateTime",
-    "description": "Find Denver’s live Mountain Time clock, current UTC offset and next switch between MST and MDT. Compare a Denver workday with Dallas and London."
+    "description": "Follow Mountain Time in Denver, Colorado. Check the local clock and see when the city switches between MST (UTC−7) and MDT (UTC−6)."
   },
   "phoenix": {
     "title": "Time in Phoenix, Arizona – MST Year-Round | WhatDateTime",
-    "description": "Phoenix uses Mountain Standard Time all year. See the local time at UTC−7 and check today’s difference from Dallas and London."
+    "description": "Phoenix stays on Mountain Standard Time at UTC−7 all year. See the current Arizona time in Phoenix and check today’s time difference from London."
   },
   "seattle": {
     "title": "Seattle Time Now – Pacific Time in Washington | WhatDateTime",
@@ -165,7 +165,7 @@
   },
   "montreal": {
     "title": "Current Time in Montreal, Quebec – ET | WhatDateTime",
-    "description": "Is Montreal on EST or EDT today? Check the live clock, find the next daylight saving change and compare a 9 AM start with Chicago and London."
+    "description": "Is Montreal on EST or EDT today? See the time in Quebec’s largest city, check its next clock change and compare a Montreal workday with London."
   },
   "lima": {
     "title": "Time in Lima, Peru – Local Clock and UTC Offset | WhatDateTime",
