@@ -1,0 +1,330 @@
+{
+  "new-york": {
+    "title": "Current Time in New York City – EST or EDT? | WhatDateTime",
+    "description": "Is New York on EST or EDT today? Check the live Eastern Time clock, the next clock change and what 9 AM in New York means in London."
+  },
+  "london": {
+    "title": "London Time Now – GMT, BST and Clock Changes | WhatDateTime",
+    "description": "See the current time in London and whether the UK is on GMT or British Summer Time. Compare the London workday with New York and Brussels."
+  },
+  "tokyo": {
+    "title": "Time in Tokyo, Japan – Live JST Clock | WhatDateTime",
+    "description": "Tokyo runs on Japan Standard Time, nine hours ahead of UTC. Read the local date and time and see when a 9 AM Tokyo call falls in London."
+  },
+  "los-angeles": {
+    "title": "Los Angeles Time Now – PST or PDT? | WhatDateTime",
+    "description": "Check the date and time in Los Angeles, California. See whether LA is on PST or PDT and compare a 5 PM finish with Dallas and London."
+  },
+  "paris": {
+    "title": "Current Local Time in Paris, France | WhatDateTime",
+    "description": "See the time in Paris down to the second. Check today’s difference from London and New York, plus the next daylight saving change in France."
+  },
+  "sydney": {
+    "title": "Time in Sydney, Australia – AEST and AEDT | WhatDateTime",
+    "description": "Is Sydney on standard time or daylight saving time? Check the live clock, UTC offset and next change, then compare local hours with Adelaide and Tokyo."
+  },
+  "singapore": {
+    "title": "Singapore Time Now – Local Date and UTC Offset | WhatDateTime",
+    "description": "Singapore uses UTC+8 year-round. Check the live Singapore clock alongside Jakarta and Colombo, or convert a meeting time to London."
+  },
+  "dubai": {
+    "title": "Dubai Time Now – Gulf Standard Time in the UAE | WhatDateTime",
+    "description": "What time is it in Dubai right now? Read the local clock and date at UTC+4 and compare Dubai’s 9 AM start with Doha and Karachi."
+  },
+  "toronto": {
+    "title": "Current Time in Toronto, Ontario – Eastern Time | WhatDateTime",
+    "description": "See Toronto’s local time, date and current Eastern Time abbreviation. Find out when the clocks change and compare Toronto with Chicago and Denver."
+  },
+  "berlin": {
+    "title": "Berlin Time Now – CET or CEST in Germany? | WhatDateTime",
+    "description": "Read the live Berlin clock and see when Germany next changes its clocks. Compare the time in Berlin with London, Helsinki and New York."
+  },
+  "chicago": {
+    "title": "Time in Chicago, Illinois – Central Time Now | WhatDateTime",
+    "description": "Check whether Chicago is on CST or CDT and see the local date. Compare 9 AM and 5 PM in Chicago with the same moments in Toronto and Denver."
+  },
+  "san-francisco": {
+    "title": "Current Time in San Francisco, California | WhatDateTime",
+    "description": "See the current time in San Francisco and the Bay Area’s UTC offset. Check the London date and time when the San Francisco workday ends at 5 PM."
+  },
+  "vancouver": {
+    "title": "Time in Vancouver, British Columbia | WhatDateTime",
+    "description": "Find Vancouver’s local time and current UTC offset. Use the side-by-side clocks to check today’s time difference with Dallas and London."
+  },
+  "mexico-city": {
+    "title": "Current Local Time in Mexico City, Mexico | WhatDateTime",
+    "description": "Read the live clock for Mexico City and check its local date. See how a 9 AM start in the Mexican capital translates to Phoenix and London."
+  },
+  "sao-paulo": {
+    "title": "Current Time in São Paulo, Brazil | WhatDateTime",
+    "description": "São Paulo uses Brasília time, UTC−3. Check the local clock, compare São Paulo with Lima and see the London time at the end of a 9-to-5 shift."
+  },
+  "buenos-aires": {
+    "title": "Current Time in Buenos Aires, Argentina | WhatDateTime",
+    "description": "Find the local date and time in Buenos Aires, Argentina. Compare the UTC−3 clock with Lima and convert a Buenos Aires appointment to London time."
+  },
+  "madrid": {
+    "title": "Time in Madrid, Spain – Local Clock and DST | WhatDateTime",
+    "description": "Check the current time in Madrid on mainland Spain. See the next clock change and compare Madrid’s office hours with Lisbon and New York."
+  },
+  "rome": {
+    "title": "Rome Time Now – Local Time in Italy | WhatDateTime",
+    "description": "What time is it in Rome? See the Italian capital’s current UTC offset, the next daylight saving change and the time difference with Athens."
+  },
+  "amsterdam": {
+    "title": "Current Local Time in Amsterdam, Netherlands | WhatDateTime",
+    "description": "Read Amsterdam’s clock in 12- or 24-hour format. Compare the local date, time and UTC offset with London, Helsinki and New York."
+  },
+  "zurich": {
+    "title": "Zurich Time Now – Swiss Local Time | WhatDateTime",
+    "description": "Is Zurich on CET or CEST today? Check the local time in Switzerland and see what 9 AM in Zurich means in London and Bucharest."
+  },
+  "moscow": {
+    "title": "Time in Moscow, Russia – Moscow Standard Time | WhatDateTime",
+    "description": "Moscow time is UTC+3. See the local date and time in the Russian capital and check how its working hours line up with Warsaw and New York today."
+  },
+  "istanbul": {
+    "title": "Istanbul Time Now – Local Time in Türkiye | WhatDateTime",
+    "description": "Find the current time in Istanbul, where the clock stays at UTC+3. Check today’s difference from Vienna and see the New York time at 9 AM in Istanbul."
+  },
+  "cairo": {
+    "title": "Time in Cairo, Egypt – Clock Changes and DST | WhatDateTime",
+    "description": "Check Cairo’s local date and time and the next change to its UTC offset. Compare a morning in Cairo with Tehran or plan a call with New York."
+  },
+  "johannesburg": {
+    "title": "Johannesburg Time Now – South Africa | WhatDateTime",
+    "description": "See the live Johannesburg clock on South Africa Standard Time, UTC+2. Compare the same moment in Nairobi and Lagos or plan a call to New York."
+  },
+  "mumbai": {
+    "title": "Mumbai Time Now – India Standard Time | WhatDateTime",
+    "description": "Mumbai’s clock is 5 hours 30 minutes ahead of UTC. Check the local time in India and compare Mumbai’s 9 AM start with Karachi and Kathmandu."
+  },
+  "delhi": {
+    "title": "Current Time in Delhi, India – IST Clock | WhatDateTime",
+    "description": "Delhi and Kathmandu are just 15 minutes apart by the clock. See the local time in both cities and check when a Delhi workday begins in London."
+  },
+  "bangkok": {
+    "title": "Time in Bangkok, Thailand – UTC+7 | WhatDateTime",
+    "description": "Check the date and time in Bangkok on Indochina Time. Compare local clocks in Kuala Lumpur and Dhaka or convert a Bangkok appointment to London time."
+  },
+  "hong-kong": {
+    "title": "Current Time in Hong Kong – HKT Clock | WhatDateTime",
+    "description": "Read the current Hong Kong time at UTC+8. See how Hong Kong’s 9 AM to 5 PM workday translates to local hours in Seoul and Ho Chi Minh City."
+  },
+  "shanghai": {
+    "title": "Shanghai Time Now – China Standard Time | WhatDateTime",
+    "description": "Shanghai follows China Standard Time, UTC+8. Check the live clock and see whether the date has already changed in Seoul or Ho Chi Minh City."
+  },
+  "seoul": {
+    "title": "Current Time in Seoul, South Korea | WhatDateTime",
+    "description": "Read the date and time in Seoul on Korea Standard Time, UTC+9. Check the Shanghai clock and find out when 9 AM in Seoul falls in London."
+  },
+  "melbourne": {
+    "title": "Time in Melbourne, Australia – AEST or AEDT? | WhatDateTime",
+    "description": "Is daylight saving time in effect in Melbourne? Check the local clock, the next time change and today’s differences from Adelaide and Tokyo."
+  },
+  "auckland": {
+    "title": "Auckland Time Now – New Zealand Local Time | WhatDateTime",
+    "description": "Compare Auckland’s date with Sydney and Tokyo before choosing a meeting day. The live clock shows New Zealand’s current offset and next clock change."
+  },
+  "honolulu": {
+    "title": "Time in Honolulu, Hawaii – HST Now | WhatDateTime",
+    "description": "Honolulu stays on Hawaii Standard Time, UTC−10. Read the local clock and check the date in London when it’s 5 PM in Honolulu."
+  },
+  "washington-dc": {
+    "title": "Washington DC Time Now – Eastern Time | WhatDateTime",
+    "description": "Check the live Washington DC clock to see whether the US capital is on EST or EDT. Compare a 9 AM meeting in DC with Chicago and Denver."
+  },
+  "boston": {
+    "title": "Boston Time Now – Local Time in Massachusetts | WhatDateTime",
+    "description": "Find the current time in Boston, the Eastern Time offset and the next clock change. See what a 5 PM Boston deadline means for colleagues in London."
+  },
+  "miami": {
+    "title": "Time in Miami, Florida – EST and EDT | WhatDateTime",
+    "description": "Check Miami’s live clock and daylight saving schedule. Compare the Eastern Time workday in Miami with local hours in Houston and London."
+  },
+  "dallas": {
+    "title": "Dallas Time Now – Central Time in Texas | WhatDateTime",
+    "description": "Read the local time in Dallas and see whether CDT or CST applies today. Check the time difference with Denver before scheduling a call."
+  },
+  "houston": {
+    "title": "Current Time in Houston, Texas – CST or CDT? | WhatDateTime",
+    "description": "See Houston’s date, Central Time offset and next daylight saving change. Find the local time in Miami when a Houston meeting starts at 9 AM."
+  },
+  "denver": {
+    "title": "Denver Time Now – Mountain Time in Colorado | WhatDateTime",
+    "description": "Find Denver’s live Mountain Time clock, current UTC offset and next switch between MST and MDT. Compare a Denver workday with Dallas and London."
+  },
+  "phoenix": {
+    "title": "Time in Phoenix, Arizona – MST Year-Round | WhatDateTime",
+    "description": "Phoenix uses Mountain Standard Time all year. See the local time at UTC−7 and check today’s difference from Dallas and London."
+  },
+  "seattle": {
+    "title": "Seattle Time Now – Pacific Time in Washington | WhatDateTime",
+    "description": "Check the current time and date in Seattle. See when its Pacific Time offset changes and compare Seattle’s morning with the local time in London."
+  },
+  "montreal": {
+    "title": "Current Time in Montreal, Quebec – ET | WhatDateTime",
+    "description": "Is Montreal on EST or EDT today? Check the live clock, find the next daylight saving change and compare a 9 AM start with Chicago and London."
+  },
+  "lima": {
+    "title": "Time in Lima, Peru – Local Clock and UTC Offset | WhatDateTime",
+    "description": "Lima keeps UTC−5 while Santiago changes its clocks. See the time in both cities now and check when a 5 PM call from Lima starts in Santiago."
+  },
+  "bogota": {
+    "title": "What Time Is It in Bogota, Colombia? | WhatDateTime",
+    "description": "See Bogota’s local time and date at a glance. A 9 AM meeting in Bogota starts at 8 AM in Mexico City. Check the live clocks before you call."
+  },
+  "santiago": {
+    "title": "Santiago, Chile – Current Time and Clock Changes | WhatDateTime",
+    "description": "Find out whether Santiago is on UTC−3 or UTC−4. Check the next clock change in Chile’s capital and convert today’s working hours to Lima time."
+  },
+  "lisbon": {
+    "title": "Local Time in Lisbon, Portugal – WET or WEST | WhatDateTime",
+    "description": "Check Lisbon’s time alongside Madrid and New York. See which UTC offset Portugal’s capital uses today and when its clocks will change next."
+  },
+  "dublin": {
+    "title": "Time in Dublin, Ireland – GMT and Summer Time | WhatDateTime",
+    "description": "When does Dublin switch between GMT and Irish Standard Time? See the current date, local time and the time difference with Amsterdam."
+  },
+  "brussels": {
+    "title": "Brussels Time Now – Belgium’s Local Clock | WhatDateTime",
+    "description": "Planning a call across Europe? Compare the current time in Brussels, London and Helsinki, then see when a 9 AM Brussels meeting starts in each city."
+  },
+  "vienna": {
+    "title": "Current Local Time in Vienna, Austria | WhatDateTime",
+    "description": "Check whether Vienna is on CET or CEST. Use the live clocks to see how late it is in Bucharest when the workday ends at 5 PM in Vienna."
+  },
+  "prague": {
+    "title": "Prague Time Now – CET, CEST and Local Date | WhatDateTime",
+    "description": "Check the time in Prague to the second and see the next daylight saving change. Convert a 9 AM start in Czechia to London or New York time."
+  },
+  "warsaw": {
+    "title": "Time in Warsaw, Poland – Live Local Clock | WhatDateTime",
+    "description": "Does a 5 PM call in Warsaw fall inside working hours in Kyiv? Compare both clocks, see Poland’s current UTC offset and check the next time change."
+  },
+  "stockholm": {
+    "title": "Stockholm Time – Local Clock and Time Zone | WhatDateTime",
+    "description": "See the time in Stockholm and Helsinki side by side. Check Sweden’s next clock change or convert a Stockholm afternoon meeting to New York time."
+  },
+  "oslo": {
+    "title": "Current Time in Oslo, Norway – CET and CEST | WhatDateTime",
+    "description": "What time is it in Oslo? Check the local date and see when colleagues in London and Helsinki need to join a 9 AM meeting in Norway."
+  },
+  "copenhagen": {
+    "title": "Copenhagen Local Time and Daylight Saving | WhatDateTime",
+    "description": "Check the clock in Denmark’s capital, see when Copenhagen changes time and find out what 5 PM there means for a colleague in New York."
+  },
+  "helsinki": {
+    "title": "Helsinki Time Now – EET or EEST in Finland | WhatDateTime",
+    "description": "See which time zone abbreviation Finland uses today. Compare the time in Helsinki with Stockholm and find the date of the next clock change."
+  },
+  "athens": {
+    "title": "Time in Athens, Greece – Live Clock and Date | WhatDateTime",
+    "description": "What time is it in Athens compared with Rome? Check both local clocks and see when a 9 AM start in Greece falls in Italy and New York."
+  },
+  "kyiv": {
+    "title": "Current Time in Kyiv, Ukraine – UTC Offset | WhatDateTime",
+    "description": "Look up the time and date in Kyiv and check its current offset from UTC. See how today’s 9 AM to 5 PM schedule in Kyiv translates to Warsaw time."
+  },
+  "bucharest": {
+    "title": "Bucharest Time Now – Romania’s Local Clock | WhatDateTime",
+    "description": "See the current time in Bucharest, the next clock change and the time difference with Vienna. Convert a 5 PM finish in Romania to New York time."
+  },
+  "riyadh": {
+    "title": "Time in Riyadh, Saudi Arabia – UTC+3 | WhatDateTime",
+    "description": "Riyadh is one hour behind Dubai and half an hour behind Tehran. Read all three clocks together and check the local date in Saudi Arabia."
+  },
+  "doha": {
+    "title": "Doha Time Now – Local Time in Qatar | WhatDateTime",
+    "description": "A 9 AM start in Doha is 9:30 AM in Tehran and 10 AM in Dubai. Check Qatar’s live clock and see how a full workday lines up across the Gulf."
+  },
+  "jerusalem": {
+    "title": "Current Local Time in Jerusalem – IST and IDT | WhatDateTime",
+    "description": "Is Jerusalem on standard or daylight time today? Find the current UTC offset and check how the local working day lines up with London."
+  },
+  "tehran": {
+    "title": "Time in Tehran, Iran – UTC+3:30 | WhatDateTime",
+    "description": "Tehran’s half-hour offset puts it between Doha and Dubai. Compare the three live clocks or check when a 9 AM meeting in Iran starts in London."
+  },
+  "karachi": {
+    "title": "Karachi Time Now – Pakistan Standard Time | WhatDateTime",
+    "description": "When Karachi starts work at 9 AM, it’s 9:30 AM in Mumbai and 8 AM in Dubai. Check the current time in Pakistan and compare all three cities."
+  },
+  "dhaka": {
+    "title": "Current Time in Dhaka, Bangladesh – UTC+6 | WhatDateTime",
+    "description": "Dhaka runs 15 minutes ahead of Kathmandu and 30 minutes ahead of Delhi. Check today’s local time in Bangladesh before scheduling a call."
+  },
+  "kathmandu": {
+    "title": "Time in Kathmandu, Nepal – UTC+5:45 | WhatDateTime",
+    "description": "Nepal’s quarter-hour offset means 9 AM in Kathmandu is 8:45 AM in Delhi and 9:15 AM in Dhaka. See the current date and time in all three cities."
+  },
+  "colombo": {
+    "title": "Colombo Time – Sri Lanka’s UTC+5:30 Clock | WhatDateTime",
+    "description": "Check the time in Colombo against nearby time zones. When it’s 5 PM in Sri Lanka, it’s 5:15 PM in Kathmandu and 5:30 PM in Dhaka."
+  },
+  "jakarta": {
+    "title": "Jakarta Time Now – Western Indonesia Time | WhatDateTime",
+    "description": "Jakarta uses WIB, seven hours ahead of UTC. See the live clock and check when a 9 AM Jakarta meeting starts in Singapore and Colombo."
+  },
+  "manila": {
+    "title": "Current Time in Manila, Philippines | WhatDateTime",
+    "description": "Compare Manila’s live clock with Seoul and Ho Chi Minh City. At 9 AM in Manila, it’s already 10 AM in Seoul and only 8 AM in Ho Chi Minh City."
+  },
+  "taipei": {
+    "title": "Time in Taipei, Taiwan – Local Date and Clock | WhatDateTime",
+    "description": "Is it still the same day in Taipei and London? Check both local dates, see Taipei’s UTC+8 offset and convert a 5 PM finish to London time."
+  },
+  "kuala-lumpur": {
+    "title": "Kuala Lumpur Time Now – Malaysia’s UTC+8 Clock | WhatDateTime",
+    "description": "A 9 AM call in Kuala Lumpur starts at 6:30 AM in Colombo. See the time in Malaysia now and compare it with Sri Lanka and Ho Chi Minh City."
+  },
+  "ho-chi-minh-city": {
+    "title": "Current Time in Ho Chi Minh City, Vietnam | WhatDateTime",
+    "description": "See the local time in Ho Chi Minh City, one hour ahead of Dhaka and one hour behind Kuala Lumpur. Compare the start and end of a workday."
+  },
+  "osaka": {
+    "title": "Osaka Local Time – Japan Standard Time | WhatDateTime",
+    "description": "Check Osaka’s local date and time in JST. See how a 9 AM meeting in Japan translates to Shanghai and whether it’s already morning in London."
+  },
+  "beijing": {
+    "title": "Beijing Time Now – China Standard Time | WhatDateTime",
+    "description": "Beijing uses UTC+8. Read the current clock and date in China’s capital and compare a 5 PM finish in Beijing with Seoul, Dhaka and London."
+  },
+  "perth": {
+    "title": "Perth Time Now – AWST in Western Australia | WhatDateTime",
+    "description": "How far behind Melbourne is Perth today? See the current time in Western Australia and compare local working hours with Adelaide and Melbourne."
+  },
+  "brisbane": {
+    "title": "Time in Brisbane, Queensland – AEST | WhatDateTime",
+    "description": "Brisbane stays on Australian Eastern Standard Time as Adelaide changes its clocks. Check today’s difference and compare Brisbane time with Tokyo."
+  },
+  "adelaide": {
+    "title": "Adelaide Time Now – ACST and ACDT | WhatDateTime",
+    "description": "Is Adelaide on UTC+9:30 or UTC+10:30? Check South Australia’s half-hour offset, see the next clock change and compare local time with Melbourne."
+  },
+  "wellington": {
+    "title": "Current Time in Wellington, New Zealand | WhatDateTime",
+    "description": "Compare Wellington’s time and date with Sydney and Tokyo. Check when New Zealand’s capital switches between standard and daylight time."
+  },
+  "nairobi": {
+    "title": "Nairobi Time Now – East Africa Time | WhatDateTime",
+    "description": "At 9 AM in Nairobi, it’s 8 AM in Johannesburg and 10 AM in Dubai. Check the live clock in Kenya and see today’s time difference with New York."
+  },
+  "lagos": {
+    "title": "Time in Lagos, Nigeria – West Africa Time | WhatDateTime",
+    "description": "See the current time in Lagos and the local date in Accra and Nairobi. When it’s 5 PM in Lagos, it’s 4 PM in Accra and 7 PM in Nairobi."
+  },
+  "casablanca": {
+    "title": "Casablanca Time Now – Morocco’s Clock Changes | WhatDateTime",
+    "description": "Check whether Casablanca is on UTC or UTC+1 today. See Morocco’s next scheduled clock change and compare the current time with Madrid."
+  },
+  "cape-town": {
+    "title": "Current Time in Cape Town, South Africa | WhatDateTime",
+    "description": "Cape Town runs on UTC+2. Check the time in South Africa now, compare it with Lagos and Nairobi or convert a Cape Town meeting to New York time."
+  },
+  "accra": {
+    "title": "Time in Accra, Ghana – GMT and Local Date | WhatDateTime",
+    "description": "Accra keeps Greenwich Mean Time. Check the current time in Ghana and see how a 9 AM start in Accra lines up with Lagos and New York."
+  }
+}

@@ -74,7 +74,7 @@ final class Site
         $copy ??= self::load('calculator-modes');
         return $mode + $copy[$tool] + [
             'kind'=>'calculator', 'calculator'=>$tool, 'isMode'=>true, 'path'=>self::modePath($tool),
-            'title'=>$mode['h1'].' | WhatDateTime', 'guide'=>'',
+            'guide'=>'',
         ];
     }
     public const QUICK = [
@@ -95,14 +95,15 @@ final class Site
         $this->pages = self::load('pages');
         $this->cities = self::load('cities');
         $this->bySlug = array_column($this->cities,null,'slug');
+        $cityMetadata = self::load('city-metadata');
         foreach ($this->cities as $city) {
             ['slug'=>$id,'name'=>$name,'country'=>$country] = $city;
             $slug = "time/$id";
             $this->pages[$slug] = [
                 'kind'=>'hub','hubKind'=>'city','slug'=>$slug,'city'=>$id,'content'=>'',
-                'title'=>"Current Local Time in $name, $country | WhatDateTime",
+                'title'=>$cityMetadata[$id]['title'],
                 'h1'=>"Current Time in $name, $country",
-                'description'=>"See the current time in $name, $country. Check the date, UTC offset, upcoming clock changes and local working hours.",
+                'description'=>$cityMetadata[$id]['description'],
                 'intro'=>"Compare {$name}’s local time and working hours with other cities.",
                 'faq'=>[],
             ];

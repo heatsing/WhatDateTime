@@ -135,7 +135,7 @@ foreach ($expected as $clean) {
         str_contains($doc, 'rel="canonical" href="'.$base.$clean.'"'), "Blocked or noncanonical $clean");
 }
 expect(count($cities) === 82 && count($pages) === 36, 'Unexpected inventory');
-$assets = $ids = $fragments = $links = $graph = [];
+$metadata = $assets = $ids = $fragments = $links = $graph = [];
 $anchorCount = 0;
 foreach ($expected as $path) {
     $ampQuery = (str_contains($path,'?') ? '&' : '?').'amp=1';
@@ -241,8 +241,21 @@ foreach ($expected as $path) {
         expect(!preg_match('~search-toggle|data-site-search|role="search"|aria-label="Search"~i', explode('</header>', $html, 2)[0]), "$url has a header search control");
         expect(str_contains($headers['content-type'] ?? '', 'text/html'), "$url HTML MIME type");
         expect(preg_match_all('~<h1\b~i', $html) === 1, "$url must have one h1");
-        expect(preg_match_all('~<title>[^<]+</title>~i', explode('</head>', $html, 2)[0]) === 1, "$url missing title");
-        expect((bool)preg_match('~<meta name="description" content="[^"]+"~i', $html), "$url missing description");
+        $head = explode('</head>', $html, 2)[0];
+        expect(preg_match_all('~<title>([^<]*)</title>~i', $head, $titles) === 1, "$url must have one title");
+        expect(preg_match_all('~<meta name="description" content="([^"]*)"~i', $head, $descriptions) === 1, "$url must have one description");
+        foreach (['title'=>$titles[1][0] ?? '', 'description'=>$descriptions[1][0] ?? ''] as $field=>$encoded) {
+            $value = trim(html_entity_decode($encoded, ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+            expect($value !== '', "$url empty $field");
+            if ($amp) {
+                expect($metadata[$path][$field] === $value, "$url $field differs from canonical");
+            } else {
+                expect(!in_array($value, array_column($metadata, $field), true), "$url duplicate $field");
+                $metadata[$path][$field] = $value;
+            }
+            expect(str_contains($head, 'property="og:'.$field.'" content="'.$encoded.'"') &&
+                str_contains($head, 'name="twitter:'.$field.'" content="'.$encoded.'"'), "$url social $field mismatch");
+        }
         expect((bool)preg_match('~<meta name="robots" content="[^"]*noindex~i', $html), "$url not marked noindex");
         expect(substr_count($html, 'rel="canonical"') === 1 && str_contains($html, 'rel="canonical" href="'.$base.$path.'"'), "$url canonical");
         expect(!preg_match('~wp-(?:content|json|includes|admin)/|googletagmanager\.com|google-analytics\.com~i', $html), "$url contains CMS or analytics code in preview");

@@ -1,9 +1,9 @@
 {
   "": {
-    "title": "WhatDateTime — Date & Time Calculators",
+    "title": "Current Date and Time, World Clock & Calculators | WhatDateTime",
     "slug": "",
     "kind": "home",
-    "description": "Check the current date and time, compare time zones, calculate your age, and find the number of days between two dates or until your next event.",
+    "description": "Check the time where you are, compare clocks around the world or plan a date. Count days between dates, work out an age or set a timer.",
     "h1": "Date and Time.",
     "intro": "Calculate the exact time between any two dates instantly. Find out how long ago a past date was, how many days are left until Christmas, or how old you are today.",
     "faq": [
@@ -39,8 +39,8 @@
     "slug": "time-zone-map",
     "kind": "utility",
     "h1": "Time Zone Map",
-    "title": "World Time Zone Map and Live City Clocks | WhatDateTime",
-    "description": "Select a city on the map or in the list to see its local time, date and current UTC offset.",
+    "title": "World Time Zone Map with Live City Clocks | WhatDateTime",
+    "description": "Choose a city on the interactive map to see its local date, time and UTC offset. Use the city list to find a location without zooming in.",
     "intro": "Select a city on the map or in the list to see its local time, date and current UTC offset.",
     "content": "",
     "related": {},
@@ -63,8 +63,8 @@
     "slug": "holidays",
     "kind": "utility",
     "h1": "Holidays",
-    "title": "Today’s and Upcoming Public Holidays by Country | WhatDateTime",
-    "description": "Find public holidays by country for the next month, starting today. Check weekdays, observed dates and how many days remain until each holiday.",
+    "title": "Upcoming Public Holidays by Country | WhatDateTime",
+    "description": "Which holidays are coming up? Browse the month ahead from today, filter by country and see observed dates, weekdays and days remaining.",
     "intro": "See one month of public holidays starting today. The list updates daily and includes observed dates.",
     "content": "",
     "related": {},
@@ -86,8 +86,8 @@
   "calendar": {
     "slug": "calendar",
     "kind": "calendar",
-    "title": "Current Month Calendar — Today, Weekends & Dates | WhatDateTime",
-    "description": "See today in the current month, check weekends and nearby dates, switch to any month or year, and share a monthly calendar with a single link.",
+    "title": "Monthly Calendar with Today Highlighted | WhatDateTime",
+    "description": "Find today on the calendar, spot weekends and check which weekday a date falls on. Jump to another month or share the month you’re viewing.",
     "h1": "Calendar",
     "intro": "",
     "faq": [
@@ -120,10 +120,10 @@
     "content": "<section class=\"wdt-content\" id=\"monthly-calendar-guide\">\n<h2>How to find a recurring date on the calendar</h2>\n<p>Suppose your book club meets on the <strong>third Thursday of each month</strong>. Find the Thursday column and count down from the first Thursday that belongs to the month. Skip any gray dates at the top. In April 2027, the Thursdays fall on the 1st, 8th, 15th, 22nd and 29th, so the meeting is on <strong>April 15</strong>.</p>\n<p>For the last Thursday, start at the bottom of the same column and work up. In April that gives you April 29, a full week after the fourth Thursday. That distinction matters when you set up a repeating appointment.</p>\n<h2>How many weekends are in a month?</h2>\n<p>October 2027 has five Saturdays and five Sundays. If you need a Saturday and Sunday together, look for a Saturday at the end of one row and the Sunday at the start of the next. The first full weekend is October 2–3 and the last is October 30–31.</p>\n<p>For a trip that spans two months, use <a href=\"/time-difference\">Days Between Dates</a> to count the nights from check-in to checkout. For a project deadline, the <a href=\"/business-days\">Business Days Calculator</a> skips Saturdays and Sundays. It counts holidays that fall on weekdays.</p>\n<h2>How to share a specific month</h2>\n<p>Open the <a href=\"/calendar\">interactive calendar</a>, choose a month with the arrows or month picker, then select <strong>Copy month link</strong>. A link ending in <strong>#2027-04</strong> opens April 2027 even if you send it in March and someone reads it in May. Bookmark the calendar without a month at the end if you always want it to open on the current month.</p>\n<p>Need week numbers for a work schedule? Select <a href=\"/Calendar-Generator\">Create calendar</a> to generate a month with an ISO week number beside each row.</p>\n</section>"
   },
   "date-calculator": {
-    "title": "Date Calculator — Add or Subtract Time | WhatDateTime",
+    "title": "Date Calculator – Add or Subtract Days and Weeks | WhatDateTime",
     "slug": "date-calculator",
     "kind": "calculator",
-    "description": "Add or subtract hours, days, weeks, months or years from a date. Find the resulting weekday and see how shorter months, leap days and weekends affect your answer.",
+    "description": "What date is 30 days from today? Add or subtract days, weeks, months, years or hours from any starting date and see the exact date and weekday.",
     "h1": "Date Calculator",
     "intro": "Choose a starting date, then add or subtract hours, days, weeks, months or years. You can also count business days to skip weekends.",
     "faq": [
@@ -163,10 +163,10 @@
     }
   },
   "business-days": {
-    "title": "Business Days Calculator – Add or Subtract Working Days | WhatDateTime",
+    "title": "Business Days Calculator – Find a Due Date | WhatDateTime",
     "slug": "business-days",
     "kind": "calculator",
-    "description": "Add or subtract business days from any date. See the exact weekday, calendar days elapsed and weekend days skipped. Weekday holidays count.",
+    "description": "Count working days forward or backward from a date. See the due date and weekend days skipped. Public holidays on weekdays still count.",
     "h1": "Business Days Calculator",
     "intro": "Find the date a project is due or work backward from a deadline. Enter a start date and the number of business days to add or subtract.",
     "faq": [
@@ -210,10 +210,10 @@
     }
   },
   "time-difference": {
-    "title": "Days Between Dates Calculator | WhatDateTime",
+    "title": "Days Between Dates Calculator – Time Difference | WhatDateTime",
     "slug": "time-difference",
     "kind": "calculator",
-    "description": "Count calendar days between two dates and see the result in weeks and days. Turn on Include time to compare elapsed hours in a selected time zone.",
+    "description": "Count the days between two dates and see the gap in weeks and days. Include start and end times to measure elapsed hours and minutes in a time zone.",
     "h1": "Days Between Dates",
     "intro": "Find the number of days between two dates, including full weeks and leftover days. Turn on Include time to compare hours and minutes.",
     "faq": [
@@ -252,10 +252,10 @@
     }
   },
   "age-calculator": {
-    "title": "Age Calculator — Exact Age in Years & Days | WhatDateTime",
+    "title": "Age Calculator – Age in Years, Months and Days | WhatDateTime",
     "slug": "age-calculator",
     "kind": "calculator",
-    "description": "Calculate age from a birth date to today or any selected date. See exact years, months, days, and total calendar days with a clear breakdown.",
+    "description": "How old were you on a specific date? Enter a birthday to find your exact age, total days lived and how long until your next birthday.",
     "h1": "Age Calculator",
     "intro": "Calculate your age on any date or find the time between two dates. View the result in years, months, weeks, days, hours, minutes, and seconds.",
     "faq": [
@@ -297,10 +297,10 @@
     }
   },
   "timezone-converter": {
-    "title": "Time Zone Converter — World Time | WhatDateTime",
+    "title": "Time Zone Converter – Compare Two Cities | WhatDateTime",
     "slug": "timezone-converter",
     "kind": "calculator",
-    "description": "Convert a date and time between major world time zones. Compare local times, UTC offsets, date changes, and daylight-saving rules instantly.",
+    "description": "Convert a meeting time between cities for a specific date. See both local dates, daylight saving adjustments and a 24-hour comparison table.",
     "h1": "Time Zone Converter",
     "intro": "Choose two cities or time zone abbreviations to compare the same moment on both clocks.",
     "faq": [
@@ -334,10 +334,10 @@
     "related": {}
   },
   "days-until": {
-    "title": "Days Until Date Calculator | WhatDateTime",
+    "title": "Days Until Calculator – How Many Days Are Left? | WhatDateTime",
     "slug": "days-until",
     "kind": "calculator",
-    "description": "Calculate how many days are left until any date. See the result in total days plus complete weeks and remaining days using your local calendar date.",
+    "description": "Count down to a birthday, vacation or deadline from today or another date. See the total number of calendar days and the equivalent in weeks and days.",
     "h1": "Days Until Date Calculator",
     "intro": "Choose a target date to see how many calendar days are left. Keep today as your starting point or count from a date you select.",
     "faq": [
@@ -377,10 +377,10 @@
     }
   },
   "day-of-week": {
-    "title": "Day of the Week Calculator | WhatDateTime",
+    "title": "Day of the Week Calculator for Any Date | WhatDateTime",
     "slug": "day-of-week",
     "kind": "calculator",
-    "description": "Find what day of the week any date falls on. Get the weekday name, day-of-year number, and ISO week number for past or future dates.",
+    "description": "What day of the week were you born? Enter a past or future date to find its weekday, day of the year and ISO week number.",
     "h1": "Day of the Week Calculator",
     "intro": "Enter a date to find its weekday, its position in the year and the ISO week it belongs to.",
     "faq": [
@@ -421,10 +421,10 @@
     }
   },
   "days-in-month": {
-    "title": "Days in a Month Calculator | WhatDateTime",
+    "title": "Days in a Month – Check the Month and Year | WhatDateTime",
     "slug": "days-in-month",
     "kind": "calculator",
-    "description": "Check how many days are in any month and year. The calculator handles February, leap years, and every 28, 29, 30, or 31-day month.",
+    "description": "Pick a month and year to check its last date and total days. Find out whether February ends on the 28th or 29th in the year you choose.",
     "h1": "Days in a Month Calculator",
     "intro": "Choose a month and year to find its length, check the last date of the month and see whether the year includes a leap day.",
     "faq": [
@@ -465,10 +465,10 @@
     }
   },
   "weeks-in-year": {
-    "title": "Weeks in a Year Calculator | WhatDateTime",
+    "title": "Weeks in a Year – 52 or 53 ISO Weeks? | WhatDateTime",
     "slug": "weeks-in-year",
     "kind": "calculator",
-    "description": "Calculate how many ISO weeks are in any year. See whether the year has 52 or 53 weeks, 365 or 366 days, and leap-year status.",
+    "description": "Planning a weekly schedule? Enter a year to count its ISO weeks, check whether it has 365 or 366 days and see how the two counts differ.",
     "h1": "Weeks in a Year Calculator",
     "intro": "Find out whether a year has 52 or 53 ISO weeks. Check the total number of calendar days and see if it’s a leap year.",
     "faq": [
@@ -509,10 +509,10 @@
     }
   },
   "Calendar-Generator": {
-    "title": "Create calendar | WhatDateTime",
+    "title": "Calendar Generator – Create a Monthly Calendar | WhatDateTime",
     "slug": "Calendar-Generator",
     "kind": "calculator",
-    "description": "Create a calendar for any month from year 1 to 9999. Check the first and last weekday, the number of days in the month and the ISO week numbers for your schedule.",
+    "description": "Choose a month and year to create a calendar with ISO week numbers. Check the weekday of the first and last day in the monthly grid.",
     "h1": "Create calendar",
     "intro": "Choose a month and year to create a calendar with dates, weekdays and ISO week numbers.",
     "faq": [
@@ -552,10 +552,10 @@
     }
   },
   "weeks-and-days-ago": {
-    "title": "Weeks and Days Ago Calculator | WhatDateTime",
+    "title": "Weeks and Days Ago – Find a Past Date | WhatDateTime",
     "slug": "weeks-and-days-ago",
     "kind": "calculator",
-    "description": "Find the date a given number of weeks and days ago. Count backward from today or another starting date, including weekends, leap days and year changes.",
+    "description": "What date was six weeks and three days ago? Count back whole weeks and up to six extra days from a starting date to find the date and weekday.",
     "h1": "Weeks and Days Ago Calculator",
     "intro": "Count back from today or a date you choose. Enter whole weeks and extra days to find the earlier date and weekday.",
     "faq": [
@@ -596,10 +596,10 @@
     }
   },
   "about": {
-    "title": "About WhatDateTime | Date and Time Calculation Tools",
+    "title": "About WhatDateTime and Its Date and Time Tools",
     "slug": "about",
     "kind": "trust",
-    "description": "Learn how WhatDateTime calculates dates, business days and local times, including the rules used for daylight saving and calendar arithmetic.",
+    "description": "Explore the clocks, calendars and calculators on WhatDateTime. Learn how the site uses your local time zone and where to report a calculation issue.",
     "h1": "About WhatDateTime",
     "intro": "WhatDateTime is a focused collection of date and time utilities built to answer common calendar questions clearly and reproducibly.",
     "faq": [],
@@ -607,10 +607,10 @@
     "related": {}
   },
   "calculation-methodology": {
-    "title": "Calculation Methodology | WhatDateTime",
+    "title": "How We Calculate Dates and Time Differences | WhatDateTime",
     "slug": "calculation-methodology",
     "kind": "trust",
-    "description": "Review the calendar arithmetic, leap-year, elapsed-day, business-day, and time-zone methods used by WhatDateTime calculators.",
+    "description": "See how WhatDateTime counts days, handles month ends and leap years, and works out elapsed time when the clocks move forward or back.",
     "h1": "Calculation Methodology",
     "intro": "The calculators use explicit calendar rules so that the displayed answer, formula, and structured data describe the same calculation.",
     "faq": [],
@@ -618,10 +618,10 @@
     "related": {}
   },
   "data-sources": {
-    "title": "Data Sources | WhatDateTime",
+    "title": "Calendar and Time Zone Data Sources | WhatDateTime",
     "slug": "data-sources",
     "kind": "trust",
-    "description": "See the calendar and IANA time-zone data foundations used for date arithmetic, UTC offsets, and daylight-saving conversions on WhatDateTime.",
+    "description": "Trace a time conversion to its IANA time zone rules. Find out where our calendar, daylight saving and UTC offset information comes from.",
     "h1": "Data Sources",
     "intro": "WhatDateTime uses Gregorian calendar rules for dates and the IANA time zone database for local times.",
     "faq": [],
@@ -629,10 +629,10 @@
     "related": {}
   },
   "contact-and-corrections": {
-    "title": "Contact and Corrections | WhatDateTime",
+    "title": "Contact WhatDateTime and Report an Error",
     "slug": "contact-and-corrections",
     "kind": "trust",
-    "description": "Report a calculation, time-zone, content, accessibility, or broken-link issue so the WhatDateTime result and supporting explanation can be reviewed.",
+    "description": "Found a wrong date, time conversion or broken link? See how to send a reproducible example through GitHub and which personal details to leave out.",
     "h1": "Contact and Corrections",
     "intro": "Calculation accuracy matters. Reports should include enough detail to reproduce the exact result and identify whether the issue is data, wording, or interface related.",
     "faq": [],
@@ -640,10 +640,10 @@
     "related": {}
   },
   "privacy-policy": {
-    "title": "Privacy Policy | WhatDateTime",
+    "title": "Privacy Policy for WhatDateTime",
     "slug": "privacy-policy",
     "kind": "trust",
-    "description": "Read how WhatDateTime handles calculator inputs, browser-based date calculations, basic analytics, and links to external services.",
+    "description": "Learn what happens to dates and times you enter, which details may appear in a results URL and how WhatDateTime uses analytics and hosting services.",
     "h1": "Privacy Policy",
     "intro": "WhatDateTime calculators use PHP without requiring a visitor account or storing calculator inputs as a calculation history.",
     "faq": [],
@@ -651,10 +651,10 @@
     "related": {}
   },
   "terms-of-use": {
-    "title": "Terms of Use | WhatDateTime",
+    "title": "WhatDateTime Terms of Use",
     "slug": "terms-of-use",
     "kind": "trust",
-    "description": "Review the terms for using WhatDateTime date, business-day, duration, calendar, countdown, and time-zone calculation tools.",
+    "description": "Read the terms for using our clocks and calculators, including permitted uses, limits on automated access and when to verify an important deadline.",
     "h1": "Terms of Use",
     "intro": "The tools provide general informational calculations and should be checked against authoritative requirements for high-stakes decisions.",
     "faq": [],
@@ -662,10 +662,10 @@
     "related": {}
   },
   "countries": {
-    "title": "Current Time by Country | WhatDateTime",
+    "title": "World Clock – Current Time by Country | WhatDateTime",
     "slug": "countries",
     "kind": "hub",
-    "description": "Check the current time and day of the week in countries and territories around the world. Find a reference city and compare local times across time zones.",
+    "description": "Look up the time in 247 countries and territories. Search by country or reference city and check which day it is before making an international call.",
     "h1": "Current Time by Country",
     "intro": "Compare local times around the world. Each clock shows the time in the location listed for that country or territory.",
     "faq": [],
@@ -678,10 +678,10 @@
     }
   },
   "north-america": {
-    "title": "Current Local Time in North America | WhatDateTime",
+    "title": "Current Time in North America by City | WhatDateTime",
     "slug": "north-america",
     "kind": "hub",
-    "description": "Check the time and day of the week in North America. Compare major cities, browse country clocks and find the right time for a call.",
+    "description": "Compare New York, Chicago and Los Angeles with Toronto, Mexico City and Caribbean cities. Find the local day and time across North America.",
     "h1": "Current Local Time in North America",
     "intro": "Compare local times in major cities, countries and territories across North America.",
     "faq": [],
@@ -695,10 +695,10 @@
     }
   },
   "europe": {
-    "title": "Current Local Time in Europe | WhatDateTime",
+    "title": "Time in Europe Now – London, Paris and Berlin | WhatDateTime",
     "slug": "europe",
     "kind": "hub",
-    "description": "Check the time and day of the week in Europe. Compare major cities, browse country clocks and find the right time for a call.",
+    "description": "Compare live clocks in 33 European cities, from Lisbon to Kyiv. Search by city or country to check the local time and date before a call.",
     "h1": "Current Local Time in Europe",
     "intro": "Compare local times in major cities, countries and territories across Europe.",
     "faq": [],
@@ -712,10 +712,10 @@
     }
   },
   "asia": {
-    "title": "Current Local Time in Asia | WhatDateTime",
+    "title": "Current Time in Asia – City and Country Clocks | WhatDateTime",
     "slug": "asia",
     "kind": "hub",
-    "description": "Check the time and day of the week in Asia. Compare major cities, browse country clocks and find the right time for a call.",
+    "description": "See the time in Tokyo, Delhi, Singapore and other Asian cities side by side. Check the local date in East, South and Southeast Asia and the Gulf.",
     "h1": "Current Local Time in Asia",
     "intro": "Compare local times in major cities, countries and territories across Asia.",
     "faq": [],
@@ -729,10 +729,10 @@
     }
   },
   "oceania": {
-    "title": "Current Local Time in Oceania | WhatDateTime",
+    "title": "Time in Oceania – Australia, NZ & Pacific Islands | WhatDateTime",
     "slug": "oceania",
     "kind": "hub",
-    "description": "Check the time and day of the week in Oceania. Compare major cities, browse country clocks and find the right time for a call.",
+    "description": "Compare Sydney, Perth and Auckland with Pacific island clocks. Check the local day in Fiji, Samoa or French Polynesia before you call.",
     "h1": "Current Local Time in Oceania",
     "intro": "Compare local times in major cities, countries and territories across Oceania.",
     "faq": [],
@@ -746,10 +746,10 @@
     }
   },
   "south-america": {
-    "title": "Current Local Time in South America | WhatDateTime",
+    "title": "South America Time – Live Clocks by City | WhatDateTime",
     "slug": "south-america",
     "kind": "hub",
-    "description": "Check the time and day of the week in South America. Compare major cities, browse country clocks and find the right time for a call.",
+    "description": "What time is it in São Paulo, Lima or Buenos Aires? Compare 24 South American city clocks and look up the local day by country or territory.",
     "h1": "Current Local Time in South America",
     "intro": "Compare local times in major cities, countries and territories across South America.",
     "faq": [],
@@ -763,10 +763,10 @@
     }
   },
   "africa": {
-    "title": "Current Local Time in Africa | WhatDateTime",
+    "title": "Current Time in Africa – Cairo to Cape Town | WhatDateTime",
     "slug": "africa",
     "kind": "hub",
-    "description": "Check the time and day of the week in Africa. Compare major cities, browse country clocks and find the right time for a call.",
+    "description": "Look up local time in 24 African cities, including Lagos, Nairobi and Johannesburg. Compare the clocks and browse countries from Algeria to Zimbabwe.",
     "h1": "Current Local Time in Africa",
     "intro": "Compare local times in major cities, countries and territories across Africa.",
     "faq": [],
@@ -783,39 +783,55 @@
     "slug": "online-timer",
     "kind": "utility",
     "h1": "Online Timer",
-    "title": "Online Timer – Set Hours, Minutes and Seconds | WhatDateTime",
-    "description": "Set a free online timer for hours, minutes and seconds. Pick a quick preset or enter a custom duration, then start, pause, resume or reset the timer.",
+    "title": "Free Online Timer with Sound and Presets | WhatDateTime",
+    "description": "Set a timer for 5, 10 or 25 minutes, or enter hours, minutes and seconds. Pause, resume or restart the countdown with an optional sound at zero.",
     "intro": "Choose a preset or enter a duration in hours, minutes and seconds. Press Start when you’re ready.",
-    "content": "<section class=\"wdt-content timer-guide\">\n<h2>How to set a timer</h2>\n<p>For a five-minute break, choose <strong>5 min</strong> and press <strong>Start</strong>. For a more precise interval, such as three minutes and thirty seconds, enter 3 in Minutes and 30 in Seconds. Leave Hours at zero.</p>\n<p>Use <strong>Pause</strong> to take a break without losing the time left. <strong>Resume</strong> continues from that point. If you want to repeat the full interval or enter a new one, use <strong>Reset</strong>.</p>\n<h2>When should I use an online timer?</h2>\n<p>A timer works well when the length of an activity matters. For a study session, try 25 minutes of reading followed by a five-minute break. For a presentation, set a ten-minute timer and practice finishing before the alert.</p>\n<p>If you know the exact start time of a concert or meeting, set a <a href=\"/countdown-timer\">Countdown Timer</a> for that moment. For a deadline several days away, use <a href=\"/days-until\">Days Until Date</a> to count calendar days. To find the date and time eight hours from now, add eight hours in the <a href=\"/date-calculator\">Date Calculator</a>.</p>\n</section>",
+    "content": "<section class=\"wdt-content timer-guide\">\n<h2>How to set an online timer</h2>\n<p>For a five-minute timer, select <strong>5 min</strong> and press <strong>Start</strong>. The preset fills in the duration first, so you can get ready before the countdown begins. You can also choose 1, 10, 15, 25 or 30 minutes.</p>\n<p>For a custom timer, read the display from left to right as <strong>hours, minutes and seconds</strong>. If you need three and a half minutes to steep tea, enter 0 hours, 3 minutes and 30 seconds. Check that the display reads <strong>00:03:30</strong>, then press Start as you pour the water.</p>\n<h3>How to enter 90 seconds or 90 minutes</h3>\n<p>Each field takes a whole number. Minutes and seconds go up to 59, so carry every 60 seconds into the minutes field and every 60 minutes into the hours field. Here’s how to enter a few common durations.</p>\n<table>\n<thead><tr><th scope=\"col\">Duration</th><th scope=\"col\">Timer display</th></tr></thead>\n<tbody>\n<tr><td>45 seconds</td><td>00:00:45</td></tr>\n<tr><td>90 seconds</td><td>00:01:30</td></tr>\n<tr><td>15 minutes</td><td>00:15:00</td></tr>\n<tr><td>1 hour</td><td>01:00:00</td></tr>\n<tr><td>90 minutes</td><td>01:30:00</td></tr>\n<tr><td>2 hours 15 minutes</td><td>02:15:00</td></tr>\n</tbody>\n</table>\n<h2>When to pause, reset or start again</h2>\n<p>Suppose you’re practicing a ten-minute presentation and someone interrupts you after six minutes. What you do next depends on what you want to measure.</p>\n<ul>\n<li><strong>Pause</strong> holds the four minutes you have left. Press <strong>Resume</strong> when you’re ready to continue.</li>\n<li><strong>Reset</strong> brings back the full ten minutes and stops the countdown. You can start a fresh rehearsal or change the duration.</li>\n<li><strong>Start again</strong> appears when the display reaches zero. Press it to begin another ten-minute rehearsal immediately.</li>\n</ul>\n<h2>Using a timer for study sessions and workouts</h2>\n<h3>A 25-minute focus session</h3>\n<p>Pick one task, such as outlining a chapter, and start the <strong>25 min</strong> timer. When it ends, select <strong>5 min</strong> and press Start for your break. Two rounds with both breaks take one hour. Four 25-minute work sessions with three 5-minute breaks take 1 hour and 55 minutes.</p>\n<h3>Rest between sets</h3>\n<p>Set a 90-second timer before your first set. Press Start when you finish the set. After the rest period ends, leave the timer at zero while you exercise. Press <strong>Start again</strong> at the end of your next set. That way, each rest lasts the full 90 seconds, even if the sets take different amounts of time.</p>\n<h2>How the timer keeps track of time</h2>\n<p>The timer works out a finish time when you press Start. If you start a 15-minute timer at 2:10 PM and switch tabs, you’ll have five minutes left when you return at 2:20 PM. The display checks the time left against the finish time, even if the browser skipped a few screen updates.</p>\n<p>The progress bar shows how much of the interval remains. You can also check the time left in the browser tab title. At zero, the display turns green and reads <strong>Time’s up!</strong> With <strong>Sound on finish</strong> enabled, the browser plays two short tones if audio is available.</p>\n<h2>Do you need a timer or a countdown to a date?</h2>\n<p>Use the online timer when you have a set amount of time, such as 20 minutes to review a document. Pausing for three minutes moves the finish time three minutes later.</p>\n<p>If a meeting starts at 3 PM, that start time stays the same even if you take a break. Use the <a href=\"/countdown-timer\">Countdown Timer</a> to choose the meeting date, time and time zone. For a longer deadline, <a href=\"/days-until\">Days Until Date</a> shows how many calendar days remain.</p>\n</section>",
     "related": {},
     "faq": [
       {
         "question": "How do I set a 90-minute timer?",
-        "answer": "Enter 1 hour, 30 minutes and 0 seconds, then press Start. Each minute and second field accepts values from 0 through 59."
+        "answer": "Enter 1 in Hours, 30 in Minutes and 0 in Seconds. Check for 01:30:00 before pressing Start. A display of 00:01:30 means 90 seconds."
       },
       {
-        "question": "How long can the timer run?",
-        "answer": "You can set an interval from one second up to 99 hours, 59 minutes and 59 seconds."
+        "question": "What is the longest timer I can set?",
+        "answer": "The maximum is 99 hours, 59 minutes and 59 seconds. The shortest timer is one second. Enter zero in any field you don’t need."
       },
       {
-        "question": "Can I use the timer without sound?",
-        "answer": "Yes. Turn off Sound on finish before you start. The display still shows when time is up."
+        "question": "Can I change the duration while the timer is running?",
+        "answer": "Press Reset to unlock the fields and presets. Pausing keeps your remaining time, so the duration stays locked until you reset the timer."
       },
       {
-        "question": "Will the timer work in another tab?",
-        "answer": "The timer uses a finish time to work out how much time remains. When you return, the display catches up. Keep the tab open and your device awake if you need to hear the alert. A sleeping device or a suspended browser tab can delay the sound."
+        "question": "Can I run a silent timer?",
+        "answer": "Yes. Uncheck Sound on finish before or during the countdown. The progress bar and the message at zero still work. You can turn the sound back on during the same session."
       },
       {
-        "question": "What happens if I refresh the page?",
-        "answer": "When browser storage is available, reloading the same tab restores your timer. Closing the tab can clear the session."
+        "question": "Why didn’t I hear the timer alarm?",
+        "answer": "Check Sound on finish, the tab’s mute setting and your device volume. If you reloaded a running timer, press Pause and then Resume to enable audio again. Try a five-second timer with the tab visible to test the alert."
+      },
+      {
+        "question": "Will the timer work if I switch tabs or lock my screen?",
+        "answer": "Switching tabs doesn’t pause the countdown. Your browser may delay screen updates or the alert while the tab is in the background. If hearing the alarm on time matters, keep the tab open and your device awake."
+      },
+      {
+        "question": "What happens if I refresh or close the page?",
+        "answer": "When browser storage is available, refreshing the same tab restores the timer and sound setting. A running timer accounts for time spent reloading. A paused timer keeps its remaining time. Closing the tab can clear the saved session."
+      },
+      {
+        "question": "Can I run more than one timer at once?",
+        "answer": "Each tab has one timer. Open this page in a new tab for another interval and set its duration there. The tab titles show the remaining times, so you can tell which timer is about to finish."
+      },
+      {
+        "question": "Does the timer repeat automatically?",
+        "answer": "No. It stops at zero until you press Start again or choose a new duration. For alternating work and rest periods, select the next preset and press Start after each interval."
       }
     ]
   },
   "countdown-timer": {
-    "title": "Countdown Timer — Days, Hours & Seconds | WhatDateTime",
+    "title": "Countdown Timer – Count Down to a Date and Time | WhatDateTime",
     "slug": "countdown-timer",
     "kind": "calculator",
-    "description": "Create a named countdown in your chosen time zone. Save the target on this device or share a link that counts down to the same instant anywhere.",
+    "description": "Set a countdown to a birthday, wedding or launch. Pick the date, time and time zone, then share a link so everyone counts down to the same moment.",
     "h1": "Countdown Timer",
     "intro": "Name an event and choose its date, time and time zone. Start a live countdown, save it on this device or share it with someone in another city.",
     "faq": [
@@ -859,8 +875,8 @@
     "h1": "Analog Clock Widget",
     "kind": "utility",
     "widget": "analog",
-    "title": "Free Analog Clock Widget for Your Website | WhatDateTime",
-    "description": "Create a free analog clock widget for your website. Choose a city, dial style and hand colors, preview the clock, then copy the HTML embed code.",
+    "title": "Free Analog Clock Widget – Custom HTML Clock | WhatDateTime",
+    "description": "Choose a time zone, dial style and color scheme for a live analog clock. Preview the clock face and copy the HTML to embed it on your website.",
     "intro": "Add a live clock face to your website. Choose a time zone, style the dial and copy the embed code.",
     "content": "<section class=\"widget-guide\">\n<h2>Which time should your clock show?</h2>\n<p>If a café closes at 5 PM in Paris, its clock should show Paris time even for a visitor in New York. Choose the café’s time zone and give the clock a clear title, such as “Time in Paris”. For a personal dashboard, let the clock follow each visitor’s device.</p>\n<div class=\"wg-columns\"><div><h3>Choose a dial</h3><p>Use familiar hour numbers, try Roman numerals or hide the numbers for a simpler face.</p></div><div><h3>Make the hands easy to see</h3><p>Choose a strong contrast between the dial and the hands. A separate accent color helps the second hand stand out.</p></div><div><h3>Fit a narrow space</h3><p>Check the preview at the width of your sidebar. On a small dial, removing the second hand can make the hour and minute easier to read.</p></div></div>\n<h2>Where to use this widget</h2>\n<div class=\"wg-columns\"><div><h3>Contact pages</h3><p>Place a clock next to the hours when someone can answer a call.</p></div><div><h3>Travel guides</h3><p>Show the time at the destination beside a check-in time or train schedule.</p></div><div><h3>Team dashboards</h3><p>Set up separate clocks for each office. Label them by city so teammates can tell them apart.</p></div></div>\n<h2>How to embed your analog clock widget</h2>\n<div class=\"wg-columns\"><div><h3>1. Customize</h3><p>Select a location, choose a dial and check the title in the preview.</p></div><div><h3>2. Copy the HTML</h3><p>Select <strong>Copy embed code</strong>. Keep the entire iframe, including the settings in its address.</p></div><div><h3>3. Preview and publish</h3><p>Paste the code into a custom HTML block. Preview it at phone and desktop widths before publishing.</p></div></div>\n<p class=\"wg-action\"><a href=\"#widget-builder\">Customize your analog clock widget</a></p>\n</section>",
     "faq": [
@@ -888,8 +904,8 @@
     "h1": "Digital Clock Widget",
     "kind": "utility",
     "widget": "digital",
-    "title": "Free Digital Clock Widget for Your Website | WhatDateTime",
-    "description": "Make a digital clock widget with seconds, a date and a 12-hour or 24-hour display. Choose a time zone and copy free HTML for your site.",
+    "title": "Digital Clock Widget for Websites – HTML Embed | WhatDateTime",
+    "description": "Display a city’s time on your website with a free digital clock. Switch between 12- and 24-hour formats, show seconds or add the date, then copy the HTML.",
     "intro": "Show the exact time in a large, easy-to-read display. Choose a city, a time format and the details to include.",
     "content": "<section class=\"widget-guide\">\n<h2>Choose a format your visitors recognize</h2>\n<p>A 24-hour display makes an evening departure unambiguous. For example, 19:30 means 7:30 PM. If your audience uses a 12-hour clock, enable AM and PM. Include the date when visitors might be a day ahead or behind.</p>\n<div class=\"wg-columns\"><div><h3>Seconds when needed</h3><p>Show seconds on a broadcast dashboard. Hide them on a contact page where visitors usually just need the hour.</p></div><div><h3>A date beside the time</h3><p>Include the local date so people checking an overseas office can see whether its workday has started.</p></div><div><h3>A clear location</h3><p>Use a short title such as “Tokyo studio” to distinguish the displayed time from the viewer’s own clock.</p></div></div>\n<h2>Where to use this widget</h2>\n<div class=\"wg-columns\"><div><h3>Live broadcasts</h3><p>Keep the studio clock beside the schedule for a live program.</p></div><div><h3>Support desks</h3><p>Display the time in the office that handles calls, close to the opening hours.</p></div><div><h3>Conference pages</h3><p>Use the venue’s city as the reference for a schedule that lists several sessions.</p></div></div>\n<h2>How to embed your digital clock widget</h2>\n<div class=\"wg-columns\"><div><h3>1. Customize</h3><p>Pick a time zone and decide whether to display seconds, the date and AM or PM.</p></div><div><h3>2. Copy the HTML</h3><p>Select <strong>Copy embed code</strong>. Keep the entire iframe, including the settings in its address.</p></div><div><h3>3. Preview and publish</h3><p>Paste the code into a custom HTML block. Preview it at phone and desktop widths before publishing.</p></div></div>\n<p class=\"wg-action\"><a href=\"#widget-builder\">Customize your digital clock widget</a></p>\n</section>",
     "faq": [
@@ -917,8 +933,8 @@
     "h1": "Text Clock Widget",
     "kind": "utility",
     "widget": "text",
-    "title": "Free Text Clock Widget for Your Website | WhatDateTime",
-    "description": "Generate a simple text clock for your site. Add a label, choose a font and set which parts of the current date and time appear in the HTML widget.",
+    "title": "Text Clock Widget – Embed a Live Date and Time | WhatDateTime",
+    "description": "Put a line of live date or time text beside your office hours. Set a custom label, font and colors, then copy the HTML for your page.",
     "intro": "Display a short line of live time or date text. Add a prefix, set the font and match the colors to your page.",
     "content": "<section class=\"widget-guide\">\n<h2>Turn a time into a useful sentence</h2>\n<p>A label gives a small clock context. Try “Local time at our office” next to a telephone number, or “Today in Sydney” above an event schedule. Keep the prefix short enough for the narrowest place the clock will appear.</p>\n<div class=\"wg-columns\"><div><h3>Write a prefix</h3><p>Add a location or phrase before the time. Leave the field empty if a heading already identifies the city.</p></div><div><h3>Match nearby text</h3><p>Choose a font and size close to your site’s body text. Compare the preview with the surrounding paragraph.</p></div><div><h3>Choose the details</h3><p>Show a weekday and date for a daily schedule, or just hours and minutes for a compact header.</p></div></div>\n<h2>Where to use this widget</h2>\n<div class=\"wg-columns\"><div><h3>Contact information</h3><p>Place the local office time on a line below your phone number.</p></div><div><h3>Class schedules</h3><p>Put the school’s weekday and date just above the timetable.</p></div><div><h3>Website footers</h3><p>Use a short line of text to show the current time at your headquarters.</p></div></div>\n<h2>How to embed your text clock widget</h2>\n<div class=\"wg-columns\"><div><h3>1. Customize</h3><p>Enter a short prefix, select the date and time fields, then check the line length.</p></div><div><h3>2. Copy the HTML</h3><p>Select <strong>Copy embed code</strong>. Keep the entire iframe, including the settings in its address.</p></div><div><h3>3. Preview and publish</h3><p>Paste the code into a custom HTML block. Preview it at phone and desktop widths before publishing.</p></div></div>\n<p class=\"wg-action\"><a href=\"#widget-builder\">Customize your text clock widget</a></p>\n</section>",
     "faq": [
@@ -946,8 +962,8 @@
     "h1": "Word Clock Widget",
     "kind": "utility",
     "widget": "word",
-    "title": "Free Word Clock Widget for Your Website | WhatDateTime",
-    "description": "Create a free word clock widget that tells time in English. Choose a city, change the highlighted words and background colors, and copy the HTML code.",
+    "title": "Word Clock Widget – Tell Time in English Words | WhatDateTime",
+    "description": "Show the time in words like “a quarter past three.” Choose a city and highlight colors, preview the word clock and embed it on your site for free.",
     "intro": "Show the time in English words. Choose a time zone and customize the highlighted words, background and font.",
     "content": "<section class=\"widget-guide\">\n<h2>How to read the word clock</h2>\n<p>Read the highlighted words from top to bottom. At 3:15 they spell out “It is a quarter past three”. At 3:45 the clock points ahead to the next hour and reads “It is a quarter to four”.</p>\n<div class=\"wg-columns\"><div><h3>Five-minute phrases</h3><p>The main phrase stays in place for five minutes. The display changes from “past” to “to” after half past the hour.</p></div><div><h3>Dots for extra minutes</h3><p>Each lit dot adds one minute to the phrase. At 3:17 you will see a quarter past three and two dots.</p></div><div><h3>Colors that guide the eye</h3><p>Give the active words the strongest contrast. Keep the rest of the grid quiet enough for the phrase to stand out.</p></div></div>\n<h2>Where to use this widget</h2>\n<div class=\"wg-columns\"><div><h3>Study spaces</h3><p>Add a calm time display that changes without a ticking second hand.</p></div><div><h3>Language lessons</h3><p>Show how English speakers use “past”, “to” and “half” when telling the time.</p></div><div><h3>Personal dashboards</h3><p>Choose a city and match the highlighted words to the accent color of your page.</p></div></div>\n<h2>How to embed your word clock widget</h2>\n<div class=\"wg-columns\"><div><h3>1. Customize</h3><p>Choose a city and compare the active words with the rest of the grid in the preview.</p></div><div><h3>2. Copy the HTML</h3><p>Select <strong>Copy embed code</strong>. Keep the entire iframe, including the settings in its address.</p></div><div><h3>3. Preview and publish</h3><p>Paste the code into a custom HTML block. Preview it at phone and desktop widths before publishing.</p></div></div>\n<p class=\"wg-action\"><a href=\"#widget-builder\">Customize your word clock widget</a></p>\n</section>",
     "faq": [
@@ -975,8 +991,8 @@
     "h1": "Countdown Timer Widget",
     "kind": "utility",
     "widget": "countdown",
-    "title": "Free Countdown Timer Widget for Your Website | WhatDateTime",
-    "description": "Build a countdown widget for a launch, wedding or livestream. Set the date, time and time zone, customize the display and copy the HTML for your website.",
+    "title": "Countdown Widget – Embed an Event Timer | WhatDateTime",
+    "description": "Add a live event countdown to your website. Set a launch date and time zone, preview the days, hours, minutes and seconds left, and copy the HTML.",
     "intro": "Count down to an event on your website. Set the finish time, preview the remaining days, hours, minutes and seconds, then copy the code.",
     "content": "<section class=\"widget-guide\">\n<h2>Set one finish time for every visitor</h2>\n<p>Suppose tickets go on sale at 9 AM in New York. Select the date, enter 09:00 and choose New York as the time zone. A visitor in London and a visitor in Tokyo will see the same amount of time left. For midnight on New Year’s Day in each visitor’s own location, use local time instead.</p>\n<div class=\"wg-columns\"><div><h3>Choose the right midnight</h3><p>Midnight starts a date. For the final moment of December 31, set the timer to 00:00 on January 1.</p></div><div><h3>Name the event</h3><p>A label like “Registration closes” tells visitors what happens at zero. Use only details you are comfortable making public.</p></div><div><h3>Check the last second</h3><p>Preview the finish message with a test date a minute or two away. Switch back to the real date before copying the code.</p></div></div>\n<h2>Where to use this widget</h2>\n<div class=\"wg-columns\"><div><h3>Ticket releases</h3><p>Place the countdown next to the button that will open ticket sales.</p></div><div><h3>Wedding websites</h3><p>Set the ceremony time in the venue’s city so guests abroad can follow along.</p></div><div><h3>Livestreams</h3><p>Show the time until the broadcast begins and list the scheduled start beside the player.</p></div></div>\n<h2>How to embed your countdown timer widget</h2>\n<div class=\"wg-columns\"><div><h3>1. Customize</h3><p>Set the event date, check the time zone and choose what visitors should see at zero.</p></div><div><h3>2. Copy the HTML</h3><p>Select <strong>Copy embed code</strong>. Keep the entire iframe, including the settings in its address.</p></div><div><h3>3. Preview and publish</h3><p>Paste the code into a custom HTML block. Preview it at phone and desktop widths before publishing.</p></div></div>\n<p class=\"wg-action\"><a href=\"#widget-builder\">Customize your countdown timer widget</a></p>\n</section>",
     "faq": [
@@ -1004,8 +1020,8 @@
     "h1": "Count Up Timer Widget",
     "kind": "utility",
     "widget": "count-up",
-    "title": "Free Count Up Timer Widget for Your Website | WhatDateTime",
-    "description": "Embed a live count up timer showing the time since a launch, anniversary or milestone. Choose total days or years and days, then copy the HTML widget.",
+    "title": "Count Up Timer Widget – Time Since a Date | WhatDateTime",
+    "description": "Show how long it’s been since a wedding, opening day or milestone. Pick a start time and embed a counter in total days or completed years and days.",
     "intro": "Show how much time has passed since a date you choose. Count in total days or include completed years alongside days, hours, minutes and seconds.",
     "content": "<section class=\"widget-guide\">\n<h2>Choose the starting moment</h2>\n<p>If your shop opened at 10 AM in Chicago, select Chicago and enter the opening date and time. A counter set to midnight would add ten hours to the result. If only the date matters, midnight is a convenient starting point.</p>\n<div class=\"wg-columns\"><div><h3>Total days</h3><p>Use the total-day display for a project streak or a running challenge. Each day represents 24 elapsed hours.</p></div><div><h3>Completed years</h3><p>Show years for a long-running milestone. The counter follows calendar anniversaries, including leap years.</p></div><div><h3>A fixed start</h3><p>A fixed time zone keeps the start instant consistent for visitors in different countries. Include the location in the title when it matters.</p></div></div>\n<h2>Where to use this widget</h2>\n<div class=\"wg-columns\"><div><h3>Business milestones</h3><p>Show how long your shop has served customers since opening day.</p></div><div><h3>Project pages</h3><p>Count the days since the first public release of an app or publication.</p></div><div><h3>Personal anniversaries</h3><p>Mark the time since a wedding, a move or the start of a long trip.</p></div></div>\n<h2>How to embed your count up timer widget</h2>\n<div class=\"wg-columns\"><div><h3>1. Customize</h3><p>Choose the start date, set the location and decide whether to show completed years.</p></div><div><h3>2. Copy the HTML</h3><p>Select <strong>Copy embed code</strong>. Keep the entire iframe, including the settings in its address.</p></div><div><h3>3. Preview and publish</h3><p>Paste the code into a custom HTML block. Preview it at phone and desktop widths before publishing.</p></div></div>\n<p class=\"wg-action\"><a href=\"#widget-builder\">Customize your count up timer widget</a></p>\n</section>",
     "faq": [
