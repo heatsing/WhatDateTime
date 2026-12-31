@@ -63,9 +63,9 @@
     "slug": "holidays",
     "kind": "utility",
     "h1": "Holidays",
-    "title": "Public Holidays This Month by Country | WhatDateTime",
-    "description": "Check this month’s public holidays by country, including observed dates, weekdays and how many days are left until each upcoming holiday.",
-    "intro": "See public holidays for the current month, including observed dates. The list updates automatically when a new month begins.",
+    "title": "Today’s and Upcoming Public Holidays by Country | WhatDateTime",
+    "description": "Find public holidays by country for the next month, starting today. Check weekdays, observed dates and how many days remain until each holiday.",
+    "intro": "See one month of public holidays starting today. The list updates daily and includes observed dates.",
     "content": "",
     "related": {},
     "faq": [

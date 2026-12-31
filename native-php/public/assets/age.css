@@ -1,4 +1,4 @@
-/* The header, calculator and sidebar share the site's 60% content width. */
+/* The calculator and sidebar share the site content width. */
 .age-layout{
   --blue:#1066ce;--line:#d6e0eb;--paper:white;--muted:#526581;
   --space:clamp(12px,2.4cqi,24px);

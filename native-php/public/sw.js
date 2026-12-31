@@ -3,7 +3,7 @@
 // Only the offline shell and these exact, public assets may enter Cache Storage.
 // Bump the version when changing the offline shell or removing assets.
 const PREFIX = 'whatdatetime-offline-';
-const CACHE = PREFIX + 'v1';
+const CACHE = PREFIX + 'v2';
 const SHELL = '/offline.html';
 const ASSETS = new Set([
   '/assets/site.css', '/assets/converter.css', '/assets/alpine.min.js',

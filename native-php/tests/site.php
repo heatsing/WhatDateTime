@@ -179,13 +179,22 @@ foreach ($expected as $path) {
             expect(str_contains($html,'class="holiday-board"') && str_contains($html,'class="holiday-list"'), "$url holiday list");
             expect(str_contains($html,'id="holiday-country"')===!$amp, "$url holiday filter");
             $days = json_decode(file_get_contents($dir.'/data/holidays.json'), true, 16, JSON_THROW_ON_ERROR)['days'];
-            $today = gmdate('Y-m-d');
-            $month = substr($today,0,7);
-            $monthly = array_filter($days, static fn($row) => substr($row[0],0,7)===$month);
+            $start = new DateTimeImmutable('today', new DateTimeZone('UTC'));
+            $today = $start->format('Y-m-d');
+            $next = $start->modify('first day of next month');
+            $end = $next->modify('+'.min((int)$next->format('t'), (int)$start->format('j')-1).' days');
+            $until = $end->format('Y-m-d');
+            $monthly = array_filter($days, static fn($row) => $row[0]>=$today && $row[0]<$until);
             preg_match_all('~<li data-country="([A-Z]+)"[^>]*>.*?<time datetime="([0-9-]+)">~s', $html, $holidayList);
             expect($holidayList[1]===array_column($monthly,1) && $holidayList[2]===array_column($monthly,0) &&
-                str_contains($html,'id="holiday-heading">'.gmdate('F Y').'</h2>') &&
-                !str_contains($html,'data-holiday-more') && !str_contains($html,'Show more holidays'), "$url current month only");
+                str_contains($html,'id="holiday-heading">'.$start->format('M j, Y').' – '.$end->modify('-1 day')->format('M j, Y').'</h2>') &&
+                !str_contains($html,'data-holiday-more') && !str_contains($html,'Show more holidays'), "$url rolling month from today");
+            preg_match_all('~<span class="holiday-count">([^<]+)</span>~', $html, $counts);
+            $labels = array_map(static function ($day) use ($start) {
+                $n = $start->diff(new DateTimeImmutable($day, new DateTimeZone('UTC')))->days;
+                return $n===0 ? 'Today' : 'in '.$n.($n===1?' day':' days');
+            },array_column($monthly,0));
+            expect($counts[1]===$labels,"$url holiday countdowns");
         }
         if (str_ends_with($path,'-widget')) {
             $widget = $pages[substr($path,1)];

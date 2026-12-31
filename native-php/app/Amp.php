@@ -83,7 +83,7 @@ a{color:#005cb9;text-underline-offset:3px}
 a:hover{text-decoration:underline}
 a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #1e73c4;outline-offset:3px}
 header{background:#fff;border-top:2px solid #075bb4;border-bottom:1px solid #d3e1f1}
-nav,main{width:60%;margin-inline:auto}
+nav,main{width:var(--width);margin-inline:auto}
 nav{display:flex;align-items:center;gap:.65rem 1.25rem;flex-wrap:wrap;font-size:16px}
 nav{min-height:68px;position:relative}
 nav a{text-decoration:none}

@@ -7,8 +7,8 @@
   const list = board.querySelector('.holiday-list');
   const status = board.querySelector('.holiday-status');
   const share = board.querySelector('[data-holiday-share]');
-  const monthDisplay = new Intl.DateTimeFormat('en-US', {
-    month:'long', year:'numeric', timeZone:'UTC'
+  const rangeDisplay = new Intl.DateTimeFormat('en-US', {
+    month:'short', day:'numeric', year:'numeric', timeZone:'UTC'
   });
   const display = new Intl.DateTimeFormat('en-US', {
     weekday:'short', month:'short', day:'numeric', year:'numeric', timeZone:'UTC'
@@ -18,8 +18,13 @@
     const now = new Date();
     return [now.getFullYear(), now.getMonth()+1, now.getDate()].map(n => String(n).padStart(2,'0')).join('-');
   }
+  // End the day before next month's matching date, or on its last day if shorter.
+  function lastDate(iso) {
+    const [year, month, day] = iso.split('-').map(Number);
+    const last = Math.min(Date.UTC(year, month, day - 1), Date.UTC(year, month + 1, 0));
+    return new Date(last).toISOString().slice(0, 10);
+  }
   let today = localDate();
-  let renderedDate = list.dataset.date;
   let renderedCountry = '';
 
   function element(tag, text, css) {
@@ -39,8 +44,7 @@
     const footer = element('div');
     const time = element('time', display.format(Date.parse(date)));
     time.dateTime = date;
-    const duration = Math.abs(gap) + (Math.abs(gap) === 1 ? ' day' : ' days');
-    const countdown = gap === 0 ? 'Today' : gap < 0 ? duration + ' ago' : 'in ' + duration;
+    const countdown = gap === 0 ? 'Today' : 'in ' + gap + (gap === 1 ? ' day' : ' days');
     footer.append(time, element('span', countdown, 'holiday-count'));
     item.append(place, element('h3', names[index]), footer);
     return item;
@@ -49,14 +53,14 @@
     status.textContent = '';
     board.querySelector('[data-holiday-date]').textContent = display.format(Date.parse(today)) + ' · Your local date';
     // Reuse the server-rendered calendar when the local date matches UTC.
-    if (today === renderedDate && country.value === renderedCountry) return;
-    const month = today.slice(0, 7);
-    board.querySelector('#holiday-heading').textContent = monthDisplay.format(Date.parse(today));
+    if (today === list.dataset.date && country.value === renderedCountry) return;
+    const through = lastDate(today);
+    board.querySelector('#holiday-heading').textContent =
+      rangeDisplay.format(Date.parse(today)) + ' – ' + rangeDisplay.format(Date.parse(through));
     const matches = days.filter(([date, code]) =>
-      date.slice(0, 7) === month && (!country.value || code === country.value));
+      date >= today && date <= through && (!country.value || code === country.value));
     list.replaceChildren(...matches.map(card));
     list.dataset.date = today;
-    renderedDate = today;
     renderedCountry = country.value;
     board.querySelector('.holiday-empty').hidden = matches.length > 0;
   }
